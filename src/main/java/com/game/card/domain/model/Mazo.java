@@ -1,14 +1,15 @@
 package com.game.card.domain.model;
 
 import java.util.List;
-import java.util.Objects;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 
@@ -23,16 +24,12 @@ public class Mazo {
     @Column(nullable = false)
     private String nombre;
 
-    @Column()
+    @ManyToMany
+    @JoinTable(name = "mazo_criatura", 
+    joinColumns = @JoinColumn(name = "mazo_id"), 
+    inverseJoinColumns = @JoinColumn(name = "criatura_id"))
     private List<Criatura> equipo;
 
     @Column()
     private int estamina;
-
-    @PrePersist
-    public void prePersist() {
-        if (Objects.isNull(this.estamina)) {
-            this.estamina = 10;
-        }
-    }
 }

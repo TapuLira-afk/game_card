@@ -1,5 +1,5 @@
 package com.game.card.domain.value_object;
 
-public class Resultado {
-
+public enum Resultado {
+    VICTORIA,DERROTA,EMPATE;
 }

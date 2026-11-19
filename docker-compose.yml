@@ -26,7 +26,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql_db:3306/${name_proyect}?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql_db:3306/card?allowPublicKeyRetrieval=true&useSSL=false
       SPRING_DATASOURCE_USERNAME: lira
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
     networks:
