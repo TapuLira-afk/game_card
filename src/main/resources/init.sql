@@ -39,10 +39,9 @@ CREATE TABLE Criatura (
     tipo_id BIGINT,
     nivel_ataque INT NOT NULL,
     nivel_defensa INT NOT NULL,
-    vida VARCHAR(255) NOT NULL,
+    vida BIGINT NOT NULL,
     url_img VARCHAR(255),
     valor BIGINT NOT NULL,
-    velocidad BIGINT NOT NULL,
     posicion VARCHAR(50),
     FOREIGN KEY (tipo_id) REFERENCES Tipo(id)
 );
