@@ -11,25 +11,28 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotBlank;
 
-@Entity 
+import lombok.*;
+
+@Entity
 @Table(name = "Mazo")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Mazo {
-    @Id 
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
 
-    @NotBlank(message = "Falta el nombre del mazo.")
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
+
     @Column(nullable = false)
     private String nombre;
 
+    // Esta es la parte "dueña" de la relación que mapeaste en Criatura
     @ManyToMany
-    @JoinTable(name = "mazo_criatura", 
-    joinColumns = @JoinColumn(name = "mazo_id"), 
-    inverseJoinColumns = @JoinColumn(name = "criatura_id"))
+    @JoinTable(name = "mazo_criatura", joinColumns = @JoinColumn(name = "mazo_id"), inverseJoinColumns = @JoinColumn(name = "criatura_id"))
     private List<Criatura> equipo;
 
-    @Column()
-    private int estamina;
+    @Column(nullable = false)
+    private Long estamina;
 }

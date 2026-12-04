@@ -4,22 +4,11 @@ import java.util.List;
 
 import com.game.card.domain.value_object.Posicion;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "Criatura")
@@ -35,14 +24,18 @@ public class Criatura {
     @Column(nullable = false)
     private String nombre;
 
-    @OneToMany(mappedBy = "Tipo")
+    @ManyToOne
+    @JoinColumn(name = "tipo_id")
     private Tipo tipo;
 
     @Column(nullable = false)
-    private String ataque;
+    private int nivelAtaque;
 
     @Column(nullable = false)
-    private String vida;
+    private int nivelDefensa;
+
+    @Column(nullable = false)
+    private Long vida;
 
     @Column
     private String urlImg;
@@ -54,13 +47,7 @@ public class Criatura {
     @Column(nullable = false)
     private Long valor;
 
-    @Column(nullable = false)
-    private Long velocidad;
-
-    @Column
+    @Column()
     @Enumerated(EnumType.STRING)
     private Posicion posicion;
-
-    @ManyToMany(mappedBy = "mazo")
-    private Mazo mazo;
 }
