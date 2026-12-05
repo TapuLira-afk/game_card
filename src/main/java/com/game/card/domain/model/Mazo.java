@@ -23,9 +23,10 @@ public class Mazo {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "nombre")
     private String nombre;
 
     // Esta es la parte "dueña" de la relación que mapeaste en Criatura
@@ -33,6 +34,6 @@ public class Mazo {
     @JoinTable(name = "mazo_criatura", joinColumns = @JoinColumn(name = "mazo_id"), inverseJoinColumns = @JoinColumn(name = "criatura_id"))
     private List<Criatura> equipo;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "estamina")
     private Long estamina;
 }

@@ -1,0 +1,17 @@
+package com.game.card.Application.UseCase;
+
+import java.util.List;
+import java.util.Optional;
+
+import com.game.card.domain.model.Partida;
+
+public interface PartidaUseCase {
+
+    void eliminar(long id);
+
+    Partida actualizar(Partida partida);
+
+    Optional<Partida> obtenerPorId(long id);
+
+    List<Partida> obtenerTodos();
+}

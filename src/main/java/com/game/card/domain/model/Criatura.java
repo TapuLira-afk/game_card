@@ -19,35 +19,36 @@ public class Criatura {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "nombre")
     private String nombre;
 
     @ManyToOne
     @JoinColumn(name = "tipo_id")
     private Tipo tipo;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "nivel_ataque")
     private int nivelAtaque;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "nivel_defensa")
     private int nivelDefensa;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "vida")
     private Long vida;
 
-    @Column
+    @Column(name = "url_img")
     private String urlImg;
 
     @ManyToMany
     @JoinTable(name = "criatura_ataque", joinColumns = @JoinColumn(name = "criatura_id"), inverseJoinColumns = @JoinColumn(name = "ataque_id"))
     private List<Ataque> ataques;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "valor")
     private Long valor;
 
-    @Column()
+    @Column(name = "posicion")
     @Enumerated(EnumType.STRING)
     private Posicion posicion;
 }

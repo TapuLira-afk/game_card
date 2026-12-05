@@ -2,11 +2,6 @@ package com.game.card.domain.model;
 
 import java.util.List;
 
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -19,13 +14,17 @@ public class Tipo {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "nombre")
     private String nombre;
 
-    @Column
+    @Column(name = "url_img")
     private String urlImg;
+
+    @Column(nullable = false, name = "estilo")
+    private String estilo;
 
     @ManyToMany
     @JoinTable(name = "tipo_debilidades", joinColumns = @JoinColumn(name = "tipo_id"), inverseJoinColumns = @JoinColumn(name = "debilidad_id"))

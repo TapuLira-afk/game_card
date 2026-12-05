@@ -12,11 +12,12 @@ public class TipoPartida {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "nombre")
     private String nombre;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "rondas")
     private Long rondas;
 }

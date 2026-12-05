@@ -14,6 +14,7 @@ public class Partida {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private long id;
 
     @ManyToOne
@@ -24,7 +25,7 @@ public class Partida {
     @JoinColumn(name = "mazo_visitante_id", nullable = false)
     private Mazo visitante;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "resultado")
     @Enumerated(EnumType.STRING)
     private Resultado resultado;
 
@@ -32,15 +33,15 @@ public class Partida {
     @JoinColumn(name = "tipo_partida_id", nullable = false)
     private TipoPartida tipo;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "rondas")
     private Long rondas;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "rondas_empatadas")
     private Long rondasEmpatadas;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "marc_local")
     private Long marcLocal;
 
-    @Column(nullable = false)
+    @Column(nullable = false, name = "marc_visitante")
     private Long marcVisitante;
 }

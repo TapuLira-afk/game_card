@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-CardApplication<card>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.game.card.CardApplication",
+            "projectName": "card",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

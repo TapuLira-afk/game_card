@@ -13,28 +13,32 @@ import lombok.*;
 @NoArgsConstructor
 public class Ataque {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        @Column(name = "id")
+        private long id;
 
-    @Column(nullable = false)
-    private String nombre;
+        @Column(nullable = false, name = "nombre")
+        private String nombre;
 
-    @Column(nullable = false)
-    @Enumerated(EnumType.STRING)
-    private Modo modo;
+        @Column(nullable = false, name = "modo")
+        @Enumerated(EnumType.STRING)
+        private Modo modo;
 
-    @Embedded
-    @AttributeOverrides({
-            @AttributeOverride(name = "valor", column = @Column(name = "ataque_valor")),
-            @AttributeOverride(name = "resquicio", column = @Column(name = "ataque_resquicio"))
-    })
-    private Stat ataque;
+        @Embedded
+        @AttributeOverrides({
+                        @AttributeOverride(name = "valor", column = @Column(name = "ataque_valor")),
+                        @AttributeOverride(name = "resquicio", column = @Column(name = "ataque_resquicio"))
+        })
+        private Stat ataque;
 
-    @Embedded
-    @AttributeOverrides({
-            @AttributeOverride(name = "valor", column = @Column(name = "defensa_valor")),
-            @AttributeOverride(name = "resquicio", column = @Column(name = "defensa_resquicio"))
-    })
-    private Stat defensa;
+        @Embedded
+        @AttributeOverrides({
+                        @AttributeOverride(name = "valor", column = @Column(name = "defensa_valor")),
+                        @AttributeOverride(name = "resquicio", column = @Column(name = "defensa_resquicio"))
+        })
+        private Stat defensa;
+
+        @Column(nullable = false, name = "coste_estamina")
+        private int costeEstamina;
 }

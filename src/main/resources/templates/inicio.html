@@ -1,14 +1,15 @@
 <!doctype html>
 <html lang="es">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Juego de cartas Creature Nexus: crea mazos y disputa partidas de 3, 5 o 7 rondas.">
   <title>Inicio · Creature Nexus</title>
-  <!-- Ruta relativa para abrir la maqueta desde la carpeta templates.
-       En Spring Boot, la ruta pública es /css/creature-nexus.css. -->
-  <link rel="stylesheet" href="../static/css/creature-nexus.css">
+  <!-- Ruta relativa: se resuelve respecto a la URL actual (Thymeleaf sin barra inicial). -->
+  <link rel="stylesheet" th:href="@{css/creature-nexus.css}">
 </head>
+
 <body>
   <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
 
@@ -33,54 +34,40 @@
       <section class="portada-inicio" aria-labelledby="titulo-pagina">
         <div>
           <h1 id="titulo-pagina">Ocho criaturas. Tú eliges la partida.</h1>
-          <p>Construye un mazo de Fuego, Agua y Planta y enfréntate al ordenador en partidas de 3, 5 o 7 rondas. Gana quien consiga más victorias por ronda.</p>
+          <p>Construye un mazo de Fuego, Agua y Planta y enfréntate al ordenador en partidas de 3, 5 o 7 rondas. Gana
+            quien consiga más victorias por ronda.</p>
           <div class="portada-acciones">
             <a class="boton boton-principal" href="nueva-partida.html">Jugar una partida</a>
             <a class="boton" href="mazos.html">Crear un mazo</a>
           </div>
         </div>
         <!-- Tres cartas de muestra: el mismo componente que en el catálogo. -->
-        <div class="abanico" aria-hidden="true">
-          <article class="carta es-agua">
-            <span class="carta-coste"><span class="solo-lectores">Coste </span>16</span>
+        <div class="abanico" th:if="${not #lists.isEmpty(criaturasTipos)}" th:each="criatura:${criaturasTipos}">
+
+          <!-- Arreglado: concatenación correcta en classappend (usando comillas simples) -->
+          <article th:classappend="'carta ' + ${criatura.tipo.estilo}">
+            <span class="carta-coste" th:text="${criatura.valor}"><span class="solo-lectores">Coste </span>0</span>
             <header class="carta-cabecera">
-              <h3 class="carta-nombre">Leviatán Azul</h3>
-              <span class="elemento es-agua">Agua</span>
+              <h3 class="carta-nombre" th:text="${criatura.nombre}">default</h3>
+              <span th:classappend="'elemento ' + ${criatura.tipo.estilo}">tipo</span>
             </header>
             <div class="carta-imagen">
-              <img src="../static/img/criaturas/leviatan-azul.webp" alt="Leviatán Azul" loading="lazy">
+              <img th:src="@{img/criaturas/} + ${criatura.urlImg}" th:alt="${criatura.nombre}" loading="lazy">
             </div>
             <dl class="carta-atributos">
-              <div class="atributo-ataque"><dt>Ataque</dt><dd>9</dd></div>
-              <div class="atributo-defensa"><dt>Defensa</dt><dd>7</dd></div>
-            </dl>
-          </article>
-          <article class="carta es-fuego">
-            <span class="carta-coste"><span class="solo-lectores">Coste </span>17</span>
-            <header class="carta-cabecera">
-              <h3 class="carta-nombre">Dragón Ígneo</h3>
-              <span class="elemento es-fuego">Fuego</span>
-            </header>
-            <div class="carta-imagen">
-              <img src="../static/img/criaturas/dragon-igneo.webp" alt="Dragón Ígneo" loading="lazy">
-            </div>
-            <dl class="carta-atributos">
-              <div class="atributo-ataque"><dt>Ataque</dt><dd>9</dd></div>
-              <div class="atributo-defensa"><dt>Defensa</dt><dd>8</dd></div>
-            </dl>
-          </article>
-          <article class="carta es-planta">
-            <span class="carta-coste"><span class="solo-lectores">Coste </span>14</span>
-            <header class="carta-cabecera">
-              <h3 class="carta-nombre">Ent Ancestral</h3>
-              <span class="elemento es-planta">Planta</span>
-            </header>
-            <div class="carta-imagen">
-              <img src="../static/img/criaturas/ent-ancestral.webp" alt="Ent Ancestral" loading="lazy">
-            </div>
-            <dl class="carta-atributos">
-              <div class="atributo-ataque"><dt>Ataque</dt><dd>4</dd></div>
-              <div class="atributo-defensa"><dt>Defensa</dt><dd>10</dd></div>
+              <div class="atributo-ataque">
+                <dt>Ataque</dt>
+                <dd th:text="${criatura.nivelAtaque}">0</dd>
+              </div>
+              <div class="atributo-vida">
+                <dt>Vida</dt>
+                <dd th:text="${criatura.vida}">0</dd>
+              </div>
+
+              <div class="atributo-defensa">
+                <dt>Defensa</dt>
+                <dd th:text="${criatura.nivelDefensa}">0</dd>
+              </div>
             </dl>
           </article>
         </div>
@@ -98,17 +85,21 @@
           </div>
           <div class="tablero">
             <h3>Un combate con personalidad</h3>
-            <p>El ataque, la defensa y los elementos de las criaturas intervienen en las reglas de los enfrentamientos.</p>
+            <p>El ataque, la defensa y los elementos de las criaturas intervienen en las reglas de los enfrentamientos.
+            </p>
           </div>
         </div>
       </section>
 
       <nav class="seccion" aria-label="Secciones">
         <ul class="menu-juego">
-          <li><a href="cartas.html"><strong>Cartas</strong><span>Las 18 criaturas del juego. Crea nuevas y edita las que no estén en ningún mazo.</span></a></li>
+          <li><a href="cartas.html"><strong>Cartas</strong><span>Las 18 criaturas del juego. Crea nuevas y edita las que
+                no estén en ningún mazo.</span></a></li>
           <li><a href="mazos.html"><strong>Mazos</strong><span>Los mazos del ordenador y los tuyos.</span></a></li>
-          <li><a href="nueva-partida.html"><strong>Jugar</strong><span>Elige tu mazo y disputa 3, 5 o 7 rondas.</span></a></li>
-          <li><a href="historial.html"><strong>Historial</strong><span>Resultados de las partidas terminadas.</span></a></li>
+          <li><a href="nueva-partida.html"><strong>Jugar</strong><span>Elige tu mazo y disputa 3, 5 o 7
+                rondas.</span></a></li>
+          <li><a href="historial.html"><strong>Historial</strong><span>Resultados de las partidas terminadas.</span></a>
+          </li>
         </ul>
       </nav>
 
@@ -146,4 +137,5 @@
     </div>
   </footer>
 </body>
+
 </html>
