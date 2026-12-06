@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.game.card.Application.UseCase.CriaturaUseCase;
+import com.game.card.Application.UseCase.ImagenUseCase;
 import com.game.card.Application.UseCase.TipoUseCase;
 import com.game.card.domain.exception.ResourceNotFoundException;
 import com.game.card.domain.model.Criatura;
@@ -37,6 +38,10 @@ public class CriaturaService implements CriaturaUseCase {
     public void crear(Criatura criatura) {
         if (criatura.getId() != 0 && criaturaRepository.existsById(criatura.getId())) {
             throw new IllegalStateException("Ya existe una criatura con id " + criatura.getId());
+        }
+        if (criaturaRepository.existsByNombre(criatura.getNombre())) {
+            throw new IllegalStateException(
+                    "Ya existe una criatura con el nombre: " + criatura.getNombre());
         }
         criaturaRepository.save(criatura);
     }

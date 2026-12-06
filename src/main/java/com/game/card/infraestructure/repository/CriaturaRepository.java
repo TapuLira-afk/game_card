@@ -17,4 +17,6 @@ public interface CriaturaRepository extends JpaRepository<Criatura, Long> {
 
     Page<Criatura> findByTipo(Tipo tipo, Pageable pageable);
 
+    boolean existsByNombre(String nombre);
+
 }

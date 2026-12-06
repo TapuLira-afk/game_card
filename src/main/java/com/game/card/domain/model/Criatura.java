@@ -55,4 +55,22 @@ public class Criatura {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "mazo_id")
     private Mazo mazo;
+
+    @PrePersist
+    private void prePersist() {
+        if (this.posicion == null) {
+            this.posicion = Posicion.ATAQUE;
+        }
+        recalcularValor();
+    }
+
+    @PreUpdate
+    private void preUpdate() {
+        recalcularValor();
+    }
+
+    private void recalcularValor() {
+        long v = this.vida == null ? 0L : this.vida;
+        this.valor = (long) this.nivelAtaque + this.nivelDefensa + v / 3;
+    }
 }

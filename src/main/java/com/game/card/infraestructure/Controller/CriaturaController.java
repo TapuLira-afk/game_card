@@ -1,6 +1,7 @@
 package com.game.card.infraestructure.Controller;
 
 import com.game.card.Application.UseCase.CriaturaUseCase;
+import com.game.card.Application.UseCase.ImagenUseCase;
 import com.game.card.Application.UseCase.TipoUseCase;
 import com.game.card.domain.model.Criatura;
 import com.game.card.domain.model.Tipo;
@@ -10,7 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
-import java.util.Objects;
+import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Slf4j
@@ -30,6 +32,7 @@ public class CriaturaController {
 
     private final CriaturaUseCase criaturaService;
     private final TipoUseCase tipoService;
+    private final ImagenUseCase imagenService;
 
     @GetMapping({ "/", "/inicio" })
     public String getIndex(Model model) {
@@ -61,12 +64,18 @@ public class CriaturaController {
     }
 
     @GetMapping("/cartas/{id}/editar")
-    public String updateCriatura(@PathVariable Long id, Model model) {
-        try {
-            model.addAttribute("criatura", criaturaService.obtenerPorId(id));
-        } catch (Exception e) {
-            log.error(e.getMessage());
+    public String updateCriatura(@PathVariable Long id, Model model, RedirectAttributes ra) {
+
+        Optional<Criatura> opt = criaturaService.obtenerPorId(id);
+        List<String> imgsDefault = imagenService.obtenerCriaturasDefault();
+        if (opt.isEmpty()) {
+            ra.addFlashAttribute("mensajeError", "No existe la criatura con id " + id);
+            return "redirect:/cartas";
         }
+
+        model.addAttribute("criatura", opt.get());
+        model.addAttribute("tipos", tipoService.obtenerTodos());
+        model.addAttribute("imgsDefault", imgsDefault);
 
         return "formulario-carta";
     }
@@ -74,18 +83,47 @@ public class CriaturaController {
     @PostMapping("/cartas/{id}/editar")
     public String postUpdateCriatura(@PathVariable Long id,
             @Valid @ModelAttribute("criatura") Criatura criatura,
-            BindingResult result, RedirectAttributes ra) {
+            BindingResult result,
+            @RequestParam(value = "imagenArchivo", required = false) MultipartFile imagenArchivo,
+            Model model,
+            RedirectAttributes ra) {
+
+        criatura.setId(id);
 
         if (result.hasErrors()) {
+            model.addAttribute("errores", result.getAllErrors());
+            model.addAttribute("tipos", tipoService.obtenerTodos());
+            model.addAttribute("imgsDefault", imagenService.obtenerCriaturasDefault());
             return "formulario-carta";
         }
 
         try {
+            Criatura actual = criaturaService.obtenerPorId(id)
+                    .orElseThrow(() -> new IllegalStateException(
+                            "No existe la criatura con id " + id));
+
+            if (imagenArchivo != null && !imagenArchivo.isEmpty()) {
+                String imagenNueva = imagenService.guardarCriatura(imagenArchivo);
+                imagenService.borrarCriatura(actual.getUrlImg());
+                criatura.setUrlImg(imagenNueva);
+            } else {
+                criatura.setUrlImg(actual.getUrlImg());
+            }
+
             criaturaService.actualizar(criatura);
             ra.addFlashAttribute("mensajeExito", "Criatura actualizada: " + criatura.getNombre());
+
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            log.warn("No se pudo editar criatura {}: {}", id, e.getMessage());
+            model.addAttribute("mensajeError", e.getMessage());
+            model.addAttribute("errores", result.getAllErrors());
+            model.addAttribute("tipos", tipoService.obtenerTodos());
+            model.addAttribute("imgsDefault", imagenService.obtenerCriaturasDefault());
+            return "formulario-carta";
         } catch (Exception e) {
-            log.error(e.getMessage());
+            log.error("Error inesperado editando criatura {}", id, e);
             ra.addFlashAttribute("mensajeError", "No se pudo editar la criatura.");
+            return "redirect:/cartas/" + id + "/editar";
         }
 
         return "redirect:/cartas";
@@ -94,9 +132,16 @@ public class CriaturaController {
     @PostMapping("/cartas/{id}/eliminar")
     public String deleteCriatura(@PathVariable Long id, RedirectAttributes ra) {
         try {
+            Criatura eliminada = criaturaService.obtenerPorId(id)
+                    .orElseThrow(() -> new IllegalStateException(
+                            "No existe la criatura con id " + id));
+
             criaturaService.eliminar(id);
-            Criatura eliminada = criaturaService.obtenerPorId(id).get();
+            imagenService.borrarCriatura(eliminada.getUrlImg());
+
             ra.addFlashAttribute("mensajeExito", "Criatura eliminada: " + eliminada.getNombre());
+        } catch (IllegalStateException e) {
+            ra.addFlashAttribute("mensajeError", e.getMessage());
         } catch (Exception e) {
             log.error("Error eliminando criatura {}", id, e);
             ra.addFlashAttribute("mensajeError", "No se pudo eliminar la criatura.");
@@ -106,25 +151,49 @@ public class CriaturaController {
 
     @GetMapping("/cartas/nueva")
     public String nuevaCriatura(Model model) {
+        List<String> imgsDefault = imagenService.obtenerCriaturasDefault();
         model.addAttribute("criatura", new Criatura());
         model.addAttribute("tipos", tipoService.obtenerTodos());
+        model.addAttribute("imgsDefault", imgsDefault);
+
         return "formulario-carta";
     }
 
     @PostMapping("/cartas/nueva")
-    public String postIncidenciasNueva(@Valid @ModelAttribute("criatura") Criatura criatura,
-            BindingResult result, RedirectAttributes ra) {
+    public String postNuevaCriatura(@Valid @ModelAttribute("criatura") Criatura criatura,
+            BindingResult result,
+            @RequestParam(value = "imagenArchivo", required = false) MultipartFile imagenArchivo,
+            Model model,
+            RedirectAttributes ra) {
 
         if (result.hasErrors()) {
+            model.addAttribute("errores", result.getAllErrors());
+            model.addAttribute("tipos", tipoService.obtenerTodos());
+            model.addAttribute("imgsDefault", imagenService.obtenerCriaturasDefault());
             return "formulario-carta";
         }
 
         try {
+            if (imagenArchivo != null && !imagenArchivo.isEmpty()) {
+                criatura.setUrlImg(imagenService.guardarCriatura(imagenArchivo));
+            } else {
+                criatura.setUrlImg(
+                        imagenService.imagenDefecto(criatura.getTipo().getEstilo()));
+            }
+
             criaturaService.crear(criatura);
             ra.addFlashAttribute("mensajeExito", "Criatura creada: " + criatura.getNombre());
+
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            log.warn("No se pudo crear criatura {}: {}", criatura.getNombre(), e.getMessage());
+            model.addAttribute("mensajeError", e.getMessage());
+            model.addAttribute("tipos", tipoService.obtenerTodos());
+            model.addAttribute("imgsDefault", imagenService.obtenerCriaturasDefault());
+            return "formulario-carta";
         } catch (Exception e) {
-            log.error("Error al crear criatura {}", criatura.getId(), e);
-            ra.addFlashAttribute("mensajeError", "No se pudo eliminar la criatura.");
+            log.error("Error inesperado creando criatura {}", criatura.getNombre(), e);
+            ra.addFlashAttribute("mensajeError", "No se pudo crear la criatura.");
+            return "redirect:/cartas/nueva";
         }
 
         return "redirect:/cartas";
