@@ -3,7 +3,11 @@ package com.game.card.Application.UseCase;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import com.game.card.domain.model.Criatura;
+import com.game.card.domain.model.Tipo;
 
 public interface CriaturaUseCase {
 
@@ -14,6 +18,10 @@ public interface CriaturaUseCase {
     Optional<Criatura> obtenerPorId(long id);
 
     List<Criatura> obtenerTodos();
+
+    Page<Criatura> obtenerTodosPage(Long num);
+
+    Page<Criatura> obtenerPorTipoPage(Tipo tipo, Long num);
 
     List<Criatura> obtenerTopCriaturasTipos();
 }

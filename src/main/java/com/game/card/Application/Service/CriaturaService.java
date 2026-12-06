@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,7 +23,7 @@ import lombok.RequiredArgsConstructor;
 @Transactional
 @RequiredArgsConstructor
 public class CriaturaService implements CriaturaUseCase {
-
+    private final int NUM_PAGE_MAX = 10;
     private final CriaturaRepository criaturaRepository;
     private final TipoUseCase tipoService;
 
@@ -49,11 +52,6 @@ public class CriaturaService implements CriaturaUseCase {
         return criaturaRepository.findAll();
     }
 
-    private void validarExiste(long id) {
-        criaturaRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Criatura", id));
-    }
-
     @Override
     public List<Criatura> obtenerTopCriaturasTipos() {
         List<Tipo> tipos = tipoService.obtenerTodos();
@@ -64,5 +62,22 @@ public class CriaturaService implements CriaturaUseCase {
         });
 
         return criaturas;
+    }
+
+    @Override
+    public Page<Criatura> obtenerTodosPage(Long num) {
+        Pageable page = PageRequest.of(num.intValue(), NUM_PAGE_MAX);
+        return criaturaRepository.findAll(page);
+    }
+
+    @Override
+    public Page<Criatura> obtenerPorTipoPage(Tipo tipo, Long num) {
+        Pageable page = PageRequest.of(num.intValue(), NUM_PAGE_MAX);
+        return criaturaRepository.findByTipo(tipo, page);
+    }
+
+    private void validarExiste(long id) {
+        criaturaRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Criatura", id));
     }
 }

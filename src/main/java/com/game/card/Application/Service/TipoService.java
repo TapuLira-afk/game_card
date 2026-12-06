@@ -49,4 +49,9 @@ public class TipoService implements TipoUseCase {
         tipoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Tipo", id));
     }
+
+    @Override
+    public Tipo obtenerPorNombre(String nombre) {
+        return obtenerPorNombre(nombre);
+    }
 }

@@ -3,6 +3,8 @@ package com.game.card.infraestructure.repository;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -12,4 +14,9 @@ import com.game.card.domain.model.Tipo;
 @Repository
 public interface CriaturaRepository extends JpaRepository<Criatura, Long> {
     Optional<Criatura> findTop1ByTipoOrderByValorDesc(Tipo tipo);
+
+    Page<Criatura> findByTipo(Tipo tipo, Pageable page);
+
+    Page<Criatura> findAllPage(Pageable page);
+
 }

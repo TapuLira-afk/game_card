@@ -51,4 +51,8 @@ public class Criatura {
     @Column(name = "posicion")
     @Enumerated(EnumType.STRING)
     private Posicion posicion;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "mazo_id")
+    private Mazo mazo;
 }

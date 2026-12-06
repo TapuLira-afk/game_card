@@ -1,31 +1,28 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Catálogo de criaturas de Creature Nexus.">
   <title>Cartas · Creature Nexus</title>
-  <!-- Ruta relativa para abrir la maqueta desde la carpeta templates.
-       En Spring Boot, la ruta pública es /css/creature-nexus.css. -->
-  <link rel="stylesheet" href="../static/css/creature-nexus.css">
+  <link rel="stylesheet" th:href="@{/css/creature-nexus.css}">
 </head>
 
 <body>
   <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
 
-  <!-- Cabecera común (candidata a fragmento). Solo cambia el enlace con es-actual. -->
   <header class="cabecera">
     <div class="contenedor cabecera-interior">
-      <a class="marca" href="inicio.html">
+      <a class="marca" th:href="@{/inicio}">
         <span class="marca-simbolo" aria-hidden="true"><span></span><span></span><span></span></span>
         Creature Nexus
       </a>
       <nav class="nav-principal" aria-label="Navegación principal">
-        <a class="nav-enlace es-actual" href="cartas.html" aria-current="page">Cartas</a>
-        <a class="nav-enlace" href="mazos.html">Mazos</a>
-        <a class="nav-enlace" href="nueva-partida.html">Jugar</a>
-        <a class="nav-enlace" href="historial.html">Historial</a>
+        <a class="nav-enlace es-actual" th:href="@{/cartas}" aria-current="page">Cartas</a>
+        <a class="nav-enlace" th:href="@{/mazos}">Mazos</a>
+        <a class="nav-enlace" th:href="@{/nueva-partida}">Jugar</a>
+        <a class="nav-enlace" th:href="@{/historial}">Historial</a>
       </nav>
     </div>
   </header>
@@ -39,70 +36,94 @@
             ningún mazo.</p>
         </div>
         <div class="encabezado-acciones">
-          <a class="boton boton-principal" href="formulario-carta.html">Nueva criatura</a>
+          <a class="boton boton-principal" th:href="@{/cartas/nueva}">Nueva criatura</a>
         </div>
       </div>
 
       <!-- Mensajes del servidor -->
-      <div class="aviso aviso-exito" role="status" hidden>
+      <div class="aviso aviso-exito" role="status" th:if="${mensajeExito}">
         <strong>Criatura guardada</strong>
-        <p>Texto de confirmación.</p>
+        <p th:text="${mensajeExito}">Texto de confirmación.</p>
       </div>
-      <div class="aviso aviso-error" role="alert" hidden>
+      <div class="aviso aviso-error" role="alert" th:if="${mensajeError}">
         <strong>No se ha podido completar la operación</strong>
-        <p>Texto del error.</p>
+        <p th:text="${mensajeError}">Texto del error.</p>
       </div>
 
       <div class="barra-catalogo">
-        <!-- Cada enlace hace una petición GET con el parámetro tipo.
-             El servidor marca el filtro activo con es-actual y aria-current. -->
         <nav class="filtro" aria-label="Filtrar por elemento">
-          <a class="es-actual" href="cartas.html" aria-current="page">Todas</a>
-          <a href="cartas.html?tipo=Fuego"><span class="elemento es-fuego">Fuego</span></a>
-          <a href="cartas.html?tipo=Agua"><span class="elemento es-agua">Agua</span></a>
-          <a href="cartas.html?tipo=Planta"><span class="elemento es-planta">Planta</span></a>
+          <a th:href="@{/cartas}" th:classappend="${tipo == null} ? 'es-actual'"
+            th:attr="aria-current=${tipo == null ? 'page' : null}">Todas</a>
+          <a th:href="@{/cartas(tipo='Fuego')}" th:classappend="${tipo == 'Fuego'} ? 'es-actual'"
+            th:attr="aria-current=${tipo == 'Fuego' ? 'page' : null}">
+            <span class="elemento es-fuego">Fuego</span>
+          </a>
+          <a th:href="@{/cartas(tipo='Agua')}" th:classappend="${tipo == 'Agua'} ? 'es-actual'"
+            th:attr="aria-current=${tipo == 'Agua' ? 'page' : null}">
+            <span class="elemento es-agua">Agua</span>
+          </a>
+          <a th:href="@{/cartas(tipo='Planta')}" th:classappend="${tipo == 'Planta'} ? 'es-actual'"
+            th:attr="aria-current=${tipo == 'Planta' ? 'page' : null}">
+            <span class="elemento es-planta">Planta</span>
+          </a>
         </nav>
-        <span class="recuento">Mostrando 6 de 18 criaturas (muestra estática)</span>
+        <span class="recuento">
+          Mostrando <span th:text="${criaturas.size()}">0</span>
+          de <span th:text="${pagina.totalElements}">0</span> criaturas
+        </span>
       </div>
 
       <div class="rejilla-cartas">
-        <div class="ficha">
-          <article class="carta es-fuego">
-            <span class="carta-coste"><span class="solo-lectores">Coste </span>17</span>
+        <div class="ficha" th:each="criatura : ${criaturas}">
+          <article th:classappend="'carta ' + ${criatura.tipo.estilo}">
+            <span class="carta-coste" th:text="${criatura.valor}"><span class="solo-lectores">Coste </span>0</span>
             <header class="carta-cabecera">
-              <h3 class="carta-nombre">Default</h3>
-              <span class="elemento es-fuego">Default</span>
+              <h3 class="carta-nombre" th:text="${criatura.nombre}">default</h3>
+              <span th:classappend="'elemento ' + ${criatura.tipo.estilo}">tipo</span>
             </header>
             <div class="carta-imagen">
-              <img src="../static/img/criaturas/dragon-igneo.webp" alt="Dragón Ígneo">
+              <img th:src="@{/img/criaturas/{img}(img=${criatura.urlImg})}" th:alt="${criatura.nombre}" loading="lazy">
             </div>
             <dl class="carta-atributos">
               <div class="atributo-ataque">
                 <dt>Ataque</dt>
-                <dd>9</dd>
+                <dd th:text="${criatura.nivelAtaque}">0</dd>
+              </div>
+              <div class="atributo-vida">
+                <dt>Vida</dt>
+                <dd th:text="${criatura.vida}">0</dd>
               </div>
               <div class="atributo-defensa">
                 <dt>Defensa</dt>
-                <dd>8</dd>
+                <dd th:text="${criatura.nivelDefensa}">0</dd>
               </div>
             </dl>
           </article>
-          <div class="ficha-acciones">
+
+          <!-- En uso: bloqueada -->
+          <div class="ficha-acciones" th:if="${criatura.mazo != null}">
             <span class="ficha-bloqueo">🔒 En uso en un mazo</span>
+          </div>
+
+          <!-- Libre: editar / eliminar -->
+          <div class="ficha-acciones" th:unless="${criatura.mazo != null}">
+            <a class="boton boton-peq" th:href="@{/cartas/{id}/editar(id=${criatura.id})}">Editar</a>
+            <form th:action="@{/cartas/{id}/eliminar(id=${criatura.id})}" method="post">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+              <button class="boton boton-peq boton-peligro" type="submit">Eliminar</button>
+            </form>
           </div>
         </div>
       </div>
 
-      <!-- Mostrar solo si el filtro no devuelve resultados. -->
-      <div class="estado-vacio" hidden>
+      <div class="estado-vacio" th:if="${#lists.isEmpty(criaturas)}">
         <h3>No hay criaturas de este elemento</h3>
         <p>Elige otro filtro o crea una criatura nueva.</p>
-        <a class="boton boton-principal" href="formulario-carta.html">Nueva criatura</a>
+        <a class="boton boton-principal" th:href="@{/cartas/nueva}">Nueva criatura</a>
       </div>
     </div>
   </main>
 
-  <!-- Pie común (candidato a fragmento). -->
   <footer class="pie">
     <div class="contenedor pie-interior">
       <span>Creature Nexus, edición de aula</span>

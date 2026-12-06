@@ -1,15 +1,17 @@
 package com.game.card.domain.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
+
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 import lombok.*;
@@ -29,10 +31,8 @@ public class Mazo {
     @Column(nullable = false, name = "nombre")
     private String nombre;
 
-    // Esta es la parte "dueña" de la relación que mapeaste en Criatura
-    @ManyToMany
-    @JoinTable(name = "mazo_criatura", joinColumns = @JoinColumn(name = "mazo_id"), inverseJoinColumns = @JoinColumn(name = "criatura_id"))
-    private List<Criatura> equipo;
+    @OneToMany(mappedBy = "mazo", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<Criatura> equipo = new ArrayList<>();
 
     @Column(nullable = false, name = "estamina")
     private Long estamina;

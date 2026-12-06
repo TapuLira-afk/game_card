@@ -41,11 +41,10 @@
             <a class="boton" href="mazos.html">Crear un mazo</a>
           </div>
         </div>
-        <!-- Tres cartas de muestra: el mismo componente que en el catálogo. -->
-        <div class="abanico" th:if="${not #lists.isEmpty(criaturasTipos)}" th:each="criatura:${criaturasTipos}">
-
-          <!-- Arreglado: concatenación correcta en classappend (usando comillas simples) -->
-          <article th:classappend="'carta ' + ${criatura.tipo.estilo}">
+        <!-- Varias cartas de muestra: el mismo componente que en el catálogo. -->
+        <div class="abanico" th:if="${not #lists.isEmpty(criaturasTipos)}">
+          <article th:each="criatura, iter : ${criaturasTipos}" th:classappend="'carta ' + ${criatura.tipo.estilo}"
+            th:style="'--i: ' + ${iter.index} + '; --total: ' + ${#lists.size(criaturasTipos)}">
             <span class="carta-coste" th:text="${criatura.valor}"><span class="solo-lectores">Coste </span>0</span>
             <header class="carta-cabecera">
               <h3 class="carta-nombre" th:text="${criatura.nombre}">default</h3>

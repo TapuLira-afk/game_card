@@ -1404,10 +1404,13 @@ button {
   font-size: 18px;
 }
 
-/* Tres cartas reales en abanico */
+/* Abanico */
 .abanico {
   position: relative;
-  height: 400px;
+  height: 420px;
+  --paso: 14deg;
+  --sep: 40px;
+  --altura-centro: -14px;
 }
 
 .abanico .carta {
@@ -1417,21 +1420,16 @@ button {
   width: 220px;
   margin-left: -110px;
   transform-origin: 50% 120%;
-}
 
-.abanico .carta:nth-child(1) {
-  transform: rotate(-14deg) translateX(-40px);
-}
+  --max: calc(max(var(--total) - 1, 1) / 2);
+  --offset: calc(var(--i) - (var(--total) - 1) / 2);
+  --norm: calc(var(--offset) / var(--max));
 
-.abanico .carta:nth-child(2) {
-  z-index: 1;
-  transform: translateY(-14px);
-}
+  transform:
+    translateY(calc((1 - var(--norm) * var(--norm)) * var(--altura-centro))) rotate(calc(var(--offset) * var(--paso))) translateX(calc(var(--offset) * var(--sep)));
 
-.abanico .carta:nth-child(3) {
-  transform: rotate(14deg) translateX(40px);
+  z-index: calc(var(--i) + 1);
 }
-
 /* Ciclo de ventajas */
 .ciclo {
   display: grid;

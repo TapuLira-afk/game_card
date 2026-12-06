@@ -14,4 +14,6 @@ public interface TipoUseCase {
     Optional<Tipo> obtenerPorId(long id);
 
     List<Tipo> obtenerTodos();
+
+    Tipo obtenerPorNombre(String nombre);
 }
