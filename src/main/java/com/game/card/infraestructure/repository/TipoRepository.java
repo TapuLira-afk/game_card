@@ -8,5 +8,5 @@ import java.util.List;
 
 @Repository
 public interface TipoRepository extends JpaRepository<Tipo, Long> {
-    Tipo findByNombreIgnoringCase(String nombre);
+    Tipo findByNombre(String nombre);
 }

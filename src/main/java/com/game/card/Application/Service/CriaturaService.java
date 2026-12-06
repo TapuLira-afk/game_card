@@ -34,6 +34,14 @@ public class CriaturaService implements CriaturaUseCase {
     }
 
     @Override
+    public void crear(Criatura criatura) {
+        if (criatura.getId() != 0 && criaturaRepository.existsById(criatura.getId())) {
+            throw new IllegalStateException("Ya existe una criatura con id " + criatura.getId());
+        }
+        criaturaRepository.save(criatura);
+    }
+
+    @Override
     public Criatura actualizar(Criatura criatura) {
         if (criatura == null) {
             throw new ResourceNotFoundException("Criatura");

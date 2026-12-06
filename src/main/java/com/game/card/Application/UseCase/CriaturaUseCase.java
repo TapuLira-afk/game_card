@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 
 import com.game.card.domain.model.Criatura;
 import com.game.card.domain.model.Tipo;
@@ -24,4 +23,6 @@ public interface CriaturaUseCase {
     Page<Criatura> obtenerPorTipoPage(Tipo tipo, Long num);
 
     List<Criatura> obtenerTopCriaturasTipos();
+
+    void crear(Criatura criatura);
 }

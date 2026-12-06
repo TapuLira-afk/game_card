@@ -7,10 +7,19 @@ import com.game.card.Application.UseCase.MazoUseCase;
 
 import lombok.RequiredArgsConstructor;
 
-@RestController
-@RequestMapping("/api/mazos")
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@Controller
 @RequiredArgsConstructor
 public class MazoController {
 
     private final MazoUseCase mazoUseCase;
+
+    @GetMapping("/mazos")
+    public String getMethodName() {
+        return "mazos";
+    }
+
 }

@@ -243,12 +243,32 @@ INSERT IGNORE INTO ataque (nombre, modo, ataque_valor, ataque_resquicio, defensa
 -- 7. CRIATURAS (Tablas Criatura y criatura_ataque)
 -- ==========================================
 INSERT IGNORE INTO criatura (id, nombre, tipo_id, nivel_ataque, nivel_defensa, vida, url_img, valor, posicion) VALUES
--- Exodia: Nivel de ataque y defensa desorbitado. Vida masiva.
-(1, 'Exodias', 1, 999, 999, 9999, 'exodias-cabeza.webp', 999, 'ATAQUE'),
-(2, 'Franchu', 5, 85, 40, 100, 'franchu.webp', 150, 'ATAQUE'),
-(3, 'Jaimito', 4, 10, 95, 50, 'jaimito.webp', 10, 'ATAQUE'),
-(4, 'Maria', 3, 5, 99, 420, 'maria.webp', 420, 'ATAQUE'),
-(5, 'M.Rajoy', 2, 50, 50, 77, 'rajoy.webp', 100, 'ATAQUE');
+-- ============ YA EXISTENTES (sin tocar) ============
+(1,  'Exodias',     1, 999, 999, 9999, 'exodias-cabeza.webp', 999, 'ATAQUE'),
+(2,  'Franchu',     5,  85,  40,  100, 'franchu.webp',        150, 'ATAQUE'),
+(3,  'Jaimito',     4,  10,  95,   50, 'jaimito.webp',         10, 'ATAQUE'),
+(4,  'Maria',       3,   5,  99,  420, 'maria.webp',          420, 'ATAQUE'),
+(5,  'M.Rajoy',     2,  50,  50,   77, 'rajoy.webp',          100, 'ATAQUE'),
+
+-- ============ NUEVAS (11) ============
+-- Woke (tipo 4)
+(6,  'P.Sánchez',   4,  72,  88,  200, 'sanchez.webp',        300, 'ATAQUE'),
+(7,  'Zapatero',    4,  25,  95,  160, 'zapatero.webp',       120, 'ATAQUE'),
+(9,  'P.Iglesias',  4,  90,  48,  120, 'iglesias.webp',       180, 'ATAQUE'),
+(15, 'Rufián',      4,  85,  42,  105, 'rufian.webp',         150, 'ATAQUE'),
+
+-- Racista (tipo 5)
+(8,  'Aznar',       5,  96,  45,  130, 'aznar.webp',          200, 'ATAQUE'),
+(10, 'Abascal',     5, 100,  30,  110, 'abascal.webp',        220, 'ATAQUE'),
+(12, 'Ayuso',       5,  94,  52,  140, 'ayuso.webp',          210, 'ATAQUE'),
+(16, 'Aguirre',     5,  48,  94,  230, 'aguirre.webp',        230, 'ATAQUE'),
+
+-- Planta (tipo 2)
+(13, 'Yolanda',     2,  32,  90,  190, 'yolanda.webp',        170, 'ATAQUE'),
+
+-- Agua (tipo 3)
+(11, 'Feijóo',      3,  78,  82,  220, 'feijoo.webp',         260, 'ATAQUE'),
+(14, 'Puigdemont',  3,  58,  78,  150, 'puigdemont.webp',     190, 'ATAQUE');
 
 -- Exodias: débil, medio, fuerte
 INSERT IGNORE INTO criatura_ataque (criatura_id, ataque_id)

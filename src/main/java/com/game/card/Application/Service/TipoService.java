@@ -52,6 +52,6 @@ public class TipoService implements TipoUseCase {
 
     @Override
     public Tipo obtenerPorNombre(String nombre) {
-        return obtenerPorNombre(nombre);
+        return tipoRepository.findByNombre(nombre);
     }
 }

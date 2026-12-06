@@ -15,8 +15,6 @@ import com.game.card.domain.model.Tipo;
 public interface CriaturaRepository extends JpaRepository<Criatura, Long> {
     Optional<Criatura> findTop1ByTipoOrderByValorDesc(Tipo tipo);
 
-    Page<Criatura> findByTipo(Tipo tipo, Pageable page);
-
-    Page<Criatura> findAllPage(Pageable page);
+    Page<Criatura> findByTipo(Tipo tipo, Pageable pageable);
 
 }

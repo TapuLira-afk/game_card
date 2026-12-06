@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="es">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,8 +8,9 @@
   <title>Nueva criatura · Creature Nexus</title>
   <!-- Ruta relativa para abrir la maqueta desde la carpeta templates.
        En Spring Boot, la ruta pública es /css/creature-nexus.css. -->
-  <link rel="stylesheet" href="../static/css/creature-nexus.css">
+  <link rel="stylesheet" th:href="@{/css/creature-nexus.css}">
 </head>
+
 <body>
   <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
 
@@ -17,13 +19,14 @@
     <div class="contenedor cabecera-interior">
       <a class="marca" href="inicio.html">
         <span class="marca-simbolo" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="marca-simbolo" aria-hidden="true"><span></span><span></span><span></span></span>
         Creature Nexus
       </a>
       <nav class="nav-principal" aria-label="Navegación principal">
-        <a class="nav-enlace es-actual" href="cartas.html" aria-current="page">Cartas</a>
-        <a class="nav-enlace" href="mazos.html">Mazos</a>
-        <a class="nav-enlace" href="nueva-partida.html">Jugar</a>
-        <a class="nav-enlace" href="historial.html">Historial</a>
+        <a class="nav-enlace es-actual" th:href="@{/cartas}" aria-current="page">Cartas</a>
+        <a class="nav-enlace" th:href="@{/mazos}">Mazos</a>
+        <a class="nav-enlace" th:href="@{/nueva-partida}">Jugar</a>
+        <a class="nav-enlace" th:href="@{/historial}">Historial</a>
       </nav>
     </div>
   </header>
@@ -31,14 +34,13 @@
   <main id="contenido">
     <div class="contenedor">
       <div class="encabezado">
-        <div>
+        <th:block th:with="titulo=${criatura.id == 0 ? 'Nueva criatura' : 'Editar ' + criatura.nombre}">
           <ol class="migas">
-            <li><a href="cartas.html">Cartas</a></li>
-            <li aria-current="page">Nueva criatura</li>
+            <li><a th:href="@{/cartas}">Cartas</a></li>
+            <li aria-current="page" th:text="${titulo}">Nueva criatura</li>
           </ol>
-          <h1>Nueva criatura</h1>
-          <p>En edición, cambiar el título a «Editar criatura» y rellenar los campos con los datos guardados.</p>
-        </div>
+          <h1 th:text="${titulo}">Nueva criatura</h1>
+        </th:block>
       </div>
 
       <div class="formulario-con-lateral">
@@ -50,11 +52,17 @@
 
           <!-- novalidate: los errores los muestra el servidor.
                Campo con error: clase es-invalido + aria-invalid="true" y mostrar su .error-campo. -->
-          <form action="#" method="post" enctype="multipart/form-data" novalidate>
+          <form th:action="@{${criatura.id == null
+                                 ? '/criatura/nueva'
+                                 : '/cartas/' + criatura.id + '/editar'}}" method="post" enctype="multipart/form-data"
+            th:object="${criatura}" novalidate>
+            <input type="hidden" id="id" name="id" th:field="*{id}">
             <div class="campos-dos">
               <div class="campo-grupo">
+
                 <label for="nombre">Nombre</label>
-                <input class="campo" id="nombre" name="nombre" type="text" maxlength="100" aria-describedby="ayuda-nombre error-nombre">
+                <input class="campo" id="nombre" name="nombre" type="text" maxlength="100"
+                  aria-describedby="ayuda-nombre error-nombre">
                 <p class="ayuda" id="ayuda-nombre">Debe ser único.</p>
                 <p class="error-campo" id="error-nombre" hidden>Ejemplo: ya existe una criatura con ese nombre.</p>
               </div>
@@ -73,13 +81,15 @@
             <div class="campos-dos">
               <div class="campo-grupo">
                 <label for="ataque">Ataque</label>
-                <input class="campo" id="ataque" name="ataque" type="number" min="1" max="10" step="1" aria-describedby="ayuda-ataque error-ataque">
+                <input class="campo" id="ataque" name="ataque" type="number" min="1" max="10" step="1"
+                  aria-describedby="ayuda-ataque error-ataque">
                 <p class="ayuda" id="ayuda-ataque">Entre 1 y 10.</p>
                 <p class="error-campo" id="error-ataque" hidden>Ejemplo: el ataque debe estar entre 1 y 10.</p>
               </div>
               <div class="campo-grupo">
                 <label for="defensa">Defensa</label>
-                <input class="campo" id="defensa" name="defensa" type="number" min="1" max="10" step="1" aria-describedby="ayuda-defensa error-defensa">
+                <input class="campo" id="defensa" name="defensa" type="number" min="1" max="10" step="1"
+                  aria-describedby="ayuda-defensa error-defensa">
                 <p class="ayuda" id="ayuda-defensa">Entre 1 y 10.</p>
                 <p class="error-campo" id="error-defensa" hidden>Ejemplo: la defensa debe estar entre 1 y 10.</p>
               </div>
@@ -87,8 +97,11 @@
 
             <div class="campo-grupo">
               <label for="imagenArchivo">Imagen</label>
-              <input class="campo" id="imagenArchivo" name="imagenArchivo" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" aria-describedby="ayuda-imagen error-imagen">
-              <p class="ayuda" id="ayuda-imagen">Imagen opcional (JPG o PNG, máximo 1 MB). Si no subes ninguna al crear, se utilizará la ilustración predeterminada del elemento elegido. En edición, si no subes otra, se conservará la imagen actual.</p>
+              <input class="campo" id="imagenArchivo" name="imagenArchivo" type="file"
+                accept="image/jpeg,image/png,.jpg,.jpeg,.png" aria-describedby="ayuda-imagen error-imagen">
+              <p class="ayuda" id="ayuda-imagen">Imagen opcional (JPG o PNG, máximo 1 MB). Si no subes ninguna al crear,
+                se utilizará la ilustración predeterminada del elemento elegido. En edición, si no subes otra, se
+                conservará la imagen actual.</p>
               <p class="error-campo" id="error-imagen" hidden>Ejemplo: el archivo debe ser JPG o PNG.</p>
             </div>
 
@@ -113,8 +126,14 @@
                 <span class="carta-imagen-texto">Imagen según el elemento</span>
               </div>
               <dl class="carta-atributos">
-                <div class="atributo-ataque"><dt>Ataque</dt><dd>?</dd></div>
-                <div class="atributo-defensa"><dt>Defensa</dt><dd>?</dd></div>
+                <div class="atributo-ataque">
+                  <dt>Ataque</dt>
+                  <dd>?</dd>
+                </div>
+                <div class="atributo-defensa">
+                  <dt>Defensa</dt>
+                  <dd>?</dd>
+                </div>
               </dl>
             </article>
           </div>
@@ -123,15 +142,21 @@
           <p class="ayuda">Si no subes una imagen, se asignará una de estas ilustraciones según el elemento:</p>
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px;">
             <figure style="margin:0;text-align:center;">
-              <img src="../static/img/criaturas/imagen-defecto-fuego.webp" alt="Imagen predeterminada de Fuego" width="100" height="75" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;">
+              <img src="../static/img/criaturas/imagen-defecto-fuego.webp" alt="Imagen predeterminada de Fuego"
+                width="100" height="75"
+                style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;">
               <figcaption>Fuego</figcaption>
             </figure>
             <figure style="margin:0;text-align:center;">
-              <img src="../static/img/criaturas/imagen-defecto-agua.webp" alt="Imagen predeterminada de Agua" width="100" height="75" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;">
+              <img src="../static/img/criaturas/imagen-defecto-agua.webp" alt="Imagen predeterminada de Agua"
+                width="100" height="75"
+                style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;">
               <figcaption>Agua</figcaption>
             </figure>
             <figure style="margin:0;text-align:center;">
-              <img src="../static/img/criaturas/imagen-defecto-planta.webp" alt="Imagen predeterminada de Planta" width="100" height="75" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;">
+              <img src="../static/img/criaturas/imagen-defecto-planta.webp" alt="Imagen predeterminada de Planta"
+                width="100" height="75"
+                style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;">
               <figcaption>Planta</figcaption>
             </figure>
           </div>
@@ -139,7 +164,9 @@
             <li>El coste lo calcula el servidor: ataque + defensa.</li>
             <li>No se pueden modificar cartas que pertenezcan a algún mazo.</li>
           </ul>
-          <div class="nota"><p>Los valores 1, 2 y 3 del selector son ilustrativos: se usarán los identificadores reales de MySQL.</p></div>
+          <div class="nota">
+            <p>Los valores 1, 2 y 3 del selector son ilustrativos: se usarán los identificadores reales de MySQL.</p>
+          </div>
         </aside>
       </div>
     </div>
@@ -153,4 +180,5 @@
     </div>
   </footer>
 </body>
+
 </html>

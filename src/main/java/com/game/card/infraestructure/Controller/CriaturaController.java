@@ -3,6 +3,7 @@ package com.game.card.infraestructure.Controller;
 import com.game.card.Application.UseCase.CriaturaUseCase;
 import com.game.card.Application.UseCase.TipoUseCase;
 import com.game.card.domain.model.Criatura;
+import com.game.card.domain.model.Tipo;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -40,17 +41,21 @@ public class CriaturaController {
 
     @GetMapping({ "/cartas" })
     public String getCartas(
-            @RequestParam(required = false, defaultValue = "0") Long numPage,
-            @RequestParam(required = false) String tipo,
+            @RequestParam(required = false, defaultValue = "0") Long pagina,
+            @RequestParam(required = false, defaultValue = "") String tipo,
             Model model) {
 
-        Page<Criatura> criaturas = Objects.isNull(tipo) ? criaturaService.obtenerTodosPage(numPage)
-                : criaturaService.obtenerPorTipoPage(tipoService.obtenerPorNombre(tipo), numPage);
+        Page<Criatura> criaturas = tipo.isEmpty() ? criaturaService.obtenerTodosPage(
+                pagina)
+                : criaturaService.obtenerPorTipoPage(tipoService.obtenerPorNombre(tipo), pagina);
+
+        List<Tipo> tipos = tipoService.obtenerTodos();
 
         model.addAttribute("criaturas", criaturas.getContent());
         model.addAttribute("pagina", criaturas);
         model.addAttribute("total", criaturas.getNumberOfElements());
         model.addAttribute("tipo", tipo);
+        model.addAttribute("tipos", tipos);
 
         return "cartas";
     }
@@ -69,7 +74,7 @@ public class CriaturaController {
     @PostMapping("/cartas/{id}/editar")
     public String postUpdateCriatura(@PathVariable Long id,
             @Valid @ModelAttribute("criatura") Criatura criatura,
-            BindingResult result) {
+            BindingResult result, RedirectAttributes ra) {
 
         if (result.hasErrors()) {
             return "formulario-carta";
@@ -77,8 +82,10 @@ public class CriaturaController {
 
         try {
             criaturaService.actualizar(criatura);
+            ra.addFlashAttribute("mensajeExito", "Criatura actualizada: " + criatura.getNombre());
         } catch (Exception e) {
             log.error(e.getMessage());
+            ra.addFlashAttribute("mensajeError", "No se pudo editar la criatura.");
         }
 
         return "redirect:/cartas";
@@ -88,10 +95,11 @@ public class CriaturaController {
     public String deleteCriatura(@PathVariable Long id, RedirectAttributes ra) {
         try {
             criaturaService.eliminar(id);
-            ra.addFlashAttribute("mensajeExito", "Criatura eliminada");
+            Criatura eliminada = criaturaService.obtenerPorId(id).get();
+            ra.addFlashAttribute("mensajeExito", "Criatura eliminada: " + eliminada.getNombre());
         } catch (Exception e) {
             log.error("Error eliminando criatura {}", id, e);
-            ra.addFlashAttribute("mensajeError", "No se pudo eliminar la criatura");
+            ra.addFlashAttribute("mensajeError", "No se pudo eliminar la criatura.");
         }
         return "redirect:/cartas";
     }
@@ -101,5 +109,24 @@ public class CriaturaController {
         model.addAttribute("criatura", new Criatura());
         model.addAttribute("tipos", tipoService.obtenerTodos());
         return "formulario-carta";
+    }
+
+    @PostMapping("/cartas/nueva")
+    public String postIncidenciasNueva(@Valid @ModelAttribute("criatura") Criatura criatura,
+            BindingResult result, RedirectAttributes ra) {
+
+        if (result.hasErrors()) {
+            return "formulario-carta";
+        }
+
+        try {
+            criaturaService.crear(criatura);
+            ra.addFlashAttribute("mensajeExito", "Criatura creada: " + criatura.getNombre());
+        } catch (Exception e) {
+            log.error("Error al crear criatura {}", criatura.getId(), e);
+            ra.addFlashAttribute("mensajeError", "No se pudo eliminar la criatura.");
+        }
+
+        return "redirect:/cartas";
     }
 }
