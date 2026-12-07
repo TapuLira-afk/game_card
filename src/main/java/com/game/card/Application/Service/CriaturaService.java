@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.game.card.Application.UseCase.CriaturaUseCase;
-import com.game.card.Application.UseCase.ImagenUseCase;
 import com.game.card.Application.UseCase.TipoUseCase;
 import com.game.card.domain.exception.ResourceNotFoundException;
 import com.game.card.domain.model.Criatura;

@@ -14,4 +14,11 @@ public interface AtaqueUseCase {
     Optional<Ataque> obtenerPorId(long id);
 
     List<Ataque> obtenerTodos();
+
+    List<Ataque> obtenerRangoBajo();
+
+    List<Ataque> obtenerRangoMedio();
+
+    List<Ataque> obtenerRangoAlto();
+
 }

@@ -41,7 +41,7 @@ public class Criatura {
     @Column(name = "url_img")
     private String urlImg;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "criatura_ataque", joinColumns = @JoinColumn(name = "criatura_id"), inverseJoinColumns = @JoinColumn(name = "ataque_id"))
     private List<Ataque> ataques;
 

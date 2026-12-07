@@ -1025,6 +1025,94 @@ button {
   max-width: 260px;
 }
 
+/* ---------- Fila horizontal para los tres bloques de ataque ---------- */
+.campo-grupo-ataque {
+  display: grid;
+  grid-template-columns: minmax(140px, 2fr) auto 140px 140px;
+  grid-template-rows: auto auto auto;
+  gap: 4px 10px;
+  align-items: end;
+  margin-bottom: 22px;
+}
+
+/* Fila 1: las tres etiquetas, cada una sobre su control */
+.campo-grupo-ataque>label:nth-of-type(1) {
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.campo-grupo-ataque>label:nth-of-type(2) {
+  grid-column: 3;
+  grid-row: 1;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.campo-grupo-ataque>label:nth-of-type(3) {
+  grid-column: 4;
+  grid-row: 1;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Fila 2: los controles, cada uno en su columna */
+.campo-grupo-ataque>select {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.campo-grupo-ataque>button {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.campo-grupo-ataque>input[id^="valor-ataque"] {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.campo-grupo-ataque>input[id^="valor-resquicio"] {
+  grid-column: 4;
+  grid-row: 2;
+}
+
+/* Fila 3: el error a todo lo ancho, solo si existe */
+.campo-grupo-ataque>.error-campo {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin: 6px 0 0;
+}
+
+/* En pantallas donde no cabe (formulario + lateral ya no da para 4 columnas) */
+@media (max-width: 1100px) {
+  .campo-grupo-ataque {
+    grid-template-columns: minmax(140px, 2fr) auto 140px 140px;
+  }
+}
+
+@media (max-width: 720px) {
+  .campo-grupo-ataque {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+
+  .campo-grupo-ataque>* {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .campo-grupo-ataque>label {
+    margin-bottom: 4px;
+  }
+}
 
 /* ---------- 10. Catálogo ---------- */
 .barra-catalogo {

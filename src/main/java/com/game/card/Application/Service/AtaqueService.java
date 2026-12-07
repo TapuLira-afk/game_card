@@ -17,6 +17,9 @@ import lombok.RequiredArgsConstructor;
 @Transactional
 @RequiredArgsConstructor
 public class AtaqueService implements AtaqueUseCase {
+    private final int RANGO_BAJO = 3;
+    private final int RANGO_MEDIO = 7;
+    private final int RANGO_ALTO = 10;
 
     private final AtaqueRepository ataqueRepository;
 
@@ -48,5 +51,22 @@ public class AtaqueService implements AtaqueUseCase {
     private void validarExiste(long id) {
         ataqueRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Ataque", id));
+    }
+
+    @Override
+    public List<Ataque> obtenerRangoBajo() {
+        return ataqueRepository.findByCosteEstaminaBetween(0, RANGO_BAJO);
+    }
+
+    @Override
+    public List<Ataque> obtenerRangoMedio() {
+        return ataqueRepository.findByCosteEstaminaBetween(RANGO_BAJO + 1, RANGO_MEDIO);
+
+    }
+
+    @Override
+    public List<Ataque> obtenerRangoAlto() {
+        return ataqueRepository.findByCosteEstaminaBetween(RANGO_MEDIO + 1, RANGO_ALTO);
+
     }
 }

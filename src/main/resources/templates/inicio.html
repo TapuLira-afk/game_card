@@ -16,15 +16,15 @@
   <!-- Cabecera común (candidata a fragmento). Solo cambia el enlace con es-actual. -->
   <header class="cabecera">
     <div class="contenedor cabecera-interior">
-      <a class="marca" href="inicio.html">
+      <a class="marca" th:href="@{inicio}">
         <span class="marca-simbolo" aria-hidden="true"><span></span><span></span><span></span></span>
         Creature Nexus
       </a>
       <nav class="nav-principal" aria-label="Navegación principal">
-        <a class="nav-enlace" href="cartas.html">Cartas</a>
-        <a class="nav-enlace" href="mazos.html">Mazos</a>
-        <a class="nav-enlace" href="nueva-partida.html">Jugar</a>
-        <a class="nav-enlace" href="historial.html">Historial</a>
+        <a class="nav-enlace es-actual" th:href="@{cartas}" aria-current="page">Cartas</a>
+        <a class="nav-enlace" th:href="@{mazos}">Mazos</a>
+        <a class="nav-enlace" th:href="@{nueva-partida}">Jugar</a>
+        <a class="nav-enlace" th:href="@{historial}">Historial</a>
       </nav>
     </div>
   </header>
@@ -37,8 +37,8 @@
           <p>Construye un mazo de Fuego, Agua y Planta y enfréntate al ordenador en partidas de 3, 5 o 7 rondas. Gana
             quien consiga más victorias por ronda.</p>
           <div class="portada-acciones">
-            <a class="boton boton-principal" href="nueva-partida.html">Jugar una partida</a>
-            <a class="boton" href="mazos.html">Crear un mazo</a>
+            <a class="boton boton-principal" th:href="@{nueva-partida}">Jugar una partida</a>
+            <a class="boton" th:href="@{mazos}">Crear un mazo</a>
           </div>
         </div>
         <!-- Varias cartas de muestra: el mismo componente que en el catálogo. -->
@@ -92,12 +92,12 @@
 
       <nav class="seccion" aria-label="Secciones">
         <ul class="menu-juego">
-          <li><a href="cartas.html"><strong>Cartas</strong><span>Las 18 criaturas del juego. Crea nuevas y edita las que
+          <li><a th:href="@{cartas}"><strong>Cartas</strong><span>Las 18 criaturas del juego. Crea nuevas y edita las que
                 no estén en ningún mazo.</span></a></li>
-          <li><a href="mazos.html"><strong>Mazos</strong><span>Los mazos del ordenador y los tuyos.</span></a></li>
-          <li><a href="nueva-partida.html"><strong>Jugar</strong><span>Elige tu mazo y disputa 3, 5 o 7
+          <li><a th:href="@{mazos}"><strong>Mazos</strong><span>Los mazos del ordenador y los tuyos.</span></a></li>
+          <li><a th:href="@{nueva-partida}"><strong>Jugar</strong><span>Elige tu mazo y disputa 3, 5 o 7
                 rondas.</span></a></li>
-          <li><a href="historial.html"><strong>Historial</strong><span>Resultados de las partidas terminadas.</span></a>
+          <li><a th:href="@{historial}"><strong>Historial</strong><span>Resultados de las partidas terminadas.</span></a>
           </li>
         </ul>
       </nav>

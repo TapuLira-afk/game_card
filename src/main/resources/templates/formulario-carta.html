@@ -132,6 +132,126 @@
                 </div>
               </div>
 
+              <!-- ATAQUES -->
+              <!-- ================= ATAQUES RANGO BAJO ================= -->
+              <th:block
+                th:with="
+    atkParam=${param['ataque.id']},
+    atkGuardado=${criatura.ataques != null and criatura.ataques.size() >= 1 ? criatura.ataques[0] : null},
+    atkId=${atkParam != null and atkParam.length > 0 ? atkParam[0] : (atkGuardado != null ? atkGuardado.id.toString() : '')},
+    sel=${not #strings.isEmpty(atkId) ? ataquesRangoBajo.?[#this.id.toString() == #vars.atkId] : null},
+    hasSel=${sel != null and !sel.isEmpty()},
+    atk=${hasSel ? sel[0] : null},
+    esDefensivo=${hasSel ? (atk.defensa != null and atk.defensa.valor != null and atk.defensa.valor != 0.0) : false},
+    esSubida=${hasSel ? (atk.modo.name() == 'SUBIDA_STAT') : false},
+    valAtaque=${hasSel ? (esDefensivo ? atk.defensa.valor : atk.ataque.valor) : ''},
+    valResquicio=${hasSel ? (esDefensivo ? atk.defensa.resquicio : atk.ataque.resquicio) : ''},
+    labelAtaque=${hasSel ? (esSubida ? (esDefensivo ? 'Aumento de defensa' : 'Aumento de ataque') : (esDefensivo ? 'Daño defensivo' : 'Daño de ataque')) : 'Valor ataque'},
+    labelResquicio=${hasSel ? (esSubida ? (esDefensivo ? 'Resquicio de defensa' : 'Resquicio de ataque') : (esDefensivo ? 'Daño residual defensivo' : 'Daño residual de ataque')) : 'Valor resquicio'}">
+
+                <div class="campo-grupo campo-grupo-ataque">
+                  <label for="atkRB">Ataques Rango Bajo</label>
+
+                  <select class="campo" id="atkRB" name="ataque.id" aria-describedby="error-ataque-bajo">
+                    <option value="">Selecciona un ataque</option>
+                    <option th:each="atkRB : ${ataquesRangoBajo}" th:value="${atkRB.id}" th:text="${atkRB.nombre}"
+                      th:selected="${atkRB.id.toString() == atkId}"></option>
+                  </select>
+
+                  <button type="submit" class="boton" formmethod="get" th:formaction="@{${accion}}">Aplicar</button>
+
+                  <label for="valor-ataque-bajo" th:text="${labelAtaque}">Valor ataque</label>
+                  <input class="campo" id="valor-ataque-bajo" type="number" disabled th:value="${valAtaque}">
+
+                  <label for="valor-resquicio-bajo" th:text="${labelResquicio}">Valor resquicio</label>
+                  <input class="campo" id="valor-resquicio-bajo" type="number" disabled th:value="${valResquicio}">
+
+                  <p class="error-campo" id="error-ataque-bajo" th:each="e : ${errores}"
+                    th:if="${e.field == 'ataque' or e.field == 'ataque.id'}" th:text="${e.defaultMessage}">Ejemplo:
+                    selecciona un
+                    ataque.</p>
+                </div>
+              </th:block>
+              <!-- ================= ATAQUES RANGO MEDIO ================= -->
+              <th:block
+                th:with="
+    atkParam=${param['ataqueMedio.id']},
+    atkGuardado=${criatura.ataques != null and criatura.ataques.size() >= 2 ? criatura.ataques[1] : null},
+    atkId=${atkParam != null and atkParam.length > 0 ? atkParam[0] : (atkGuardado != null ? atkGuardado.id.toString() : '')},
+    sel=${not #strings.isEmpty(atkId) ? ataquesRangoMedio.?[#this.id.toString() == #vars.atkId] : null},
+    hasSel=${sel != null and !sel.isEmpty()},
+    atk=${hasSel ? sel[0] : null},
+    esDefensivo=${hasSel ? (atk.defensa != null and atk.defensa.valor != null and atk.defensa.valor != 0.0) : false},
+    esSubida=${hasSel ? (atk.modo.name() == 'SUBIDA_STAT') : false},
+    valAtaque=${hasSel ? (esDefensivo ? atk.defensa.valor : atk.ataque.valor) : ''},
+    valResquicio=${hasSel ? (esDefensivo ? atk.defensa.resquicio : atk.ataque.resquicio) : ''},
+    labelAtaque=${hasSel ? (esSubida ? (esDefensivo ? 'Aumento de defensa' : 'Aumento de ataque') : (esDefensivo ? 'Daño defensivo' : 'Daño de ataque')) : 'Valor ataque'},
+    labelResquicio=${hasSel ? (esSubida ? (esDefensivo ? 'Resquicio de defensa' : 'Resquicio de ataque') : (esDefensivo ? 'Daño residual defensivo' : 'Daño residual de ataque')) : 'Valor resquicio'}">
+
+                <div class="campo-grupo campo-grupo-ataque">
+                  <label for="atkRM">Ataques Rango Medio</label>
+
+                  <select class="campo" id="atkRM" name="ataqueMedio.id" aria-describedby="error-ataque-medio">
+                    <option value="">Selecciona un elemento</option>
+                    <option th:each="atkRM : ${ataquesRangoMedio}" th:value="${atkRM.id}" th:text="${atkRM.nombre}"
+                      th:selected="${atkRM.id.toString() == atkId}"></option>
+                  </select>
+
+                  <button type="submit" class="boton" formmethod="get" th:formaction="@{${accion}}">Aplicar</button>
+
+                  <label for="valor-ataque-medio" th:text="${labelAtaque}">Valor ataque</label>
+                  <input class="campo" id="valor-ataque-medio" type="number" disabled th:value="${valAtaque}">
+
+                  <label for="valor-resquicio-medio" th:text="${labelResquicio}">Valor resquicio</label>
+                  <input class="campo" id="valor-resquicio-medio" type="number" disabled th:value="${valResquicio}">
+
+                  <p class="error-campo" id="error-ataque-medio" th:each="e : ${errores}"
+                    th:if="${e.field == 'ataqueMedio' or e.field == 'ataqueMedio.id'}" th:text="${e.defaultMessage}">
+                    Ejemplo: selecciona
+                    un elemento.</p>
+                </div>
+              </th:block>
+
+              <!-- ================= ATAQUES RANGO ALTO ================= -->
+              <th:block
+                th:with="
+    atkParam=${param['ataqueAlto.id']},
+    atkGuardado=${criatura.ataques != null and criatura.ataques.size() >= 3 ? criatura.ataques[2] : null},
+    atkId=${atkParam != null and atkParam.length > 0 ? atkParam[0] : (atkGuardado != null ? atkGuardado.id.toString() : '')},
+    sel=${not #strings.isEmpty(atkId) ? ataquesRangoAlto.?[#this.id.toString() == #vars.atkId] : null},
+    hasSel=${sel != null and !sel.isEmpty()},
+    atk=${hasSel ? sel[0] : null},
+    esDefensivo=${hasSel ? (atk.defensa != null and atk.defensa.valor != null and atk.defensa.valor != 0.0) : false},
+    esSubida=${hasSel ? (atk.modo.name() == 'SUBIDA_STAT') : false},
+    valAtaque=${hasSel ? (esDefensivo ? atk.defensa.valor : atk.ataque.valor) : ''},
+    valResquicio=${hasSel ? (esDefensivo ? atk.defensa.resquicio : atk.ataque.resquicio) : ''},
+    labelAtaque=${hasSel ? (esSubida ? (esDefensivo ? 'Aumento de defensa' : 'Aumento de ataque') : (esDefensivo ? 'Daño defensivo' : 'Daño de ataque')) : 'Valor ataque'},
+    labelResquicio=${hasSel ? (esSubida ? (esDefensivo ? 'Resquicio de defensa' : 'Resquicio de ataque') : (esDefensivo ? 'Daño residual defensivo' : 'Daño residual de ataque')) : 'Valor resquicio'}">
+
+                <div class="campo-grupo campo-grupo-ataque">
+                  <label for="atkRA">Ataques Rango Alto</label>
+
+                  <select class="campo" id="atkRA" name="ataqueAlto.id" aria-describedby="error-ataque-alto">
+                    <option value="">Selecciona un elemento</option>
+                    <option th:each="atkRA : ${ataquesRangoAlto}" th:value="${atkRA.id}" th:text="${atkRA.nombre}"
+                      th:selected="${atkRA.id.toString() == atkId}"></option>
+                  </select>
+
+                  <button type="submit" class="boton" formmethod="get" th:formaction="@{${accion}}">Aplicar</button>
+
+                  <label for="valor-ataque-alto" th:text="${labelAtaque}">Valor ataque</label>
+                  <input class="campo" id="valor-ataque-alto" type="number" disabled th:value="${valAtaque}">
+
+                  <label for="valor-resquicio-alto" th:text="${labelResquicio}">Valor resquicio</label>
+                  <input class="campo" id="valor-resquicio-alto" type="number" disabled th:value="${valResquicio}">
+
+                  <p class="error-campo" id="error-ataque-alto" th:each="e : ${errores}"
+                    th:if="${e.field == 'ataqueAlto' or e.field == 'ataqueAlto.id'}" th:text="${e.defaultMessage}">
+                    Ejemplo: selecciona
+                    un elemento.</p>
+                </div>
+              </th:block>
+
               <!-- IMAGEN -->
               <div class="campo-grupo">
                 <label for="imagenArchivo">Imagen</label>

@@ -1,8 +1,10 @@
 package com.game.card.infraestructure.Controller;
 
+import com.game.card.Application.UseCase.AtaqueUseCase;
 import com.game.card.Application.UseCase.CriaturaUseCase;
 import com.game.card.Application.UseCase.ImagenUseCase;
 import com.game.card.Application.UseCase.TipoUseCase;
+import com.game.card.domain.model.Ataque;
 import com.game.card.domain.model.Criatura;
 import com.game.card.domain.model.Tipo;
 
@@ -10,6 +12,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -33,6 +36,7 @@ public class CriaturaController {
     private final CriaturaUseCase criaturaService;
     private final TipoUseCase tipoService;
     private final ImagenUseCase imagenService;
+    private final AtaqueUseCase ataqueService;
 
     @GetMapping({ "/", "/inicio" })
     public String getIndex(Model model) {
@@ -76,6 +80,9 @@ public class CriaturaController {
         model.addAttribute("criatura", opt.get());
         model.addAttribute("tipos", tipoService.obtenerTodos());
         model.addAttribute("imgsDefault", imgsDefault);
+        model.addAttribute("ataquesRangoBajo", ataqueService.obtenerRangoBajo());
+        model.addAttribute("ataquesRangoMedio", ataqueService.obtenerRangoMedio());
+        model.addAttribute("ataquesRangoAlto", ataqueService.obtenerRangoAlto());
 
         return "formulario-carta";
     }
@@ -85,15 +92,33 @@ public class CriaturaController {
             @Valid @ModelAttribute("criatura") Criatura criatura,
             BindingResult result,
             @RequestParam(value = "imagenArchivo", required = false) MultipartFile imagenArchivo,
+            @RequestParam(value = "ataque.id", required = false) Long ataqueId,
+            @RequestParam(value = "ataqueMedio.id", required = false) Long ataqueMedioId,
+            @RequestParam(value = "ataqueAlto.id", required = false) Long ataqueAltoId,
+
             Model model,
             RedirectAttributes ra) {
 
         criatura.setId(id);
 
+        List<Ataque> ataquesSeleccionados = new ArrayList<>();
+        if (ataqueId != null)
+            ataquesSeleccionados.add(ataqueService.obtenerPorId(ataqueId).orElse(null));
+        if (ataqueMedioId != null)
+            ataquesSeleccionados.add(ataqueService.obtenerPorId(ataqueMedioId).orElse(null));
+        if (ataqueAltoId != null)
+            ataquesSeleccionados.add(ataqueService.obtenerPorId(ataqueAltoId).orElse(null));
+
+        criatura.setAtaques(ataquesSeleccionados);
+
         if (result.hasErrors()) {
             model.addAttribute("errores", result.getAllErrors());
             model.addAttribute("tipos", tipoService.obtenerTodos());
             model.addAttribute("imgsDefault", imagenService.obtenerCriaturasDefault());
+            model.addAttribute("ataquesRangoBajo", ataqueService.obtenerRangoBajo());
+            model.addAttribute("ataquesRangoMedio", ataqueService.obtenerRangoMedio());
+            model.addAttribute("ataquesRangoAlto", ataqueService.obtenerRangoAlto());
+
             return "formulario-carta";
         }
 
@@ -110,6 +135,7 @@ public class CriaturaController {
                 criatura.setUrlImg(actual.getUrlImg());
             }
 
+            log.atDebug();
             criaturaService.actualizar(criatura);
             ra.addFlashAttribute("mensajeExito", "Criatura actualizada: " + criatura.getNombre());
 
@@ -119,6 +145,9 @@ public class CriaturaController {
             model.addAttribute("errores", result.getAllErrors());
             model.addAttribute("tipos", tipoService.obtenerTodos());
             model.addAttribute("imgsDefault", imagenService.obtenerCriaturasDefault());
+            model.addAttribute("ataquesRangoBajo", ataqueService.obtenerRangoBajo());
+            model.addAttribute("ataquesRangoMedio", ataqueService.obtenerRangoMedio());
+            model.addAttribute("ataquesRangoAlto", ataqueService.obtenerRangoAlto());
             return "formulario-carta";
         } catch (Exception e) {
             log.error("Error inesperado editando criatura {}", id, e);
@@ -155,6 +184,9 @@ public class CriaturaController {
         model.addAttribute("criatura", new Criatura());
         model.addAttribute("tipos", tipoService.obtenerTodos());
         model.addAttribute("imgsDefault", imgsDefault);
+        model.addAttribute("ataquesRangoBajo", ataqueService.obtenerRangoBajo());
+        model.addAttribute("ataquesRangoMedio", ataqueService.obtenerRangoMedio());
+        model.addAttribute("ataquesRangoAlto", ataqueService.obtenerRangoAlto());
 
         return "formulario-carta";
     }
@@ -163,13 +195,29 @@ public class CriaturaController {
     public String postNuevaCriatura(@Valid @ModelAttribute("criatura") Criatura criatura,
             BindingResult result,
             @RequestParam(value = "imagenArchivo", required = false) MultipartFile imagenArchivo,
+            @RequestParam(value = "ataque.id", required = false) Long ataqueId,
+            @RequestParam(value = "ataqueMedio.id", required = false) Long ataqueMedioId,
+            @RequestParam(value = "ataqueAlto.id", required = false) Long ataqueAltoId,
+
             Model model,
             RedirectAttributes ra) {
+        List<Ataque> ataquesSeleccionados = new ArrayList<>();
+        if (ataqueId != null)
+            ataquesSeleccionados.add(ataqueService.obtenerPorId(ataqueId).orElse(null));
+        if (ataqueMedioId != null)
+            ataquesSeleccionados.add(ataqueService.obtenerPorId(ataqueMedioId).orElse(null));
+        if (ataqueAltoId != null)
+            ataquesSeleccionados.add(ataqueService.obtenerPorId(ataqueAltoId).orElse(null));
+
+        criatura.setAtaques(ataquesSeleccionados);
 
         if (result.hasErrors()) {
             model.addAttribute("errores", result.getAllErrors());
             model.addAttribute("tipos", tipoService.obtenerTodos());
             model.addAttribute("imgsDefault", imagenService.obtenerCriaturasDefault());
+            model.addAttribute("ataquesRangoBajo", ataqueService.obtenerRangoBajo());
+            model.addAttribute("ataquesRangoMedio", ataqueService.obtenerRangoMedio());
+            model.addAttribute("ataquesRangoAlto", ataqueService.obtenerRangoAlto());
             return "formulario-carta";
         }
 
@@ -189,6 +237,9 @@ public class CriaturaController {
             model.addAttribute("mensajeError", e.getMessage());
             model.addAttribute("tipos", tipoService.obtenerTodos());
             model.addAttribute("imgsDefault", imagenService.obtenerCriaturasDefault());
+            model.addAttribute("ataquesRangoBajo", ataqueService.obtenerRangoBajo());
+            model.addAttribute("ataquesRangoMedio", ataqueService.obtenerRangoMedio());
+            model.addAttribute("ataquesRangoAlto", ataqueService.obtenerRangoAlto());
             return "formulario-carta";
         } catch (Exception e) {
             log.error("Error inesperado creando criatura {}", criatura.getNombre(), e);
