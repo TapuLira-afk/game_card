@@ -11,7 +11,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class PartidaController {
 
-    private final PartidaUseCase partidaUseCase;
+    private final PartidaUseCase partidaService;
 
     @GetMapping("/nueva-partida")
     public String getMethodName() {
@@ -22,4 +22,15 @@ public class PartidaController {
     public String getMethod() {
         return "historial";
     }
+
+    @GetMapping("/combate")
+    public String getCombate() {
+        return "combate";
+    }
+
+    @GetMapping("/resultado")
+    public String getResultado() {
+        return "resultado";
+    }
+
 }
