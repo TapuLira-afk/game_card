@@ -279,22 +279,25 @@
         <aside class="tablero lateral" aria-labelledby="titulo-lateral">
           <h2 id="titulo-lateral">Así se verá</h2>
           <div class="vista-previa">
-            <article class="carta" th:classappend="${criatura.tipo != null ? 'elemento ' + criatura.tipo.estilo : ''}">
+            <!-- Aquí quitamos 'elemento ' -->
+            <article class="carta" th:classappend="${criatura.tipo != null ? criatura.tipo.estilo : ''}">
               <span class="carta-coste">
                 <span class="solo-lectores">Coste </span>
                 <span th:text="${criatura.id == 0 ? '?' : criatura.valor}">?</span>
               </span>
               <header class="carta-cabecera">
                 <h3 class="carta-nombre" th:text="${criatura.nombre != null and !criatura.nombre.isBlank()
-                              ? criatura.nombre
-                              : 'Tu criatura'}">Tu criatura</h3>
+                      ? criatura.nombre
+                      : 'Tu criatura'}">Tu criatura</h3>
+                <!-- Este span SÍ debe mantener la clase 'elemento' para mostrar el icono junto al nombre -->
                 <span class="elemento" th:if="${criatura.tipo != null}" th:text="${criatura.tipo.nombre}">tipo</span>
               </header>
               <div class="carta-imagen">
                 <img th:if="${criatura.urlImg != null and !criatura.urlImg.isBlank()}"
                   th:src="@{/img/criaturas/{img}(img=${criatura.urlImg})}" th:alt="${criatura.nombre}" loading="lazy">
                 <span th:unless="${criatura.urlImg != null and !criatura.urlImg.isBlank()}"
-                  class="carta-imagen-texto">Imagen según el elemento</span>
+                  class="carta-imagen-texto">Imagen
+                  según el elemento</span>
               </div>
               <dl class="carta-atributos">
                 <div class="atributo-ataque">
