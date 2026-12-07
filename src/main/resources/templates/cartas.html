@@ -69,8 +69,11 @@
 
       <div class="rejilla-cartas">
         <div class="ficha" th:each="criatura : ${criaturas}">
+
           <article th:classappend="'carta ' + ${criatura.tipo.estilo}">
-            <span class="carta-coste" th:text="${criatura.valor}"><span class="solo-lectores">Coste </span>0</span>
+            <span class="carta-coste" th:text="${criatura.valor}">
+              <span class="solo-lectores">Coste </span>0
+            </span>
             <header class="carta-cabecera">
               <h3 class="carta-nombre" th:text="${criatura.nombre}">default</h3>
               <span th:classappend="'elemento ' + ${criatura.tipo.estilo}">tipo</span>
@@ -94,6 +97,54 @@
             </dl>
           </article>
 
+          <!-- Ataques de la criatura (desplegable) -->
+          <details class="ataques-criatura" th:if="${not #lists.isEmpty(criatura.ataques)}">
+            <summary class="ataques-resumen" th:text="${#lists.size(criatura.ataques) == 1
+                                ? 'Ver 1 ataque'
+                                : 'Ver ' + #lists.size(criatura.ataques) + ' ataques'}">
+              Ver ataques
+            </summary>
+
+            <ul class="lista-ataques">
+              <li class="ataque" th:each="ataque : ${criatura.ataques}">
+                <div class="ataque-cabecera">
+                  <strong class="ataque-nombre" th:text="${ataque.nombre}">Nombre</strong>
+                  <span class="ataque-modo"
+                    th:attr="data-modo=${ataque.modo.name() == 'SUBIDA_STAT' ? 'subida' : 'golpe'}"
+                    th:text="${ataque.modo.name() == 'SUBIDA_STAT' ? 'Subida' : 'Golpe'}">
+                    modo
+                  </span>
+                </div>
+                <dl class="ataque-stats">
+                  <div>
+                    <dt>ATQ</dt>
+                    <dd>
+                      <span th:text="${ataque.ataque?.valor != null
+                                       ? #numbers.formatDecimal(ataque.ataque.valor, 1, 0)
+                                       : '—'}">0</span>
+                      <small th:if="${ataque.ataque?.resquicio != null}"
+                        th:text="'(' + ${#numbers.formatDecimal(ataque.ataque.resquicio, 1, 0)} + ')'">(0)</small>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>DEF</dt>
+                    <dd>
+                      <span th:text="${ataque.defensa?.valor != null
+                                       ? #numbers.formatDecimal(ataque.defensa.valor, 1, 0)
+                                       : '—'}">0</span>
+                      <small th:if="${ataque.defensa?.resquicio != null}"
+                        th:text="'(' + ${#numbers.formatDecimal(ataque.defensa.resquicio, 1, 0)} + ')'">(0)</small>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>EST</dt>
+                    <dd th:text="${ataque.costeEstamina}">0</dd>
+                  </div>
+                </dl>
+              </li>
+            </ul>
+          </details>
+
           <!-- En uso: bloqueada -->
           <div class="ficha-acciones" th:if="${criatura.mazo != null}">
             <span class="ficha-bloqueo">🔒 En uso en un mazo</span>
@@ -106,19 +157,20 @@
               <button class="boton boton-peq boton-peligro" type="submit">Eliminar</button>
             </form>
           </div>
+
         </div>
       </div>
 
       <nav class="paginacion" th:if="${pagina.totalPages > 1}" aria-label="Paginación">
-        <a class="boton boton-secundario" th:if="${pagina.hasPrevious()}" th:href="@{/cartas(
-                                                      tipo=${tipo}, pagina=${pagina.number - 1})}">
+        <a class="boton boton-secundario" th:if="${pagina.hasPrevious()}"
+          th:href="@{/cartas(tipo=${tipo}, pagina=${pagina.number - 1})}">
           &laquo; Anterior
         </a>
 
         <span class="contador" th:text="|Página ${pagina.number + 1} de ${pagina.totalPages}|"></span>
 
-        <a class="boton boton-secundario" th:if="${pagina.hasNext()}" th:href="@{/cartas(
-                                                      tipo=${tipo}, pagina=${pagina.number + 1})}">
+        <a class="boton boton-secundario" th:if="${pagina.hasNext()}"
+          th:href="@{/cartas(tipo=${tipo}, pagina=${pagina.number + 1})}">
           Siguiente &raquo;
         </a>
       </nav>

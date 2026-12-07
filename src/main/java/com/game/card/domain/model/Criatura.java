@@ -58,15 +58,20 @@ public class Criatura {
 
     @PrePersist
     private void prePersist() {
-        if (this.posicion == null) {
-            this.posicion = Posicion.ATAQUE;
-        }
+        aplicarPosicion();
         recalcularValor();
     }
 
     @PreUpdate
     private void preUpdate() {
+        aplicarPosicion();
         recalcularValor();
+    }
+
+    private void aplicarPosicion() {
+        if (this.posicion == null) {
+            this.posicion = Posicion.ATAQUE;
+        }
     }
 
     private void recalcularValor() {

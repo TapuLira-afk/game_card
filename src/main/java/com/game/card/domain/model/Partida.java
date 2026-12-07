@@ -29,13 +29,6 @@ public class Partida {
     @Enumerated(EnumType.STRING)
     private Resultado resultado;
 
-    @ManyToOne
-    @JoinColumn(name = "tipo_partida_id", nullable = false)
-    private TipoPartida tipo;
-
-    @Column(nullable = false, name = "rondas")
-    private Long rondas;
-
     @Column(nullable = false, name = "rondas_empatadas")
     private Long rondasEmpatadas;
 
@@ -44,4 +37,8 @@ public class Partida {
 
     @Column(nullable = false, name = "marc_visitante")
     private Long marcVisitante;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reglas_id", referencedColumnName = "id")
+    private Reglas reglas;
 }

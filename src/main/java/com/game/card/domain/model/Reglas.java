@@ -1,14 +1,19 @@
 package com.game.card.domain.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import com.game.card.domain.value_object.NumeroElemento;
+
 import jakarta.persistence.*;
 import lombok.*;
 
 @Entity
-@Table(name = "ReglasMazo")
+@Table(name = "Reglas")
 @Getter
 @Setter
 @NoArgsConstructor
-public class ReglasMazo {
+public class Reglas {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,9 +29,17 @@ public class ReglasMazo {
     @Column(nullable = false, name = "coste_total")
     private Long costeTotal;
 
-    @Column(nullable = false, name = "element_critura")
-    private Long elementCritura;
+    @ElementCollection
+    @CollectionTable(name = "reglas_elementos", joinColumns = @JoinColumn(name = "reglas_id"))
+    private List<NumeroElemento> elementosCriatura = new ArrayList<>();
+
+    @Column(nullable = false, name = "rondas")
+    private Long rondas;
 
     @Column(nullable = false, name = "estamina")
     private Long estamina;
+
+    @OneToMany(mappedBy = "reglas", fetch = FetchType.LAZY)
+    private List<Mazo> mazos = new ArrayList<>();
+
 }

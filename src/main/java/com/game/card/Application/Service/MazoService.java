@@ -49,4 +49,22 @@ public class MazoService implements MazoUseCase {
         mazoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Mazo", id));
     }
+
+    @Override
+    public Mazo construirMazoAtk() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'construirMazoAtk'");
+    }
+
+    @Override
+    public Mazo construirMazoEqu() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'construirMazoEqu'");
+    }
+
+    @Override
+    public Mazo construirMazoDef() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'construirMazoDef'");
+    }
 }

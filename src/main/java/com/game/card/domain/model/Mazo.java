@@ -10,7 +10,8 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
@@ -36,4 +37,9 @@ public class Mazo {
 
     @Column(nullable = false, name = "estamina")
     private Long estamina;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reglas_id", referencedColumnName = "id")
+    private Reglas reglas;
+
 }

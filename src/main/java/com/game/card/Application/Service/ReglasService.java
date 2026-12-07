@@ -6,9 +6,9 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.game.card.Application.UseCase.ReglasMazoUseCase;
+import com.game.card.Application.UseCase.ReglasUseCase;
 import com.game.card.domain.exception.ResourceNotFoundException;
-import com.game.card.domain.model.ReglasMazo;
+import com.game.card.domain.model.Reglas;
 import com.game.card.infraestructure.repository.ReglasMazoRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -16,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 @Service
 @Transactional
 @RequiredArgsConstructor
-public class ReglasMazoService implements ReglasMazoUseCase {
+public class ReglasService implements ReglasUseCase {
 
     private final ReglasMazoRepository reglasMazoRepository;
 
@@ -27,7 +27,7 @@ public class ReglasMazoService implements ReglasMazoUseCase {
     }
 
     @Override
-    public ReglasMazo actualizar(ReglasMazo reglasMazo) {
+    public Reglas actualizar(Reglas reglasMazo) {
         if (reglasMazo == null) {
             throw new ResourceNotFoundException("ReglasMazo");
         }
@@ -36,17 +36,17 @@ public class ReglasMazoService implements ReglasMazoUseCase {
     }
 
     @Override
-    public Optional<ReglasMazo> obtenerPorId(long id) {
+    public Optional<Reglas> obtenerPorId(long id) {
         return reglasMazoRepository.findById(id);
     }
 
     @Override
-    public List<ReglasMazo> obtenerTodos() {
+    public List<Reglas> obtenerTodos() {
         return reglasMazoRepository.findAll();
     }
 
     private void validarExiste(long id) {
         reglasMazoRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("ReglasMazo", id));
+                .orElseThrow(() -> new ResourceNotFoundException("Reglas", id));
     }
 }

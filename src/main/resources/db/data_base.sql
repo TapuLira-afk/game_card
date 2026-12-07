@@ -5,123 +5,135 @@
 -- Idempotente: borra y recrea tablas, luego carga datos de referencia.
 -- ============================================================
 
-USE card_db;
+-- Esquema MySQL 8 para com.game.card.domain.model
+-- Nombres de tabla en minúsculas (Spring Boot lo hace por defecto con @Table("Ataque") -> ataque)
 
-SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS mazo_criatura;
-DROP TABLE IF EXISTS criatura_ataque;
-DROP TABLE IF EXISTS tipo_efectividades;
-DROP TABLE IF EXISTS tipo_debilidades;
-DROP TABLE IF EXISTS Partida;
-DROP TABLE IF EXISTS Mazo;
-DROP TABLE IF EXISTS Criatura;
-DROP TABLE IF EXISTS ReglasMazo;
-DROP TABLE IF EXISTS TipoPartida;
-DROP TABLE IF EXISTS Ataque;
-DROP TABLE IF EXISTS Tipo;
-SET FOREIGN_KEY_CHECKS = 1;
+CREATE DATABASE IF NOT EXISTS card_game
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_0900_ai_ci;
 
--- ============ DDL: TABLAS INDEPENDIENTES ============
-CREATE TABLE Tipo (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(255) NOT NULL,
-    estilo VARCHAR(255) NOT NULL,
-    url_img VARCHAR(255)
-);
+USE card_game;
 
-CREATE TABLE TipoPartida (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(255) NOT NULL,
-    rondas BIGINT NOT NULL
-);
+-- ---------------------------------------------------------------
+-- TIPO y sus relaciones autorreferenciadas
+-- ---------------------------------------------------------------
+CREATE TABLE tipo (
+    id      BIGINT       NOT NULL AUTO_INCREMENT,
+    nombre  VARCHAR(255) NOT NULL,
+    url_img VARCHAR(255) NULL,
+    estilo  VARCHAR(255) NOT NULL,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB;
 
-CREATE TABLE Ataque (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(255) NOT NULL UNIQUE,
-    modo VARCHAR(50) NOT NULL,
-    ataque_valor DOUBLE,
-    ataque_resquicio DOUBLE,
-    defensa_valor DOUBLE,
-    defensa_resquicio DOUBLE,
-    coste_estamina INT NOT NULL
-);
-
-CREATE TABLE ReglasMazo (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(255) NOT NULL,
-    cartas_distintas BIGINT NOT NULL,
-    coste_total BIGINT NOT NULL,
-    element_critura BIGINT NOT NULL,
-    estamina BIGINT NOT NULL
-);
-
--- ============ DDL: TABLAS CON FK ============
-CREATE TABLE Criatura (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(255) NOT NULL UNIQUE,
-    tipo_id BIGINT,
-    nivel_ataque INT NOT NULL,
-    nivel_defensa INT NOT NULL,
-    vida BIGINT NOT NULL,
-    url_img VARCHAR(255),
-    valor BIGINT NOT NULL,
-    posicion VARCHAR(50),
-    FOREIGN KEY (tipo_id) REFERENCES Tipo(id)
-);
-
-CREATE TABLE Mazo (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(255) NOT NULL,
-    estamina BIGINT NOT NULL
-);
-
-CREATE TABLE Partida (
-    id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    mazo_local_id BIGINT NOT NULL,
-    mazo_visitante_id BIGINT NOT NULL,
-    resultado VARCHAR(50) NOT NULL,
-    tipo_partida_id BIGINT NOT NULL,
-    rondas BIGINT NOT NULL,
-    rondas_empatadas BIGINT NOT NULL,
-    marc_local BIGINT NOT NULL,
-    marc_visitante BIGINT NOT NULL,
-    FOREIGN KEY (mazo_local_id) REFERENCES Mazo(id),
-    FOREIGN KEY (mazo_visitante_id) REFERENCES Mazo(id),
-    FOREIGN KEY (tipo_partida_id) REFERENCES TipoPartida(id)
-);
-
--- ============ DDL: TABLAS INTERMEDIAS ============
 CREATE TABLE tipo_debilidades (
-    tipo_id BIGINT NOT NULL,
+    tipo_id      BIGINT NOT NULL,
     debilidad_id BIGINT NOT NULL,
     PRIMARY KEY (tipo_id, debilidad_id),
-    FOREIGN KEY (tipo_id) REFERENCES Tipo(id),
-    FOREIGN KEY (debilidad_id) REFERENCES Tipo(id)
-);
+    CONSTRAINT fk_tipo_deb_tipo      FOREIGN KEY (tipo_id)      REFERENCES tipo (id) ON DELETE CASCADE,
+    CONSTRAINT fk_tipo_deb_debilidad FOREIGN KEY (debilidad_id) REFERENCES tipo (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
 
 CREATE TABLE tipo_efectividades (
-    tipo_id BIGINT NOT NULL,
-    efectividad_id BIGINT NOT NULL,
+    tipo_id         BIGINT NOT NULL,
+    efectividad_id  BIGINT NOT NULL,
     PRIMARY KEY (tipo_id, efectividad_id),
-    FOREIGN KEY (tipo_id) REFERENCES Tipo(id),
-    FOREIGN KEY (efectividad_id) REFERENCES Tipo(id)
-);
+    CONSTRAINT fk_tipo_efe_tipo      FOREIGN KEY (tipo_id)        REFERENCES tipo (id) ON DELETE CASCADE,
+    CONSTRAINT fk_tipo_efe_efectiv   FOREIGN KEY (efectividad_id) REFERENCES tipo (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------
+-- ATAQUE (con los dos Stat embebidos)
+-- ---------------------------------------------------------------
+CREATE TABLE ataque (
+    id                BIGINT       NOT NULL AUTO_INCREMENT,
+    nombre            VARCHAR(255) NOT NULL,
+    modo              ENUM('SUBIDA_STAT', 'GOLPE_DIRECTO') NOT NULL,
+    ataque_valor      DOUBLE       NULL,
+    ataque_resquicio  DOUBLE       NULL,
+    defensa_valor     DOUBLE       NULL,
+    defensa_resquicio DOUBLE       NULL,
+    coste_estamina    INT          NOT NULL,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------
+-- REGLAS y su colección de NumeroElemento
+-- ---------------------------------------------------------------
+CREATE TABLE reglas (
+    id               BIGINT       NOT NULL AUTO_INCREMENT,
+    nombre           VARCHAR(255) NOT NULL,
+    cartas_distintas BIGINT       NOT NULL,
+    coste_total      BIGINT       NOT NULL,
+    rondas           BIGINT       NOT NULL,
+    estamina         BIGINT       NOT NULL,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB;
+
+CREATE TABLE reglas_elementos (
+    reglas_id BIGINT NOT NULL,
+    tipo_id   BIGINT NULL,
+    numero    INT    NOT NULL,
+    INDEX idx_reglas_elementos_reglas (reglas_id),
+    CONSTRAINT fk_reglas_elem_reglas FOREIGN KEY (reglas_id) REFERENCES reglas (id) ON DELETE CASCADE,
+    CONSTRAINT fk_reglas_elem_tipo   FOREIGN KEY (tipo_id)   REFERENCES tipo (id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------
+-- MAZO
+-- ---------------------------------------------------------------
+CREATE TABLE mazo (
+    id        BIGINT       NOT NULL AUTO_INCREMENT,
+    nombre    VARCHAR(255) NOT NULL,
+    estamina  BIGINT       NOT NULL,
+    reglas_id BIGINT       NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_mazo_reglas FOREIGN KEY (reglas_id) REFERENCES reglas (id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------
+-- CRIATURA y su relación con ATAQUE
+-- ---------------------------------------------------------------
+CREATE TABLE criatura (
+    id            BIGINT       NOT NULL AUTO_INCREMENT,
+    nombre        VARCHAR(255) NOT NULL,
+    tipo_id       BIGINT       NULL,
+    nivel_ataque  INT          NOT NULL,
+    nivel_defensa INT          NOT NULL,
+    vida          BIGINT       NOT NULL,
+    url_img       VARCHAR(255) NULL,
+    valor         BIGINT       NOT NULL,
+    posicion      ENUM('ATAQUE', 'DEFENSA') NULL DEFAULT 'ATAQUE',
+    mazo_id       BIGINT       NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_criatura_tipo FOREIGN KEY (tipo_id) REFERENCES tipo (id),
+    CONSTRAINT fk_criatura_mazo FOREIGN KEY (mazo_id) REFERENCES mazo (id) ON DELETE CASCADE
+) ENGINE=InnoDB;
 
 CREATE TABLE criatura_ataque (
     criatura_id BIGINT NOT NULL,
-    ataque_id BIGINT NOT NULL,
+    ataque_id   BIGINT NOT NULL,
     PRIMARY KEY (criatura_id, ataque_id),
-    FOREIGN KEY (criatura_id) REFERENCES Criatura(id),
-    FOREIGN KEY (ataque_id) REFERENCES Ataque(id)
-);
+    CONSTRAINT fk_cri_ata_criatura FOREIGN KEY (criatura_id) REFERENCES criatura (id) ON DELETE CASCADE,
+    CONSTRAINT fk_cri_ata_ataque   FOREIGN KEY (ataque_id)   REFERENCES ataque (id)   ON DELETE CASCADE
+) ENGINE=InnoDB;
 
-CREATE TABLE mazo_criatura (
-    mazo_id BIGINT NOT NULL,
-    criatura_id BIGINT NOT NULL,
-    PRIMARY KEY (mazo_id, criatura_id),
-    FOREIGN KEY (mazo_id) REFERENCES Mazo(id),
-    FOREIGN KEY (criatura_id) REFERENCES Criatura(id)
-);
+-- ---------------------------------------------------------------
+-- PARTIDA
+-- ---------------------------------------------------------------
+CREATE TABLE partida (
+    id                BIGINT NOT NULL AUTO_INCREMENT,
+    mazo_local_id     BIGINT NOT NULL,
+    mazo_visitante_id BIGINT NOT NULL,
+    resultado         ENUM('VICTORIA_LOCAL', 'VICTORIA_VISITANTE', 'DERROTA_LOCAL', 'DERROTA_VISITANTE', 'EMPATE') NOT NULL,
+    rondas_empatadas  BIGINT NOT NULL,
+    marc_local        BIGINT NOT NULL,
+    marc_visitante    BIGINT NOT NULL,
+    reglas_id         BIGINT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_partida_local     FOREIGN KEY (mazo_local_id)     REFERENCES mazo (id),
+    CONSTRAINT fk_partida_visitante FOREIGN KEY (mazo_visitante_id) REFERENCES mazo (id),
+    CONSTRAINT fk_partida_reglas    FOREIGN KEY (reglas_id)         REFERENCES reglas (id)
+) ENGINE=InnoDB;
 
 -- ============ DATOS SEMILLA ============
 -- 1. TIPOS
@@ -243,32 +255,34 @@ INSERT IGNORE INTO ataque (nombre, modo, ataque_valor, ataque_resquicio, defensa
 -- 7. CRIATURAS (Tablas Criatura y criatura_ataque)
 -- ==========================================
 INSERT IGNORE INTO criatura (id, nombre, tipo_id, nivel_ataque, nivel_defensa, vida, url_img, valor, posicion) VALUES
--- ============ YA EXISTENTES (sin tocar) ============
-(1,  'Exodias',     1, 999, 999, 9999, 'exodias-cabeza.webp', 999, 'ATAQUE'),
-(2,  'Franchu',     5,  85,  40,  100, 'franchu.webp',        150, 'ATAQUE'),
-(3,  'Jaimito',     4,  10,  95,   50, 'jaimito.webp',         10, 'ATAQUE'),
-(4,  'Maria',       3,   5,  99,  420, 'maria.webp',          420, 'ATAQUE'),
-(5,  'M.Rajoy',     2,  50,  50,   77, 'rajoy.webp',          100, 'ATAQUE'),
+-- ============ YA EXISTENTES ============
+-- Exodias: carta broma. Vida recortada de 9999 a 100 para que quepa en la rejilla;
+-- valor 999 fijo (no sigue la fórmula /15 — ver nota final).
+(1,  'Exodias',     1, 999, 999, 100, 'exodias-cabeza.webp', 999, 'ATAQUE'),
+(2,  'Franchu',     5,  85,  40,  24, 'franchu.webp',        10, 'ATAQUE'),
+(3,  'Jaimito',     4,  10,  95,  20, 'jaimito.webp',         8, 'ATAQUE'),
+(4,  'Maria',       3,   5,  99, 100, 'maria.webp',          14, 'ATAQUE'),
+(5,  'M.Rajoy',     2,  50,  50,  20, 'rajoy.webp',           8, 'ATAQUE'),
 
--- ============ NUEVAS (11) ============
+-- ============ NUEVAS ============
 -- Woke (tipo 4)
-(6,  'P.Sánchez',   4,  72,  88,  200, 'sanchez.webp',        300, 'ATAQUE'),
-(7,  'Zapatero',    4,  25,  95,  160, 'zapatero.webp',       120, 'ATAQUE'),
-(9,  'P.Iglesias',  4,  90,  48,  120, 'iglesias.webp',       180, 'ATAQUE'),
-(15, 'Rufián',      4,  85,  42,  105, 'rufian.webp',         150, 'ATAQUE'),
+(6,  'P.Sánchez',   4,  72,  88,  48, 'sanchez.webp',        14, 'ATAQUE'),
+(7,  'Zapatero',    4,  25,  95,  38, 'zapatero.webp',       11, 'ATAQUE'),
+(9,  'P.Iglesias',  4,  90,  48,  29, 'iglesias.webp',       11, 'ATAQUE'),
+(15, 'Rufián',      4,  85,  42,  25, 'rufian.webp',         10, 'ATAQUE'),
 
 -- Racista (tipo 5)
-(8,  'Aznar',       5,  96,  45,  130, 'aznar.webp',          200, 'ATAQUE'),
-(10, 'Abascal',     5, 100,  30,  110, 'abascal.webp',        220, 'ATAQUE'),
-(12, 'Ayuso',       5,  94,  52,  140, 'ayuso.webp',          210, 'ATAQUE'),
-(16, 'Aguirre',     5,  48,  94,  230, 'aguirre.webp',        230, 'ATAQUE'),
+(8,  'Aznar',       5,  96,  45,  31, 'aznar.webp',          11, 'ATAQUE'),
+(10, 'Abascal',     5, 100,  30,  26, 'abascal.webp',        10, 'ATAQUE'),
+(12, 'Ayuso',       5,  94,  52,  33, 'ayuso.webp',          12, 'ATAQUE'),
+(16, 'Aguirre',     5,  48,  94,  55, 'aguirre.webp',        13, 'ATAQUE'),
 
 -- Planta (tipo 2)
-(13, 'Yolanda',     2,  32,  90,  190, 'yolanda.webp',        170, 'ATAQUE'),
+(13, 'Yolanda',     2,  32,  90,  45, 'yolanda.webp',        11, 'ATAQUE'),
 
 -- Agua (tipo 3)
-(11, 'Feijóo',      3,  78,  82,  220, 'feijoo.webp',         260, 'ATAQUE'),
-(14, 'Puigdemont',  3,  58,  78,  150, 'puigdemont.webp',     190, 'ATAQUE');
+(11, 'Feijóo',      3,  78,  82,  52, 'feijoo.webp',         14, 'ATAQUE'),
+(14, 'Puigdemont',  3,  58,  78,  36, 'puigdemont.webp',     11, 'ATAQUE');
 
 -- Exodias: débil, medio, fuerte
 INSERT IGNORE INTO criatura_ataque (criatura_id, ataque_id)

@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 import com.game.card.domain.model.Mazo;
 
 @Repository
-public interface MazoRepository extends JpaRepository<Mazo, Long> {}
+public interface MazoRepository extends JpaRepository<Mazo, Long> {
+
+}

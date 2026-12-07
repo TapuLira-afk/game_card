@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="es">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,6 +17,7 @@
       gap: 10px;
       min-width: 0;
     }
+
     .opcion-miniatura {
       display: block;
       width: 58px;
@@ -25,6 +27,7 @@
     }
   </style>
 </head>
+
 <body>
   <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
 
@@ -74,17 +77,20 @@
             <!-- Si la selección no es válida, añadir es-invalido al fieldset y mostrar #error-cartas. -->
             <fieldset class="seleccion" aria-describedby="ayuda-cartas error-cartas">
               <legend>Elige tus cartas</legend>
-              <p class="ayuda" id="ayuda-cartas">Marca exactamente ocho cartas distintas, con un máximo de 100 puntos y al menos dos por elemento. El servidor comprobará las reglas al guardar.</p>
+              <p class="ayuda" id="ayuda-cartas">Marca exactamente ocho cartas distintas, con un máximo de 100 puntos y
+                al menos dos por elemento. El servidor comprobará las reglas al guardar.</p>
               <!-- MAQUETA: solo se muestran seis cartas como ejemplo visual. El alumnado debe
                    sustituir estas opciones por las cartas disponibles en la base de datos,
                    conservando su imagen, elemento, nombre, atributos y coste. -->
-              <p class="ayuda">Muestra visual: seis cartas de ejemplo. En la aplicación aparecerán todas las disponibles.</p>
+              <p class="ayuda">Muestra visual: seis cartas de ejemplo. En la aplicación aparecerán todas las
+                disponibles.</p>
               <div class="lista-opciones">
                 <label class="opcion es-fuego">
                   <!-- Identificador ilustrativo: deberá proceder de MySQL. -->
                   <input type="checkbox" name="cartaIds" value="1">
                   <span class="opcion-nombre">
-                    <img class="opcion-miniatura" src="../static/img/criaturas/dragon-igneo.webp" alt="" width="58" height="44" loading="lazy">
+                    <img class="opcion-miniatura" src="../static/img/criaturas/dragon-igneo.webp" alt="" width="58"
+                      height="44" loading="lazy">
                     Dragón Ígneo
                   </span>
                   <span class="opcion-datos">Ataque 9, defensa 8</span>
@@ -94,7 +100,8 @@
                   <!-- Identificador ilustrativo: deberá proceder de MySQL. -->
                   <input type="checkbox" name="cartaIds" value="3">
                   <span class="opcion-nombre">
-                    <img class="opcion-miniatura" src="../static/img/criaturas/salamandra-ambar.webp" alt="" width="58" height="44" loading="lazy">
+                    <img class="opcion-miniatura" src="../static/img/criaturas/salamandra-ambar.webp" alt="" width="58"
+                      height="44" loading="lazy">
                     Salamandra Ámbar
                   </span>
                   <span class="opcion-datos">Ataque 8, defensa 3</span>
@@ -104,7 +111,8 @@
                   <!-- Identificador ilustrativo: deberá proceder de MySQL. -->
                   <input type="checkbox" name="cartaIds" value="7">
                   <span class="opcion-nombre">
-                    <img class="opcion-miniatura" src="../static/img/criaturas/leviatan-azul.webp" alt="" width="58" height="44" loading="lazy">
+                    <img class="opcion-miniatura" src="../static/img/criaturas/leviatan-azul.webp" alt="" width="58"
+                      height="44" loading="lazy">
                     Leviatán Azul
                   </span>
                   <span class="opcion-datos">Ataque 9, defensa 7</span>
@@ -114,7 +122,8 @@
                   <!-- Identificador ilustrativo: deberá proceder de MySQL. -->
                   <input type="checkbox" name="cartaIds" value="8">
                   <span class="opcion-nombre">
-                    <img class="opcion-miniatura" src="../static/img/criaturas/sirena-de-coral.webp" alt="" width="58" height="44" loading="lazy">
+                    <img class="opcion-miniatura" src="../static/img/criaturas/sirena-de-coral.webp" alt="" width="58"
+                      height="44" loading="lazy">
                     Sirena de Coral
                   </span>
                   <span class="opcion-datos">Ataque 8, defensa 4</span>
@@ -124,7 +133,8 @@
                   <!-- Identificador ilustrativo: deberá proceder de MySQL. -->
                   <input type="checkbox" name="cartaIds" value="13">
                   <span class="opcion-nombre">
-                    <img class="opcion-miniatura" src="../static/img/criaturas/ent-ancestral.webp" alt="" width="58" height="44" loading="lazy">
+                    <img class="opcion-miniatura" src="../static/img/criaturas/ent-ancestral.webp" alt="" width="58"
+                      height="44" loading="lazy">
                     Ent Ancestral
                   </span>
                   <span class="opcion-datos">Ataque 4, defensa 10</span>
@@ -134,7 +144,8 @@
                   <!-- Identificador ilustrativo: deberá proceder de MySQL. -->
                   <input type="checkbox" name="cartaIds" value="18">
                   <span class="opcion-nombre">
-                    <img class="opcion-miniatura" src="../static/img/criaturas/brote-saltarin.webp" alt="" width="58" height="44" loading="lazy">
+                    <img class="opcion-miniatura" src="../static/img/criaturas/brote-saltarin.webp" alt="" width="58"
+                      height="44" loading="lazy">
                     Brote Saltarín
                   </span>
                   <span class="opcion-datos">Ataque 3, defensa 5</span>
@@ -160,7 +171,9 @@
             <li><span class="elemento es-agua">Agua</span> <strong>2 o más</strong></li>
             <li><span class="elemento es-planta">Planta</span> <strong>2 o más</strong></li>
           </ul>
-          <div class="nota"><p>Si hay un error, la página debe conservar el nombre y las cartas marcadas.</p></div>
+          <div class="nota">
+            <p>Si hay un error, la página debe conservar el nombre y las cartas marcadas.</p>
+          </div>
         </aside>
       </div>
     </div>
@@ -174,4 +187,5 @@
     </div>
   </footer>
 </body>
+
 </html>

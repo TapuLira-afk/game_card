@@ -14,4 +14,11 @@ public interface MazoUseCase {
     Optional<Mazo> obtenerPorId(long id);
 
     List<Mazo> obtenerTodos();
+
+    Mazo construirMazoAtk();
+
+    Mazo construirMazoEqu();
+
+    Mazo construirMazoDef();
+
 }
