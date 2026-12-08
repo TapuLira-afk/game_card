@@ -11,4 +11,6 @@ public interface MazoRepository extends JpaRepository<Mazo, Long> {
     boolean existsByNombreAllIgnoringCase(String nombre);
 
     Mazo findByNombre(String nombre);
+
+    List<Mazo> findByReglasId(Long reglasId);
 }

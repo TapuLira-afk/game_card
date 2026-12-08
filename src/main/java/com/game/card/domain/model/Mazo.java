@@ -32,7 +32,7 @@ public class Mazo {
     @Column(nullable = false, name = "nombre")
     private String nombre;
 
-    @OneToMany(mappedBy = "mazo", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "mazo", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<Criatura> equipo = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)

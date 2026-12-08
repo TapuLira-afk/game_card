@@ -22,4 +22,6 @@ public interface MazoUseCase {
 
     void construirMazoDef(Reglas reglas);
 
+    List<Mazo> obtenerMazosPorRegla(Reglas reglas);
+
 }

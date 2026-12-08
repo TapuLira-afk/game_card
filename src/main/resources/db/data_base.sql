@@ -89,7 +89,6 @@ CREATE TABLE IF NOT EXISTS reglas_elementos (
 CREATE TABLE IF NOT EXISTS mazo (
     id        BIGINT       NOT NULL AUTO_INCREMENT,
     nombre    VARCHAR(255) NOT NULL,
-    estamina  BIGINT       NOT NULL,
     reglas_id BIGINT       NULL,
     PRIMARY KEY (id),
     CONSTRAINT fk_mazo_reglas FOREIGN KEY (reglas_id) REFERENCES reglas (id)

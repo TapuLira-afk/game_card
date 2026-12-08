@@ -13,15 +13,17 @@ public interface ReglasUseCase {
 
     Optional<Reglas> obtenerPorId(long id);
 
+    Optional<Reglas> obtenerPorNombre(String nombre);
+
     List<Reglas> obtenerTodos();
 
     void crearRegla(Reglas reglas);
 
-    void crearReglasPartidaCorta();
+    Reglas crearReglasPartidaCorta();
 
-    void crearReglasPartidaMedia();
+    Reglas crearReglasPartidaMedia();
 
-    void crearReglasPartidaLarga();
+    Reglas crearReglasPartidaLarga();
 
     boolean existeReglaPorNombre(String nombre);
 }

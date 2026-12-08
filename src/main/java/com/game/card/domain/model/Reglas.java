@@ -29,7 +29,7 @@ public class Reglas {
     @Column(nullable = false, name = "coste_total")
     private Long costeTotal;
 
-    @ElementCollection
+    @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "reglas_elementos", joinColumns = @JoinColumn(name = "reglas_id"))
     private List<NumeroElemento> elementosCriatura = new ArrayList<>();
 
@@ -39,7 +39,7 @@ public class Reglas {
     @Column(nullable = false, name = "estamina")
     private Long estamina;
 
-    @OneToMany(mappedBy = "reglas", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "reglas", fetch = FetchType.EAGER)
     private List<Mazo> mazos = new ArrayList<>();
 
 }

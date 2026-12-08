@@ -66,42 +66,61 @@ public class MazoService implements MazoUseCase {
 
     @Override
     public void construirMazoAtk(Reglas reglas) {
-        if (mazoRepository.existsByNombreAllIgnoringCase("mazo-atk")) {
+        String nombreMazo = "mazo-atk-" + reglas.getNombre();
+        if (mazoRepository.existsByNombreAllIgnoringCase(nombreMazo)) {
             return;
         }
 
         Mazo mazo = new Mazo();
-        mazo.setNombre("mazo-atk");
+        mazo.setNombre(nombreMazo);
         mazo.setReglas(reglas);
-        mazo.setEquipo(generarEquipo(reglas, "mazo-atk"));
+
+        List<Criatura> equipo = generarEquipo(reglas, "mazo-atk");
+
+        for (Criatura c : equipo) {
+            c.setMazo(mazo);
+        }
+        mazo.setEquipo(equipo);
 
         mazoRepository.save(mazo);
     }
 
     @Override
     public void construirMazoDef(Reglas reglas) {
-        if (mazoRepository.existsByNombreAllIgnoringCase("mazo-def")) {
+        String nombreMazo = "mazo-def-" + reglas.getNombre();
+        if (mazoRepository.existsByNombreAllIgnoringCase(nombreMazo)) {
             return;
         }
 
         Mazo mazo = new Mazo();
-        mazo.setNombre("mazo-def");
+        mazo.setNombre(nombreMazo);
         mazo.setReglas(reglas);
-        mazo.setEquipo(generarEquipo(reglas, "mazo-def"));
+
+        List<Criatura> equipo = generarEquipo(reglas, "mazo-def");
+        for (Criatura c : equipo) {
+            c.setMazo(mazo);
+        }
+        mazo.setEquipo(equipo);
 
         mazoRepository.save(mazo);
     }
 
     @Override
     public void construirMazoEqu(Reglas reglas) {
-        if (mazoRepository.existsByNombreAllIgnoringCase("mazo-equ")) {
+        String nombreMazo = "mazo-equ-" + reglas.getNombre();
+        if (mazoRepository.existsByNombreAllIgnoringCase(nombreMazo)) {
             return;
         }
 
         Mazo mazo = new Mazo();
-        mazo.setNombre("mazo-equ");
+        mazo.setNombre(nombreMazo);
         mazo.setReglas(reglas);
-        mazo.setEquipo(generarEquipo(reglas, "mazo-equ"));
+
+        List<Criatura> equipo = generarEquipo(reglas, "mazo-equ");
+        for (Criatura c : equipo) {
+            c.setMazo(mazo);
+        }
+        mazo.setEquipo(equipo);
 
         mazoRepository.save(mazo);
     }
@@ -186,5 +205,10 @@ public class MazoService implements MazoUseCase {
         }
 
         return equipo;
+    }
+
+    @Override
+    public List<Mazo> obtenerMazosPorRegla(Reglas reglas) {
+        return mazoRepository.findByReglasId(reglas.getId());
     }
 }

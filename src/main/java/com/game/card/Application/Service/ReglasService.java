@@ -69,9 +69,10 @@ public class ReglasService implements ReglasUseCase {
     }
 
     @Override
-    public void crearReglasPartidaCorta() {
+    public Reglas crearReglasPartidaCorta() {
         if (reglasMazoRepository.existsByNombre("corta")) {
-            return;
+            return reglasMazoRepository.findByNombre("corta").get();
+
         }
 
         Reglas reglas = new Reglas();
@@ -82,13 +83,13 @@ public class ReglasService implements ReglasUseCase {
         reglas.setRondas(3L);
         reglas.setEstamina(30L);
 
-        reglasMazoRepository.save(reglas);
+        return reglasMazoRepository.save(reglas);
     }
 
     @Override
-    public void crearReglasPartidaMedia() {
+    public Reglas crearReglasPartidaMedia() {
         if (reglasMazoRepository.existsByNombre("media")) {
-            return;
+            return reglasMazoRepository.findByNombre("media").get();
         }
 
         Reglas reglas = new Reglas();
@@ -99,13 +100,13 @@ public class ReglasService implements ReglasUseCase {
         reglas.setRondas(5L);
         reglas.setEstamina(40L);
 
-        reglasMazoRepository.save(reglas);
+        return reglasMazoRepository.save(reglas);
     }
 
     @Override
-    public void crearReglasPartidaLarga() {
+    public Reglas crearReglasPartidaLarga() {
         if (reglasMazoRepository.existsByNombre("larga")) {
-            return;
+            return reglasMazoRepository.findByNombre("larga").get();
         }
 
         Reglas reglas = new Reglas();
@@ -116,7 +117,7 @@ public class ReglasService implements ReglasUseCase {
         reglas.setRondas(10L);
         reglas.setEstamina(60L);
 
-        reglasMazoRepository.save(reglas);
+        return reglasMazoRepository.save(reglas);
     }
 
     private List<NumeroElemento> generarNumsElementos(int numero) {
@@ -127,5 +128,10 @@ public class ReglasService implements ReglasUseCase {
 
     public boolean existeReglaPorNombre(String nombre) {
         return reglasMazoRepository.existsByNombre(nombre);
+    }
+
+    @Override
+    public Optional<Reglas> obtenerPorNombre(String nombre) {
+        return reglasMazoRepository.findByNombre(nombre);
     }
 }
