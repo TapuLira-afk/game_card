@@ -8,6 +8,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.game.card.domain.model.Criatura;
@@ -26,4 +28,42 @@ public interface CriaturaRepository extends JpaRepository<Criatura, Long> {
 
     List<Criatura> findByValorLessThanAndIdNotIn(Long limite, Collection<Long> idsExcluir);
 
+    @Query("""
+            SELECT c FROM Criatura c
+            WHERE c.valor < :valorMax
+              AND c.id NOT IN :idsExcluidos
+              AND (:tipo IS NULL OR c.tipo = :tipo)
+            ORDER BY c.nivelAtaque DESC
+            LIMIT 1
+            """)
+    Optional<Criatura> findTopAtaque(
+            @Param("valorMax") Long valorMax,
+            @Param("idsExcluidos") List<Long> idsExcluidos,
+            @Param("tipo") Tipo tipo);
+
+    @Query("""
+            SELECT c FROM Criatura c
+            WHERE c.valor < :valorMax
+              AND c.id NOT IN :idsExcluidos
+              AND (:tipo IS NULL OR c.tipo = :tipo)
+            ORDER BY c.nivelDefensa DESC
+            LIMIT 1
+            """)
+    Optional<Criatura> findTopDefensa(
+            @Param("valorMax") Long valorMax,
+            @Param("idsExcluidos") List<Long> idsExcluidos,
+            @Param("tipo") Tipo tipo);
+
+    @Query("""
+            SELECT c FROM Criatura c
+            WHERE c.valor < :valorMax
+              AND c.id NOT IN :idsExcluidos
+              AND (:tipo IS NULL OR c.tipo = :tipo)
+            ORDER BY c.valor DESC
+            LIMIT 1
+            """)
+    Optional<Criatura> findTopByValor(
+            @Param("valorMax") Long valorMax,
+            @Param("idsExcluidos") List<Long> idsExcluidos,
+            @Param("tipo") Tipo tipo);
 }

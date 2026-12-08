@@ -98,8 +98,41 @@ public class CriaturaService implements CriaturaUseCase {
         return criaturaRepository.findByTipo(tipo, page);
     }
 
+    public Optional<Criatura> obtenerMejorAtaque(Long valorMax, List<Long> idsExcluidos, Tipo tipo) {
+        List<Long> ids = (idsExcluidos == null || idsExcluidos.isEmpty()) ? List.of(-1L) : idsExcluidos;
+
+        return criaturaRepository.findTopAtaque(
+                valorMax,
+                ids,
+                tipo);
+
+    }
+
+    public Optional<Criatura> obtenerMejorDefensa(Long valorMax, List<Long> idsExcluidos, Tipo tipo) {
+        List<Long> ids = (idsExcluidos == null || idsExcluidos.isEmpty())
+                ? List.of(-1L)
+                : idsExcluidos;
+
+        return criaturaRepository.findTopDefensa(
+                valorMax,
+                ids,
+                tipo);
+    }
+
     private void validarExiste(long id) {
         criaturaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Criatura", id));
+    }
+
+    @Override
+    public Optional<Criatura> obtenerMejorValor(Long valorMax, List<Long> idsExcluidos, Tipo tipo) {
+        List<Long> ids = (idsExcluidos == null || idsExcluidos.isEmpty())
+                ? List.of(-1L)
+                : idsExcluidos;
+
+        return criaturaRepository.findTopByValor(
+                valorMax,
+                ids,
+                tipo);
     }
 }

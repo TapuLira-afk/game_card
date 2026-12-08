@@ -27,4 +27,11 @@ public interface CriaturaUseCase {
     List<Criatura> obtenerTopCriaturasTipos();
 
     void crear(Criatura criatura);
+
+    Optional<Criatura> obtenerMejorAtaque(Long valorMax, List<Long> idsExcluidos, Tipo tipo);
+
+    Optional<Criatura> obtenerMejorDefensa(Long valorMax, List<Long> idsExcluidos, Tipo tipo);
+
+    Optional<Criatura> obtenerMejorValor(Long valorMax, List<Long> idsExcluidos, Tipo tipo);
+
 }
