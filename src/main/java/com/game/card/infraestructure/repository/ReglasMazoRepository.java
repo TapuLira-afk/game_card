@@ -7,4 +7,7 @@ import com.game.card.domain.model.Reglas;
 
 @Repository
 public interface ReglasMazoRepository extends JpaRepository<Reglas, Long> {
+
+    boolean existsByNombre(String nombre);
+
 }

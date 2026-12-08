@@ -35,9 +35,6 @@ public class Mazo {
     @OneToMany(mappedBy = "mazo", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Criatura> equipo = new ArrayList<>();
 
-    @Column(nullable = false, name = "estamina")
-    private Long estamina;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reglas_id", referencedColumnName = "id")
     private Reglas reglas;

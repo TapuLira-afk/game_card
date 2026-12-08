@@ -54,4 +54,9 @@ public class TipoService implements TipoUseCase {
     public Tipo obtenerPorNombre(String nombre) {
         return tipoRepository.findByNombre(nombre);
     }
+
+    @Override
+    public long contarTodos() {
+        return tipoRepository.count();
+    }
 }

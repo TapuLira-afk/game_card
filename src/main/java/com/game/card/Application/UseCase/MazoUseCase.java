@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.game.card.domain.model.Mazo;
+import com.game.card.domain.model.Reglas;
 
 public interface MazoUseCase {
 
@@ -15,10 +16,10 @@ public interface MazoUseCase {
 
     List<Mazo> obtenerTodos();
 
-    Mazo construirMazoAtk();
+    void construirMazoAtk(Reglas reglas);
 
-    Mazo construirMazoEqu();
+    void construirMazoEqu(Reglas reglas);
 
-    Mazo construirMazoDef();
+    void construirMazoDef(Reglas reglas);
 
 }

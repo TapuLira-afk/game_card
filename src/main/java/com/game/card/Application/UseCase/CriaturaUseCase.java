@@ -18,6 +18,8 @@ public interface CriaturaUseCase {
 
     List<Criatura> obtenerTodos();
 
+    List<Criatura> obtenerPorTipo(Tipo tipo, int cantidad);
+
     Page<Criatura> obtenerTodosPage(Long num);
 
     Page<Criatura> obtenerPorTipoPage(Tipo tipo, Long num);

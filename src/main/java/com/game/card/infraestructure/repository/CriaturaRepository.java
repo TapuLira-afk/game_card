@@ -1,5 +1,6 @@
 package com.game.card.infraestructure.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,5 +21,9 @@ public interface CriaturaRepository extends JpaRepository<Criatura, Long> {
     Page<Criatura> findByTipo(Tipo tipo, Pageable pageable);
 
     boolean existsByNombre(String nombre);
+
+    List<Criatura> findByValorLessThan(Long limite);
+
+    List<Criatura> findByValorLessThanAndIdNotIn(Long limite, Collection<Long> idsExcluir);
 
 }

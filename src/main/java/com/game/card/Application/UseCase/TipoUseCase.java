@@ -16,4 +16,6 @@ public interface TipoUseCase {
     List<Tipo> obtenerTodos();
 
     Tipo obtenerPorNombre(String nombre);
+
+    long contarTodos();
 }

@@ -8,6 +8,6 @@ import jakarta.persistence.ManyToOne;
 
 @Embeddable
 public record NumeroElemento(
-                @ManyToOne @JoinColumn(name = "tipo_id") Tipo tipo,
-                int numero) {
+        @ManyToOne @JoinColumn(name = "tipo_id") Tipo tipo,
+        int numero) {
 }

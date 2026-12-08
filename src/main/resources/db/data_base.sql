@@ -14,10 +14,15 @@ CREATE DATABASE IF NOT EXISTS card_game
 
 USE card_game;
 
+-- Otorgar todos los privilegios al usuario 'lira' sobre 'card_game'
+GRANT ALL PRIVILEGES ON card_game.* TO 'lira'@'localhost';
+
+-- Refrescar los privilegios para que se apliquen los cambios
+FLUSH PRIVILEGES;
 -- ---------------------------------------------------------------
 -- TIPO y sus relaciones autorreferenciadas
 -- ---------------------------------------------------------------
-CREATE TABLE tipo (
+CREATE TABLE IF NOT EXISTS tipo (
     id      BIGINT       NOT NULL AUTO_INCREMENT,
     nombre  VARCHAR(255) NOT NULL,
     url_img VARCHAR(255) NULL,
@@ -25,7 +30,7 @@ CREATE TABLE tipo (
     PRIMARY KEY (id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE tipo_debilidades (
+CREATE TABLE IF NOT EXISTS tipo_debilidades (
     tipo_id      BIGINT NOT NULL,
     debilidad_id BIGINT NOT NULL,
     PRIMARY KEY (tipo_id, debilidad_id),
@@ -33,7 +38,7 @@ CREATE TABLE tipo_debilidades (
     CONSTRAINT fk_tipo_deb_debilidad FOREIGN KEY (debilidad_id) REFERENCES tipo (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE tipo_efectividades (
+CREATE TABLE IF NOT EXISTS tipo_efectividades (
     tipo_id         BIGINT NOT NULL,
     efectividad_id  BIGINT NOT NULL,
     PRIMARY KEY (tipo_id, efectividad_id),
@@ -44,7 +49,7 @@ CREATE TABLE tipo_efectividades (
 -- ---------------------------------------------------------------
 -- ATAQUE (con los dos Stat embebidos)
 -- ---------------------------------------------------------------
-CREATE TABLE ataque (
+CREATE TABLE IF NOT EXISTS ataque (
     id                BIGINT       NOT NULL AUTO_INCREMENT,
     nombre            VARCHAR(255) NOT NULL,
     modo              ENUM('SUBIDA_STAT', 'GOLPE_DIRECTO') NOT NULL,
@@ -59,7 +64,7 @@ CREATE TABLE ataque (
 -- ---------------------------------------------------------------
 -- REGLAS y su colección de NumeroElemento
 -- ---------------------------------------------------------------
-CREATE TABLE reglas (
+CREATE TABLE IF NOT EXISTS reglas (
     id               BIGINT       NOT NULL AUTO_INCREMENT,
     nombre           VARCHAR(255) NOT NULL,
     cartas_distintas BIGINT       NOT NULL,
@@ -69,7 +74,7 @@ CREATE TABLE reglas (
     PRIMARY KEY (id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE reglas_elementos (
+CREATE TABLE IF NOT EXISTS reglas_elementos (
     reglas_id BIGINT NOT NULL,
     tipo_id   BIGINT NULL,
     numero    INT    NOT NULL,
@@ -81,7 +86,7 @@ CREATE TABLE reglas_elementos (
 -- ---------------------------------------------------------------
 -- MAZO
 -- ---------------------------------------------------------------
-CREATE TABLE mazo (
+CREATE TABLE IF NOT EXISTS mazo (
     id        BIGINT       NOT NULL AUTO_INCREMENT,
     nombre    VARCHAR(255) NOT NULL,
     estamina  BIGINT       NOT NULL,
@@ -93,7 +98,7 @@ CREATE TABLE mazo (
 -- ---------------------------------------------------------------
 -- CRIATURA y su relación con ATAQUE
 -- ---------------------------------------------------------------
-CREATE TABLE criatura (
+CREATE TABLE IF NOT EXISTS criatura (
     id            BIGINT       NOT NULL AUTO_INCREMENT,
     nombre        VARCHAR(255) NOT NULL,
     tipo_id       BIGINT       NULL,
@@ -109,7 +114,7 @@ CREATE TABLE criatura (
     CONSTRAINT fk_criatura_mazo FOREIGN KEY (mazo_id) REFERENCES mazo (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE criatura_ataque (
+CREATE TABLE IF NOT EXISTS criatura_ataque (
     criatura_id BIGINT NOT NULL,
     ataque_id   BIGINT NOT NULL,
     PRIMARY KEY (criatura_id, ataque_id),
@@ -120,7 +125,7 @@ CREATE TABLE criatura_ataque (
 -- ---------------------------------------------------------------
 -- PARTIDA
 -- ---------------------------------------------------------------
-CREATE TABLE partida (
+CREATE TABLE IF NOT EXISTS partida (
     id                BIGINT NOT NULL AUTO_INCREMENT,
     mazo_local_id     BIGINT NOT NULL,
     mazo_visitante_id BIGINT NOT NULL,
