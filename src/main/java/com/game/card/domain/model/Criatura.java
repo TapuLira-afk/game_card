@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import jakarta.persistence.*;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -59,7 +60,6 @@ public class Criatura {
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "criatura_ataque", joinColumns = @JoinColumn(name = "criatura_id"), inverseJoinColumns = @JoinColumn(name = "ataque_id"))
-    @NotNull(message = "La criatura debe tener 3 ataques")
     @Size(min = 3, max = 3, message = "La criatura debe tener exactamente 3 ataques")
     private List<Ataque> ataques;
 

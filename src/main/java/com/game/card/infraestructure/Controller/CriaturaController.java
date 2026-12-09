@@ -34,101 +34,124 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class CriaturaController {
 
+    private static final String VISTA_FORM = "formulario-carta";
+    private static final String[] RANGOS_ATAQUE = { "bajo", "medio", "alto" };
+
     private final CriaturaUseCase criaturaService;
     private final TipoUseCase tipoService;
     private final ImagenUseCase imagenService;
     private final AtaqueUseCase ataqueService;
     private final MazoUseCase mazoService;
 
+    // ══════════════════════════════════════════════════════════════
+    // GET
+    // ══════════════════════════════════════════════════════════════
+
     @GetMapping({ "/", "/inicio" })
     public String getIndex(Model model) {
-        List<Criatura> criaturasTipos = criaturaService.obtenerTopCriaturasTipos();
-        model.addAttribute("criaturasTipos", criaturasTipos);
-
+        model.addAttribute("criaturasTipos", criaturaService.obtenerTopCriaturasTipos());
         return "inicio";
     }
 
-    @GetMapping({ "/cartas" })
+    @GetMapping("/cartas")
     public String getCartas(
             @RequestParam(required = false, defaultValue = "0") Long pagina,
             @RequestParam(required = false, defaultValue = "") String tipo,
             Model model) {
 
-        Page<Criatura> criaturas = tipo.isEmpty() ? criaturaService.obtenerTodosPage(
-                pagina)
+        Page<Criatura> criaturas = tipo.isEmpty()
+                ? criaturaService.obtenerTodosPage(pagina)
                 : criaturaService.obtenerPorTipoPage(tipoService.obtenerPorNombre(tipo), pagina);
-
-        List<Tipo> tipos = tipoService.obtenerTodos();
 
         model.addAttribute("criaturas", criaturas.getContent());
         model.addAttribute("pagina", criaturas);
         model.addAttribute("total", criaturas.getNumberOfElements());
         model.addAttribute("tipo", tipo);
-        model.addAttribute("tipos", tipos);
+        model.addAttribute("tipos", tipoService.obtenerTodos());
         model.addAttribute("idsEnUso", mazoService.obtenerIdsCriaturasEnUso());
-
         return "cartas";
+    }
+
+    @GetMapping("/cartas/nueva")
+    public String nuevaCriatura(Model model) {
+        model.addAttribute("criatura", new Criatura());
+        addFormAttributes(model);
+        return VISTA_FORM;
     }
 
     @GetMapping("/cartas/{id}/editar")
     public String updateCriatura(@PathVariable Long id, Model model, RedirectAttributes ra) {
-
         Optional<Criatura> opt = criaturaService.obtenerPorId(id);
-        List<String> imgsDefault = imagenService.obtenerCriaturasDefault();
         if (opt.isEmpty()) {
             ra.addFlashAttribute("mensajeError", "No existe la criatura con id " + id);
             return "redirect:/cartas";
         }
-
         model.addAttribute("criatura", opt.get());
-        model.addAttribute("tipos", tipoService.obtenerTodos());
-        model.addAttribute("imgsDefault", imgsDefault);
-        model.addAttribute("ataquesRangoBajo", ataqueService.obtenerRangoBajo());
-        model.addAttribute("ataquesRangoMedio", ataqueService.obtenerRangoMedio());
-        model.addAttribute("ataquesRangoAlto", ataqueService.obtenerRangoAlto());
-
-        return "formulario-carta";
+        addFormAttributes(model);
+        return VISTA_FORM;
     }
 
-    @PostMapping("/cartas/{id}/editar")
-    public String postUpdateCriatura(@PathVariable Long id,
+    // ══════════════════════════════════════════════════════════════
+    // POST
+    // ══════════════════════════════════════════════════════════════
+
+    @PostMapping("/cartas/nueva")
+    public String postNuevaCriatura(
             @Valid @ModelAttribute("criatura") Criatura criatura,
             BindingResult result,
             @RequestParam(value = "imagenArchivo", required = false) MultipartFile imagenArchivo,
             @RequestParam(value = "ataque.id", required = false) Long ataqueId,
             @RequestParam(value = "ataqueMedio.id", required = false) Long ataqueMedioId,
             @RequestParam(value = "ataqueAlto.id", required = false) Long ataqueAltoId,
+            Model model,
+            RedirectAttributes ra) {
 
+        Tipo tipoReal = validarFormulario(criatura, result, ataqueId, ataqueMedioId, ataqueAltoId);
+        if (result.hasErrors()) {
+            return prepararFormularioConErrores(model, result);
+        }
+
+        try {
+            criatura.setUrlImg(guardarOAsignarImagen(imagenArchivo, tipoReal.getNombre()));
+            criaturaService.crear(criatura);
+            ra.addFlashAttribute("mensajeExito", "Criatura creada: " + criatura.getNombre());
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            log.warn("No se pudo crear criatura {}: {}", criatura.getNombre(), e.getMessage());
+            model.addAttribute("mensajeError", e.getMessage());
+            return prepararFormularioConErrores(model, result);
+        } catch (Exception e) {
+            log.error("Error inesperado creando criatura {}", criatura.getNombre(), e);
+            model.addAttribute("mensajeError", "No se pudo crear la criatura.");
+            return prepararFormularioConErrores(model, result);
+        }
+
+        return "redirect:/cartas";
+    }
+
+    @PostMapping("/cartas/{id}/editar")
+    public String postUpdateCriatura(
+            @PathVariable Long id,
+            @Valid @ModelAttribute("criatura") Criatura criatura,
+            BindingResult result,
+            @RequestParam(value = "imagenArchivo", required = false) MultipartFile imagenArchivo,
+            @RequestParam(value = "ataque.id", required = false) Long ataqueId,
+            @RequestParam(value = "ataqueMedio.id", required = false) Long ataqueMedioId,
+            @RequestParam(value = "ataqueAlto.id", required = false) Long ataqueAltoId,
             Model model,
             RedirectAttributes ra) {
 
         criatura.setId(id);
-
-        List<Ataque> ataquesSeleccionados = new ArrayList<>();
-        if (ataqueId != null)
-            ataquesSeleccionados.add(ataqueService.obtenerPorId(ataqueId).orElse(null));
-        if (ataqueMedioId != null)
-            ataquesSeleccionados.add(ataqueService.obtenerPorId(ataqueMedioId).orElse(null));
-        if (ataqueAltoId != null)
-            ataquesSeleccionados.add(ataqueService.obtenerPorId(ataqueAltoId).orElse(null));
-
-        criatura.setAtaques(ataquesSeleccionados);
-
+        Tipo tipoReal = validarFormulario(criatura, result, ataqueId, ataqueMedioId, ataqueAltoId);
         if (result.hasErrors()) {
-            model.addAttribute("errores", result.getAllErrors());
-            model.addAttribute("tipos", tipoService.obtenerTodos());
-            model.addAttribute("imgsDefault", imagenService.obtenerCriaturasDefault());
-            model.addAttribute("ataquesRangoBajo", ataqueService.obtenerRangoBajo());
-            model.addAttribute("ataquesRangoMedio", ataqueService.obtenerRangoMedio());
-            model.addAttribute("ataquesRangoAlto", ataqueService.obtenerRangoAlto());
-
-            return "formulario-carta";
+            return prepararFormularioConErrores(model, result);
         }
 
         try {
             Criatura actual = criaturaService.obtenerPorId(id)
                     .orElseThrow(() -> new IllegalStateException(
                             "No existe la criatura con id " + id));
+
+            criatura.setTipo(tipoReal);
 
             if (imagenArchivo != null && !imagenArchivo.isEmpty()) {
                 String imagenNueva = imagenService.guardarCriatura(imagenArchivo);
@@ -138,24 +161,16 @@ public class CriaturaController {
                 criatura.setUrlImg(actual.getUrlImg());
             }
 
-            log.atDebug();
             criaturaService.actualizar(criatura);
             ra.addFlashAttribute("mensajeExito", "Criatura actualizada: " + criatura.getNombre());
-
         } catch (IllegalStateException | IllegalArgumentException e) {
             log.warn("No se pudo editar criatura {}: {}", id, e.getMessage());
             model.addAttribute("mensajeError", e.getMessage());
-            model.addAttribute("errores", result.getAllErrors());
-            model.addAttribute("tipos", tipoService.obtenerTodos());
-            model.addAttribute("imgsDefault", imagenService.obtenerCriaturasDefault());
-            model.addAttribute("ataquesRangoBajo", ataqueService.obtenerRangoBajo());
-            model.addAttribute("ataquesRangoMedio", ataqueService.obtenerRangoMedio());
-            model.addAttribute("ataquesRangoAlto", ataqueService.obtenerRangoAlto());
-            return "formulario-carta";
+            return prepararFormularioConErrores(model, result);
         } catch (Exception e) {
             log.error("Error inesperado editando criatura {}", id, e);
-            ra.addFlashAttribute("mensajeError", "No se pudo editar la criatura.");
-            return "redirect:/cartas/" + id + "/editar";
+            model.addAttribute("mensajeError", "No se pudo editar la criatura.");
+            return prepararFormularioConErrores(model, result);
         }
 
         return "redirect:/cartas";
@@ -170,7 +185,6 @@ public class CriaturaController {
 
             criaturaService.eliminar(id);
             imagenService.borrarCriatura(eliminada.getUrlImg());
-
             ra.addFlashAttribute("mensajeExito", "Criatura eliminada: " + eliminada.getNombre());
         } catch (IllegalStateException e) {
             ra.addFlashAttribute("mensajeError", e.getMessage());
@@ -181,75 +195,70 @@ public class CriaturaController {
         return "redirect:/cartas";
     }
 
-    @GetMapping("/cartas/nueva")
-    public String nuevaCriatura(Model model) {
-        List<String> imgsDefault = imagenService.obtenerCriaturasDefault();
-        model.addAttribute("criatura", new Criatura());
+    // ══════════════════════════════════════════════════════════════
+    // Helpers
+    // ══════════════════════════════════════════════════════════════
+
+    private void addFormAttributes(Model model) {
         model.addAttribute("tipos", tipoService.obtenerTodos());
-        model.addAttribute("imgsDefault", imgsDefault);
+        model.addAttribute("imgsDefault", imagenService.obtenerCriaturasDefault());
         model.addAttribute("ataquesRangoBajo", ataqueService.obtenerRangoBajo());
         model.addAttribute("ataquesRangoMedio", ataqueService.obtenerRangoMedio());
         model.addAttribute("ataquesRangoAlto", ataqueService.obtenerRangoAlto());
-
-        return "formulario-carta";
     }
 
-    @PostMapping("/cartas/nueva")
-    public String postNuevaCriatura(@Valid @ModelAttribute("criatura") Criatura criatura,
-            BindingResult result,
-            @RequestParam(value = "imagenArchivo", required = false) MultipartFile imagenArchivo,
-            @RequestParam(value = "ataque.id", required = false) Long ataqueId,
-            @RequestParam(value = "ataqueMedio.id", required = false) Long ataqueMedioId,
-            @RequestParam(value = "ataqueAlto.id", required = false) Long ataqueAltoId,
+    private String prepararFormularioConErrores(Model model, BindingResult result) {
+        model.addAttribute("errores", result.getAllErrors());
+        addFormAttributes(model);
+        return VISTA_FORM;
+    }
 
-            Model model,
-            RedirectAttributes ra) {
-        List<Ataque> ataquesSeleccionados = new ArrayList<>();
-        if (ataqueId != null)
-            ataquesSeleccionados.add(ataqueService.obtenerPorId(ataqueId).orElse(null));
-        if (ataqueMedioId != null)
-            ataquesSeleccionados.add(ataqueService.obtenerPorId(ataqueMedioId).orElse(null));
-        if (ataqueAltoId != null)
-            ataquesSeleccionados.add(ataqueService.obtenerPorId(ataqueAltoId).orElse(null));
+    private Tipo validarFormulario(Criatura criatura, BindingResult result,
+            Long ataqueId, Long ataqueMedioId, Long ataqueAltoId) {
+        procesarAtaques(criatura, result, ataqueId, ataqueMedioId, ataqueAltoId);
+        return procesarTipo(criatura, result);
+    }
 
-        criatura.setAtaques(ataquesSeleccionados);
+    private void procesarAtaques(Criatura criatura, BindingResult result,
+            Long ataqueId, Long ataqueMedioId, Long ataqueAltoId) {
+        Long[] ids = { ataqueId, ataqueMedioId, ataqueAltoId };
+        List<Ataque> seleccionados = new ArrayList<>(ids.length);
 
-        if (result.hasErrors()) {
-            model.addAttribute("errores", result.getAllErrors());
-            model.addAttribute("tipos", tipoService.obtenerTodos());
-            model.addAttribute("imgsDefault", imagenService.obtenerCriaturasDefault());
-            model.addAttribute("ataquesRangoBajo", ataqueService.obtenerRangoBajo());
-            model.addAttribute("ataquesRangoMedio", ataqueService.obtenerRangoMedio());
-            model.addAttribute("ataquesRangoAlto", ataqueService.obtenerRangoAlto());
-            return "formulario-carta";
-        }
-
-        try {
-            if (imagenArchivo != null && !imagenArchivo.isEmpty()) {
-                criatura.setUrlImg(imagenService.guardarCriatura(imagenArchivo));
-            } else {
-                criatura.setUrlImg(
-                        imagenService.imagenDefecto(criatura.getTipo().getEstilo()));
+        for (int i = 0; i < ids.length; i++) {
+            String rango = RANGOS_ATAQUE[i];
+            if (ids[i] == null) {
+                result.rejectValue("ataques", "NotNull",
+                        "Debes seleccionar un ataque de rango " + rango);
+                continue;
             }
-
-            criaturaService.crear(criatura);
-            ra.addFlashAttribute("mensajeExito", "Criatura creada: " + criatura.getNombre());
-
-        } catch (IllegalStateException | IllegalArgumentException e) {
-            log.warn("No se pudo crear criatura {}: {}", criatura.getNombre(), e.getMessage());
-            model.addAttribute("mensajeError", e.getMessage());
-            model.addAttribute("tipos", tipoService.obtenerTodos());
-            model.addAttribute("imgsDefault", imagenService.obtenerCriaturasDefault());
-            model.addAttribute("ataquesRangoBajo", ataqueService.obtenerRangoBajo());
-            model.addAttribute("ataquesRangoMedio", ataqueService.obtenerRangoMedio());
-            model.addAttribute("ataquesRangoAlto", ataqueService.obtenerRangoAlto());
-            return "formulario-carta";
-        } catch (Exception e) {
-            log.error("Error inesperado creando criatura {}", criatura.getNombre(), e);
-            ra.addFlashAttribute("mensajeError", "No se pudo crear la criatura.");
-            return "redirect:/cartas/nueva";
+            Ataque atk = ataqueService.obtenerPorId(ids[i]).orElse(null);
+            if (atk == null) {
+                result.rejectValue("ataques", "NotNull",
+                        "El ataque de rango " + rango + " no existe");
+            } else {
+                seleccionados.add(atk);
+            }
         }
+        criatura.setAtaques(seleccionados);
+    }
 
-        return "redirect:/cartas";
+    private Tipo procesarTipo(Criatura criatura, BindingResult result) {
+        if (criatura.getTipo() == null || criatura.getTipo().getId() == null) {
+            criatura.setTipo(null);
+            result.rejectValue("tipo.id", "NotNull", "Debes seleccionar un elemento");
+            return null;
+        }
+        Tipo tipoReal = tipoService.obtenerPorId(criatura.getTipo().getId()).orElse(null);
+        if (tipoReal == null) {
+            result.rejectValue("tipo.id", "NotNull", "El elemento seleccionado no existe");
+        }
+        return tipoReal;
+    }
+
+    private String guardarOAsignarImagen(MultipartFile imagenArchivo, String nombreTipo) {
+        if (imagenArchivo != null && !imagenArchivo.isEmpty()) {
+            return imagenService.guardarCriatura(imagenArchivo);
+        }
+        return imagenService.imagenDefecto(nombreTipo);
     }
 }

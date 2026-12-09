@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS criatura (
     tipo_id       BIGINT       NULL,
     nivel_ataque  INT          NOT NULL,
     nivel_defensa INT          NOT NULL,
-    vida          BIGINT       NOT NULL,
+    vida          INT           NOT NULL,
     url_img       VARCHAR(255) NULL,
     valor         BIGINT       NOT NULL,
     posicion      ENUM('ATAQUE', 'DEFENSA') NULL DEFAULT 'ATAQUE',

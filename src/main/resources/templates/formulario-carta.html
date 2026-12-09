@@ -85,16 +85,16 @@
                 </div>
 
                 <!-- TIPO (elemento) -->
-                <div class="campo-grupo" th:classappend="${#fields.hasErrors('tipoId')} ? 'es-invalido' : ''">
-                  <label for="tipoId">Elemento</label>
+                <div class="campo-grupo" th:classappend="${#fields.hasErrors('tipo.id')} ? 'es-invalido' : ''">
+                  <label for="tipo">Elemento</label>
 
-                  <select class="campo" id="tipoId" th:field="*{tipoId}"
-                    th:attr="aria-invalid=${#fields.hasErrors('tipoId')}" aria-describedby="error-tipo">
+                  <select class="campo" id="tipo" th:field="*{tipo.id}"
+                    th:attr="aria-invalid=${#fields.hasErrors('tipo.id')}" aria-describedby="error-tipo">
                     <option value="">Selecciona un elemento</option>
                     <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}"></option>
                   </select>
 
-                  <p class="error-campo" id="error-tipo" th:if="${#fields.hasErrors('tipoId')}" th:errors="*{tipoId}">
+                  <p class="error-campo" id="error-tipo" th:if="${#fields.hasErrors('tipo.id')}" th:errors="*{tipo.id}">
                     Ejemplo:
                     selecciona un elemento.</p>
                 </div>
@@ -128,8 +128,9 @@
                 <!-- VIDA -->
                 <div class="campo-grupo" th:classappend="${#fields.hasErrors('vida') ? 'es-invalido' : ''}">
                   <label for="vida">Vida</label>
-                  <input class="campo" id="vida" type="number" th:field="*{vida}"
+                  <input class="campo" id="vida" name="vida" type="number" th:value="*{vida != null ? vida : 0}"
                     th:attr="aria-invalid=${#fields.hasErrors('vida')}" aria-describedby="error-vida">
+                  <p class="ayuda" id="ayuda-vida">Entre 1 y 10.</p>
                   <p class="error-campo" id="error-vida" th:if="${#fields.hasErrors('vida')}" th:errors="*{vida}"></p>
                 </div>
               </div>
@@ -168,10 +169,10 @@
                   <label for="valor-resquicio-bajo" th:text="${labelResquicio}">Valor resquicio</label>
                   <input class="campo" id="valor-resquicio-bajo" type="number" disabled th:value="${valResquicio}">
 
-                  <p class="error-campo" id="error-ataque-bajo" th:each="e : ${errores}"
-                    th:if="${e.field == 'ataque' or e.field == 'ataque.id'}" th:text="${e.defaultMessage}">Ejemplo:
-                    selecciona un
-                    ataque.</p>
+                  <!-- Rango bajo -->
+                  <p class="error-campo" id="error-ataque-bajo" th:each="e : ${#fields.errors('ataques')}"
+                    th:if="${#strings.contains(e, 'rango bajo')}" th:text="${e}"></p>
+
                 </div>
               </th:block>
               <!-- ================= ATAQUES RANGO MEDIO ================= -->
@@ -206,15 +207,12 @@
 
                   <label for="valor-resquicio-medio" th:text="${labelResquicio}">Valor resquicio</label>
                   <input class="campo" id="valor-resquicio-medio" type="number" disabled th:value="${valResquicio}">
+                  <p class="error-campo" id="error-ataque-medio" th:each="e : ${#fields.errors('ataques')}"
+                    th:if="${#strings.contains(e, 'rango medio')}" th:text="${e}"></p>
 
-                  <p class="error-campo" id="error-ataque-medio" th:each="e : ${errores}"
-                    th:if="${e.field == 'ataqueMedio' or e.field == 'ataqueMedio.id'}" th:text="${e.defaultMessage}">
-                    Ejemplo: selecciona
-                    un elemento.</p>
                 </div>
               </th:block>
 
-              <!-- ================= ATAQUES RANGO ALTO ================= -->
               <th:block
                 th:with="
     atkParam=${param['ataqueAlto.id']},
@@ -247,10 +245,8 @@
                   <label for="valor-resquicio-alto" th:text="${labelResquicio}">Valor resquicio</label>
                   <input class="campo" id="valor-resquicio-alto" type="number" disabled th:value="${valResquicio}">
 
-                  <p class="error-campo" id="error-ataque-alto" th:each="e : ${errores}"
-                    th:if="${e.field == 'ataqueAlto' or e.field == 'ataqueAlto.id'}" th:text="${e.defaultMessage}">
-                    Ejemplo: selecciona
-                    un elemento.</p>
+                  <p class="error-campo" id="error-ataque-alto" th:each="e : ${#fields.errors('ataques')}"
+                    th:if="${#strings.contains(e, 'rango alto')}" th:text="${e}"></p>
                 </div>
               </th:block>
 

@@ -58,6 +58,8 @@
         <li><strong th:text="${reglas.cartasDistintas}">8</strong> cartas distintas</li>
         <li><strong th:text="${reglas.costeTotal}">100</strong> puntos como máximo</li>
         <li><strong th:text="${reglas.rondas}">3</strong> rondas</li>
+        <li><strong th:text="${reglas.estamina}">3</strong> estamina</li>
+
         <!-- Iteramos sobre los elementos de la regla seleccionada -->
         <li th:each="el : ${reglas.elementosCriatura}">
           <strong th:text="${el.numero}">2</strong>+

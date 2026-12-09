@@ -35,14 +35,10 @@ public class ImagenService implements ImagenUseCase {
     @Override
     public String imagenDefecto(String estilo) {
         if (estilo == null || estilo.isBlank()) {
-            return "default/Fuego.webp"; // Fallback de seguridad
+            return "default/Fuego.webp";
         }
 
-        String base = estilo.startsWith("es-") ? estilo.substring(3) : estilo;
-
-        String capitalizado = Character.toUpperCase(base.charAt(0)) + base.substring(1);
-
-        return "default/" + capitalizado + ".webp";
+        return "default/" + estilo + ".webp";
     }
 
     /**
