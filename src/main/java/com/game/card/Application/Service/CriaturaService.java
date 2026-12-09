@@ -40,7 +40,7 @@ public class CriaturaService implements CriaturaUseCase {
         if (criatura.getId() != 0 && criaturaRepository.existsById(criatura.getId())) {
             throw new IllegalStateException("Ya existe una criatura con id " + criatura.getId());
         }
-        if (criaturaRepository.existsByNombre(criatura.getNombre())) {
+        if (criaturaRepository.existsByNombreAllIgnoringCase(criatura.getNombre())) {
             throw new IllegalStateException(
                     "Ya existe una criatura con el nombre: " + criatura.getNombre());
         }
@@ -53,6 +53,10 @@ public class CriaturaService implements CriaturaUseCase {
             throw new ResourceNotFoundException("Criatura");
         }
         validarExiste(criatura.getId());
+        if (criaturaRepository.existsByNombreAllIgnoringCaseAndIdNot(criatura.getNombre(), criatura.getId())) {
+            throw new IllegalStateException(
+                    "Ya existe otra criatura con el nombre: " + criatura.getNombre());
+        }
         return criaturaRepository.save(criatura);
     }
 

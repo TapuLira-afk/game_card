@@ -99,4 +99,8 @@ public interface CriaturaRepository extends JpaRepository<Criatura, Long> {
         Optional<Criatura> findTopByValor(
                         @Param("valorMax") Long valorMax,
                         @Param("idsExcluidos") List<Long> idsExcluidos);
+        boolean existsByNombreAllIgnoringCase(String nombre);
+
+        boolean existsByNombreAllIgnoringCaseAndIdNot(String nombre, Long id);
+
 }

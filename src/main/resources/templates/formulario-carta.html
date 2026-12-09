@@ -77,7 +77,7 @@
                 <!-- NOMBRE -->
                 <div class="campo-grupo" th:classappend="${#fields.hasErrors('nombre') ? 'es-invalido' : ''}">
                   <label for="nombre">Nombre</label>
-                  <input class="campo" id="nombre" type="text" maxlength="100" th:field="*{nombre}"
+                  <input class="campo" id="nombre" type="text" th:field="*{nombre}"
                     th:attr="aria-invalid=${#fields.hasErrors('nombre')}" aria-describedby="ayuda-nombre error-nombre">
                   <p class="ayuda" id="ayuda-nombre">Debe ser único.</p>
                   <p class="error-campo" id="error-nombre" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">
@@ -85,16 +85,18 @@
                 </div>
 
                 <!-- TIPO (elemento) -->
-                <div class="campo-grupo" th:classappend="${#fields.hasErrors('tipo') ? 'es-invalido' : ''}">
-                  <label for="tipo">Elemento</label>
-                  <select class="campo" id="tipo" name="tipo.id" th:attr="aria-invalid=${#fields.hasErrors('tipo')}"
-                    aria-describedby="error-tipo">
+                <div class="campo-grupo" th:classappend="${#fields.hasErrors('tipoId')} ? 'es-invalido' : ''">
+                  <label for="tipoId">Elemento</label>
+
+                  <select class="campo" id="tipoId" th:field="*{tipoId}"
+                    th:attr="aria-invalid=${#fields.hasErrors('tipoId')}" aria-describedby="error-tipo">
                     <option value="">Selecciona un elemento</option>
-                    <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}"
-                      th:selected="${criatura.tipo != null and criatura.tipo.id == t.id}"></option>
+                    <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}"></option>
                   </select>
-                  <p class="error-campo" id="error-tipo" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">
-                    Ejemplo: selecciona un elemento.</p>
+
+                  <p class="error-campo" id="error-tipo" th:if="${#fields.hasErrors('tipoId')}" th:errors="*{tipoId}">
+                    Ejemplo:
+                    selecciona un elemento.</p>
                 </div>
               </div>
 
@@ -102,10 +104,10 @@
                 <!-- ATAQUE -->
                 <div class="campo-grupo" th:classappend="${#fields.hasErrors('nivelAtaque') ? 'es-invalido' : ''}">
                   <label for="nivelAtaque">Ataque</label>
-                  <input class="campo" id="nivelAtaque" type="number" min="1" max="999" step="1"
-                    th:field="*{nivelAtaque}" th:attr="aria-invalid=${#fields.hasErrors('nivelAtaque')}"
+                  <input class="campo" id="nivelAtaque" type="number" th:field="*{nivelAtaque}"
+                    th:attr="aria-invalid=${#fields.hasErrors('nivelAtaque')}"
                     aria-describedby="ayuda-ataque error-ataque">
-                  <p class="ayuda" id="ayuda-ataque">Entre 1 y 999.</p>
+                  <p class="ayuda" id="ayuda-ataque">Entre 1 y 10.</p>
                   <p class="error-campo" id="error-ataque" th:if="${#fields.hasErrors('nivelAtaque')}"
                     th:errors="*{nivelAtaque}"></p>
                 </div>
@@ -113,10 +115,10 @@
                 <!-- DEFENSA -->
                 <div class="campo-grupo" th:classappend="${#fields.hasErrors('nivelDefensa') ? 'es-invalido' : ''}">
                   <label for="nivelDefensa">Defensa</label>
-                  <input class="campo" id="nivelDefensa" type="number" min="1" max="999" step="1"
-                    th:field="*{nivelDefensa}" th:attr="aria-invalid=${#fields.hasErrors('nivelDefensa')}"
+                  <input class="campo" id="nivelDefensa" type="number" th:field="*{nivelDefensa}"
+                    th:attr="aria-invalid=${#fields.hasErrors('nivelDefensa')}"
                     aria-describedby="ayuda-defensa error-defensa">
-                  <p class="ayuda" id="ayuda-defensa">Entre 1 y 999.</p>
+                  <p class="ayuda" id="ayuda-defensa">Entre 1 y 10.</p>
                   <p class="error-campo" id="error-defensa" th:if="${#fields.hasErrors('nivelDefensa')}"
                     th:errors="*{nivelDefensa}"></p>
                 </div>
@@ -126,7 +128,7 @@
                 <!-- VIDA -->
                 <div class="campo-grupo" th:classappend="${#fields.hasErrors('vida') ? 'es-invalido' : ''}">
                   <label for="vida">Vida</label>
-                  <input class="campo" id="vida" type="number" min="1" step="1" th:field="*{vida}"
+                  <input class="campo" id="vida" type="number" th:field="*{vida}"
                     th:attr="aria-invalid=${#fields.hasErrors('vida')}" aria-describedby="error-vida">
                   <p class="error-campo" id="error-vida" th:if="${#fields.hasErrors('vida')}" th:errors="*{vida}"></p>
                 </div>
