@@ -2,6 +2,7 @@ package com.game.card.Application.UseCase;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import com.game.card.domain.model.Mazo;
 import com.game.card.domain.model.Reglas;
@@ -23,5 +24,7 @@ public interface MazoUseCase {
     void construirMazoDef(Reglas reglas);
 
     List<Mazo> obtenerMazosPorRegla(Reglas reglas);
+
+    Set<Long> obtenerIdsCriaturasEnUso();
 
 }

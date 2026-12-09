@@ -5,20 +5,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.game.card.Application.UseCase.CriaturaUseCase;
 import com.game.card.Application.UseCase.MazoUseCase;
-import com.game.card.Application.UseCase.ReglasUseCase;
-import com.game.card.Application.UseCase.TipoUseCase;
 import com.game.card.domain.exception.ResourceNotFoundException;
 import com.game.card.domain.model.Criatura;
 import com.game.card.domain.model.Mazo;
 import com.game.card.domain.model.Reglas;
 import com.game.card.domain.model.Tipo;
-import com.game.card.domain.value_object.CosteTipo;
 import com.game.card.domain.value_object.NumeroElemento;
 import com.game.card.infraestructure.repository.MazoRepository;
 
@@ -30,8 +28,6 @@ import lombok.RequiredArgsConstructor;
 public class MazoService implements MazoUseCase {
 
     private final MazoRepository mazoRepository;
-    private final ReglasUseCase reglasService;
-    private final TipoUseCase tipoService;
     private final CriaturaUseCase criaturaService;
 
     @Override
@@ -74,13 +70,7 @@ public class MazoService implements MazoUseCase {
         Mazo mazo = new Mazo();
         mazo.setNombre(nombreMazo);
         mazo.setReglas(reglas);
-
-        List<Criatura> equipo = generarEquipo(reglas, "mazo-atk");
-
-        for (Criatura c : equipo) {
-            c.setMazo(mazo);
-        }
-        mazo.setEquipo(equipo);
+        mazo.setEquipo(generarEquipo(reglas, nombreMazo));
 
         mazoRepository.save(mazo);
     }
@@ -96,11 +86,7 @@ public class MazoService implements MazoUseCase {
         mazo.setNombre(nombreMazo);
         mazo.setReglas(reglas);
 
-        List<Criatura> equipo = generarEquipo(reglas, "mazo-def");
-        for (Criatura c : equipo) {
-            c.setMazo(mazo);
-        }
-        mazo.setEquipo(equipo);
+        mazo.setEquipo(generarEquipo(reglas, nombreMazo));
 
         mazoRepository.save(mazo);
     }
@@ -116,11 +102,7 @@ public class MazoService implements MazoUseCase {
         mazo.setNombre(nombreMazo);
         mazo.setReglas(reglas);
 
-        List<Criatura> equipo = generarEquipo(reglas, "mazo-equ");
-        for (Criatura c : equipo) {
-            c.setMazo(mazo);
-        }
-        mazo.setEquipo(equipo);
+        mazo.setEquipo(generarEquipo(reglas, nombreMazo));
 
         mazoRepository.save(mazo);
     }
@@ -210,5 +192,10 @@ public class MazoService implements MazoUseCase {
     @Override
     public List<Mazo> obtenerMazosPorRegla(Reglas reglas) {
         return mazoRepository.findByReglasId(reglas.getId());
+    }
+
+    @Override
+    public Set<Long> obtenerIdsCriaturasEnUso() {
+        return mazoRepository.findIdsCriaturasEnUso();
     }
 }

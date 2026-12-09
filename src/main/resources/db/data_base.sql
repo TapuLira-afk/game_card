@@ -107,10 +107,16 @@ CREATE TABLE IF NOT EXISTS criatura (
     url_img       VARCHAR(255) NULL,
     valor         BIGINT       NOT NULL,
     posicion      ENUM('ATAQUE', 'DEFENSA') NULL DEFAULT 'ATAQUE',
-    mazo_id       BIGINT       NULL,
     PRIMARY KEY (id),
-    CONSTRAINT fk_criatura_tipo FOREIGN KEY (tipo_id) REFERENCES tipo (id),
-    CONSTRAINT fk_criatura_mazo FOREIGN KEY (mazo_id) REFERENCES mazo (id) ON DELETE CASCADE
+    CONSTRAINT fk_criatura_tipo FOREIGN KEY (tipo_id) REFERENCES tipo (id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS mazo_criatura (
+    mazo_id     BIGINT NOT NULL,
+    criatura_id BIGINT NOT NULL,
+    PRIMARY KEY (mazo_id, criatura_id),
+    CONSTRAINT fk_mc_mazo     FOREIGN KEY (mazo_id)     REFERENCES mazo (id)     ON DELETE CASCADE,
+    CONSTRAINT fk_mc_criatura FOREIGN KEY (criatura_id) REFERENCES criatura (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS criatura_ataque (

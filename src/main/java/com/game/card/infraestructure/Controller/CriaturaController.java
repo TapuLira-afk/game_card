@@ -3,6 +3,7 @@ package com.game.card.infraestructure.Controller;
 import com.game.card.Application.UseCase.AtaqueUseCase;
 import com.game.card.Application.UseCase.CriaturaUseCase;
 import com.game.card.Application.UseCase.ImagenUseCase;
+import com.game.card.Application.UseCase.MazoUseCase;
 import com.game.card.Application.UseCase.TipoUseCase;
 import com.game.card.domain.model.Ataque;
 import com.game.card.domain.model.Criatura;
@@ -37,6 +38,7 @@ public class CriaturaController {
     private final TipoUseCase tipoService;
     private final ImagenUseCase imagenService;
     private final AtaqueUseCase ataqueService;
+    private final MazoUseCase mazoService;
 
     @GetMapping({ "/", "/inicio" })
     public String getIndex(Model model) {
@@ -63,6 +65,7 @@ public class CriaturaController {
         model.addAttribute("total", criaturas.getNumberOfElements());
         model.addAttribute("tipo", tipo);
         model.addAttribute("tipos", tipos);
+        model.addAttribute("idsEnUso", mazoService.obtenerIdsCriaturasEnUso());
 
         return "cartas";
     }

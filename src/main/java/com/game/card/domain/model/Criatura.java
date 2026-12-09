@@ -52,10 +52,6 @@ public class Criatura {
     @Enumerated(EnumType.STRING)
     private Posicion posicion;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "mazo_id")
-    private Mazo mazo;
-
     @PrePersist
     private void prePersist() {
         aplicarPosicion();

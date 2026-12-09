@@ -146,12 +146,13 @@
           </details>
 
           <!-- En uso: bloqueada -->
-          <div class="ficha-acciones" th:if="${criatura.mazo != null}">
+          <div class="ficha-acciones" th:if="${idsEnUso.contains(criatura.id)}">
             <span class="ficha-bloqueo">🔒 En uso en un mazo</span>
           </div>
 
+
           <!-- Libre: editar / eliminar -->
-          <div class="ficha-acciones" th:unless="${criatura.mazo != null}">
+          <div class="ficha-acciones" th:unless="${idsEnUso.contains(criatura.id)}">
             <a class="boton boton-peq" th:href="@{/cartas/{id}/editar(id=${criatura.id})}">Editar</a>
             <form th:action="@{/cartas/{id}/eliminar(id=${criatura.id})}" method="post">
               <button class="boton boton-peq boton-peligro" type="submit">Eliminar</button>
