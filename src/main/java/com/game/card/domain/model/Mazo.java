@@ -41,5 +41,4 @@ public class Mazo {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reglas_id", referencedColumnName = "id")
     private Reglas reglas;
-
 }

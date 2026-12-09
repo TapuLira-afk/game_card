@@ -265,74 +265,71 @@ INSERT IGNORE INTO ataque (nombre, modo, ataque_valor, ataque_resquicio, defensa
 -- 7. CRIATURAS (Tablas Criatura y criatura_ataque)
 -- ==========================================
 INSERT IGNORE INTO criatura (id, nombre, tipo_id, nivel_ataque, nivel_defensa, vida, url_img, valor, posicion) VALUES
--- ============ YA EXISTENTES ============
--- Exodias: carta broma. Vida recortada de 9999 a 100 para que quepa en la rejilla;
--- valor 999 fijo (no sigue la fórmula /15 — ver nota final).
-(1,  'Exodias',     1, 999, 999, 100, 'exodias-cabeza.webp', 999, 'ATAQUE'),
-(2,  'Franchu',     5,  85,  40,  24, 'franchu.webp',        10, 'ATAQUE'),
-(3,  'Jaimito',     4,  10,  95,  20, 'jaimito.webp',         8, 'ATAQUE'),
-(4,  'Maria',       3,   5,  99, 100, 'maria.webp',          14, 'ATAQUE'),
-(5,  'M.Rajoy',     2,  50,  50,  20, 'rajoy.webp',           8, 'ATAQUE'),
+(1,  'Exodias',     1, 10, 10, 10, 'exodias-cabeza.webp', 30, 'ATAQUE'),
+(2,  'Franchu',     5,  9,  4,  2, 'franchu.webp',        15, 'ATAQUE'),
+(3,  'Jaimito',     4,  1, 10,  2, 'jaimito.webp',        13, 'ATAQUE'),
+(4,  'Maria',       3,  1, 10, 10, 'maria.webp',          21, 'ATAQUE'),
+(5,  'M.Rajoy',     2,  5,  5,  2, 'rajoy.webp',          12, 'ATAQUE'),
 
 -- ============ NUEVAS ============
 -- Woke (tipo 4)
-(6,  'P.Sánchez',   4,  72,  88,  48, 'sanchez.webp',        14, 'ATAQUE'),
-(7,  'Zapatero',    4,  25,  95,  38, 'zapatero.webp',       11, 'ATAQUE'),
-(9,  'P.Iglesias',  4,  90,  48,  29, 'iglesias.webp',       11, 'ATAQUE'),
-(15, 'Rufián',      4,  85,  42,  25, 'rufian.webp',         10, 'ATAQUE'),
+(6,  'P.Sánchez',   4,  7,  9,  5, 'sanchez.webp',        21, 'ATAQUE'),
+(7,  'Zapatero',    4,  3, 10,  4, 'zapatero.webp',       17, 'ATAQUE'),
+(9,  'P.Iglesias',  4,  9,  5,  3, 'iglesias.webp',       17, 'ATAQUE'),
+(15, 'Rufián',      4,  9,  4,  3, 'rufian.webp',         16, 'ATAQUE'),
 
 -- Racista (tipo 5)
-(8,  'Aznar',       5,  96,  45,  31, 'aznar.webp',          11, 'ATAQUE'),
-(10, 'Abascal',     5, 100,  30,  26, 'abascal.webp',        10, 'ATAQUE'),
-(12, 'Ayuso',       5,  94,  52,  33, 'ayuso.webp',          12, 'ATAQUE'),
-(16, 'Aguirre',     5,  48,  94,  55, 'aguirre.webp',        13, 'ATAQUE'),
+(8,  'Aznar',       5, 10,  5,  3, 'aznar.webp',          18, 'ATAQUE'),
+(10, 'Abascal',     5, 10,  3,  3, 'abascal.webp',        16, 'ATAQUE'),
+(12, 'Ayuso',       5,  9,  5,  3, 'ayuso.webp',          17, 'ATAQUE'),
+(16, 'Aguirre',     5,  5,  9,  6, 'aguirre.webp',        20, 'ATAQUE'),
 
 -- Planta (tipo 2)
-(13, 'Yolanda',     2,  32,  90,  45, 'yolanda.webp',        11, 'ATAQUE'),
+(13, 'Yolanda',     2,  3,  9,  5, 'yolanda.webp',        17, 'ATAQUE'),
 
 -- Agua (tipo 3)
-(11, 'Feijóo',      3,  78,  82,  52, 'feijoo.webp',         14, 'ATAQUE'),
-(14, 'Puigdemont',  3,  58,  78,  36, 'puigdemont.webp',     11, 'ATAQUE');
+(11, 'Feijóo',      3,  8,  8,  5, 'feijoo.webp',         21, 'ATAQUE'),
+(14, 'Puigdemont',  3,  6,  8,  4, 'puigdemont.webp',     18, 'ATAQUE');
 
 -- Exodias: débil, medio, fuerte
 INSERT IGNORE INTO criatura_ataque (criatura_id, ataque_id)
-SELECT 1, id FROM Ataque WHERE nombre = 'Placaje'
+SELECT 1, id FROM ataque WHERE nombre = 'Placaje'
 UNION ALL
-SELECT 1, id FROM Ataque WHERE nombre = 'Mordisco'
+SELECT 1, id FROM ataque WHERE nombre = 'Mordisco'
 UNION ALL
-SELECT 1, id FROM Ataque WHERE nombre = 'Terremoto';
+SELECT 1, id FROM ataque WHERE nombre = 'Terremoto';
 
 -- Franchu: débil, medio, fuerte
 INSERT IGNORE INTO criatura_ataque (criatura_id, ataque_id)
-SELECT 2, id FROM Ataque WHERE nombre = 'Ascuas'
+SELECT 2, id FROM ataque WHERE nombre = 'Ascuas'
 UNION ALL
-SELECT 2, id FROM Ataque WHERE nombre = 'Hoja Afilada'
+SELECT 2, id FROM ataque WHERE nombre = 'Hoja Afilada'
 UNION ALL
-SELECT 2, id FROM Ataque WHERE nombre = 'Lanzallamas';
+SELECT 2, id FROM ataque WHERE nombre = 'Lanzallamas';
 
 -- Jaimito: débil, medio, fuerte
 INSERT IGNORE INTO criatura_ataque (criatura_id, ataque_id)
-SELECT 3, id FROM Ataque WHERE nombre = 'Picotazo'
+SELECT 3, id FROM ataque WHERE nombre = 'Picotazo'
 UNION ALL
-SELECT 3, id FROM Ataque WHERE nombre = 'Golpe Aéreo'
+SELECT 3, id FROM ataque WHERE nombre = 'Golpe Aéreo'
 UNION ALL
-SELECT 3, id FROM Ataque WHERE nombre = 'Bola Sombra';
+SELECT 3, id FROM ataque WHERE nombre = 'Bola Sombra';
 
 -- Maria: débil, medio, fuerte
 INSERT IGNORE INTO criatura_ataque (criatura_id, ataque_id)
-SELECT 4, id FROM Ataque WHERE nombre = 'Burbuja'
+SELECT 4, id FROM ataque WHERE nombre = 'Burbuja'
 UNION ALL
-SELECT 4, id FROM Ataque WHERE nombre = 'Viento Helado'
+SELECT 4, id FROM ataque WHERE nombre = 'Viento Helado'
 UNION ALL
-SELECT 4, id FROM Ataque WHERE nombre = 'Psíquico';
+SELECT 4, id FROM ataque WHERE nombre = 'Psíquico';
 
 -- M.Rajoy: débil, medio, fuerte
 INSERT IGNORE INTO criatura_ataque (criatura_id, ataque_id)
-SELECT 5, id FROM Ataque WHERE nombre = 'Latigazo'
+SELECT 5, id FROM ataque WHERE nombre = 'Latigazo'
 UNION ALL
-SELECT 5, id FROM Ataque WHERE nombre = 'Chispazo'
+SELECT 5, id FROM ataque WHERE nombre = 'Chispazo'
 UNION ALL
-SELECT 5, id FROM Ataque WHERE nombre = 'Roca Afilada';
+SELECT 5, id FROM ataque WHERE nombre = 'Roca Afilada';
 
 -- -- 7. MAZO-CRIATURA (Tabla mazo_criatura)
 -- INSERT INTO mazo_criatura (mazo_id, criatura_id) VALUES

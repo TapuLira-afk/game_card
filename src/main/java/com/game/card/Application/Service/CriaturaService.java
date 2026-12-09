@@ -119,11 +119,6 @@ public class CriaturaService implements CriaturaUseCase {
                 tipo);
     }
 
-    private void validarExiste(long id) {
-        criaturaRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Criatura", id));
-    }
-
     @Override
     public Optional<Criatura> obtenerMejorValor(Long valorMax, List<Long> idsExcluidos, Tipo tipo) {
         List<Long> ids = (idsExcluidos == null || idsExcluidos.isEmpty())
@@ -135,4 +130,10 @@ public class CriaturaService implements CriaturaUseCase {
                 ids,
                 tipo);
     }
+
+    private void validarExiste(long id) {
+        criaturaRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Criatura", id));
+    }
+
 }

@@ -1,6 +1,5 @@
 package com.game.card.infraestructure.Controller;
 
-import com.game.card.Application.Service.MazoService;
 import com.game.card.Application.UseCase.MazoUseCase;
 import com.game.card.Application.UseCase.ReglasUseCase;
 import com.game.card.domain.model.Mazo;
@@ -52,9 +51,9 @@ public class MazoController {
                         .noneMatch(prefijo -> mb.getNombre().toLowerCase().startsWith(prefijo)))
                 .toList();
 
-        // model.addAttribute("reglas", reglas);
-        // model.addAttribute("mazosBot", mazosBot);
-        // model.addAttribute("mazos", mazosUsuario);
+        model.addAttribute("reglas", reglas);
+        model.addAttribute("mazosBot", mazosBot);
+        model.addAttribute("mazos", mazosUsuario);
 
         return "mazos";
     }
@@ -66,8 +65,8 @@ public class MazoController {
                 reglasService.crearReglasPartidaMedia(),
                 reglasService.crearReglasPartidaLarga());
 
-        // model.addAttribute("reglas", reglas);
-        // model.addAttribute("mazo", new Mazo());
+        model.addAttribute("reglas", reglas);
+        model.addAttribute("mazo", new Mazo());
 
         return "formulario-mazo";
     }

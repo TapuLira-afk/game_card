@@ -77,9 +77,9 @@ public class ReglasService implements ReglasUseCase {
 
         Reglas reglas = new Reglas();
         reglas.setNombre("corta");
-        reglas.setCartasDistintas(6L);
-        reglas.setCosteTotal(500L);
-        reglas.setElementosCriatura(generarNumsElementos(1));
+        reglas.setCartasDistintas(8L);
+        reglas.setCosteTotal(100L);
+        reglas.setElementosCriatura(generarNumsElementos(2));
         reglas.setRondas(3L);
         reglas.setEstamina(30L);
 
@@ -94,8 +94,8 @@ public class ReglasService implements ReglasUseCase {
 
         Reglas reglas = new Reglas();
         reglas.setNombre("media");
-        reglas.setCartasDistintas(8L);
-        reglas.setCosteTotal(500L);
+        reglas.setCartasDistintas(10L);
+        reglas.setCosteTotal(150L);
         reglas.setElementosCriatura(generarNumsElementos(2));
         reglas.setRondas(5L);
         reglas.setEstamina(40L);
@@ -111,8 +111,8 @@ public class ReglasService implements ReglasUseCase {
 
         Reglas reglas = new Reglas();
         reglas.setNombre("larga");
-        reglas.setCartasDistintas(10L);
-        reglas.setCosteTotal(800L);
+        reglas.setCartasDistintas(12L);
+        reglas.setCosteTotal(200L);
         reglas.setElementosCriatura(generarNumsElementos(3));
         reglas.setRondas(10L);
         reglas.setEstamina(60L);
@@ -122,7 +122,9 @@ public class ReglasService implements ReglasUseCase {
 
     private List<NumeroElemento> generarNumsElementos(int numero) {
         return tipoService.obtenerTodos().stream()
-                .map(t -> new NumeroElemento(t, numero))
+                .map(t -> new NumeroElemento(t, t.getNombre().toLowerCase().equals("woke") || t.getNombre()
+                        .toLowerCase().equals(
+                                "racista") ? numero - 1 : numero))
                 .toList();
     }
 
