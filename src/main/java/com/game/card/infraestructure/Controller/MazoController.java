@@ -1,7 +1,9 @@
 package com.game.card.infraestructure.Controller;
 
+import com.game.card.Application.UseCase.CriaturaUseCase;
 import com.game.card.Application.UseCase.MazoUseCase;
 import com.game.card.Application.UseCase.ReglasUseCase;
+import com.game.card.domain.model.Criatura;
 import com.game.card.domain.model.Mazo;
 import com.game.card.domain.model.Reglas;
 
@@ -20,6 +22,7 @@ public class MazoController {
 
     private final MazoUseCase mazoService;
     private final ReglasUseCase reglasService;
+    private final CriaturaUseCase criaturaService;
 
     @GetMapping("/mazos")
     public String getMazo(@RequestParam(defaultValue = "corta") String tipoRegla, Model model) {
@@ -64,8 +67,10 @@ public class MazoController {
                 reglasService.crearReglasPartidaCorta(),
                 reglasService.crearReglasPartidaMedia(),
                 reglasService.crearReglasPartidaLarga());
+        List<Criatura> criaturas = criaturaService.obtenerTodos();
 
         model.addAttribute("reglas", reglas);
+        model.addAttribute("criaturas", criaturas);
         model.addAttribute("mazo", new Mazo());
 
         return "formulario-mazo";
