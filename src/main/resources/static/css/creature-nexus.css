@@ -1548,13 +1548,89 @@ button {
 }
 
 .opcion-nombre {
-  grid-column: 1 / -1;
-  grid-row: 1;
-  padding-right: 26px;
-  font-weight: 700;
-  line-height: 1.25;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
+.opcion-miniatura {
+  display: block;
+  width: 58px;
+  height: 44px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* Cabecera del bloque: radio + nombre, separada del detalle */
+.regla-opcion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--tinta);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+/* Hace clicable todo el bloque, no solo el nombre */
+.regla-opcion::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.regla-opcion input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--tinta);
+  cursor: pointer;
+}
+
+.regla-opcion:focus-within input {
+  outline: 3px solid var(--oro);
+  outline-offset: 2px;
+}
+* Ayuda bajo el título de las reglas */ .lateral .ayuda-reglas {
+  margin: 0 0 16px;
+  font-weight: 500;
+}
+
+/* Cada regla es un bloque seleccionable */
+.bloque-regla {
+  position: relative;
+  padding: 12px 14px 6px;
+  border: var(--borde-fino);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 3px 0 var(--tinta);
+  transition: transform .1s;
+}
+
+.bloque-regla+.bloque-regla {
+  margin-top: 18px;
+}
+
+.bloque-regla:hover {
+  transform: translateY(-2px);
+}
+
+/* Regla elegida: se resalta igual que las cartas marcadas */
+.bloque-regla:has(input:checked) {
+  background: var(--oro-claro);
+  outline: 3px solid var(--oro);
+  outline-offset: 2px;
+}
+
+.bloque-regla:has(input:checked) .reglas li {
+  border-bottom-color: rgba(29, 24, 56, .18);
+}
+
+.bloque-regla:has(input:checked) .reglas li:last-child {
+  border-bottom: 0;
+}
 .opcion-datos {
   grid-column: 1;
   grid-row: 2;
@@ -2609,7 +2685,7 @@ button {
   .pantalla-combate .zona-resumen-ronda {
     padding: 11px;
   }
-
+}
     .paginacion {
       display: flex;
       flex-wrap: wrap;
@@ -2633,4 +2709,3 @@ button {
     .boton-secundario:hover:not(:disabled) {
       background: #4a51a0;
     }
-}

@@ -33,7 +33,6 @@
 <body>
   <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
 
-  <!-- Cabecera común (candidata a fragmento). Solo cambia el enlace con es-actual. -->
   <header class="cabecera">
     <div class="contenedor cabecera-interior">
       <a class="marca" th:href="@{/inicio}">
@@ -41,8 +40,8 @@
         Creature Nexus
       </a>
       <nav class="nav-principal" aria-label="Navegación principal">
-        <a class="nav-enlace es-actual" th:href="@{/cartas}" aria-current="page">Cartas</a>
-        <a class="nav-enlace" th:href="@{/mazos}">Mazos</a>
+        <a class="nav-enlace" th:href="@{/cartas}">Cartas</a>
+        <a class="nav-enlace es-actual" th:href="@{/mazos}" aria-current="page">Mazos</a>
         <a class="nav-enlace" th:href="@{/nueva-partida}">Jugar</a>
         <a class="nav-enlace" th:href="@{/historial}">Historial</a>
       </nav>
@@ -55,110 +54,104 @@
         <div>
           <ol class="migas">
             <li><a th:href="@{/mazos}">Mazos</a></li>
-            <li aria-current="page">Nuevo mazo</li>
+            <li aria-current="page" th:text="${mazo.id == 0 ? 'Nuevo mazo' : 'Editar mazo'}">Nuevo mazo</li>
           </ol>
-          <h1 th:text="${mazo.id == 0
-                      ? 'Nuevo mazo'
-                      : 'Editar ' + mazo.nombre }">Nuevo mazo</h1>
+          <h1 th:text="${mazo.id == 0 ? 'Nuevo mazo' : 'Editar ' + mazo.nombre}">Nuevo mazo</h1>
+          <p>Ponle nombre a tu mazo, marca las cartas que lo forman y elige las reglas.</p>
         </div>
       </div>
 
-      <div class="formulario-con-lateral">
+      <div class="aviso aviso-exito" role="status" th:if="${mensajeExito}">
+        <strong>Operación correcta</strong>
+        <p th:text="${mensajeExito}"></p>
+      </div>
+      <div class="aviso aviso-error" role="alert" th:if="${mensajeError}">
+        <strong>No se ha podido completar la operación</strong>
+        <p th:text="${mensajeError}"></p>
+      </div>
+
+      <!-- El form envuelve el grid: tablero a la izquierda, reglas a la derecha -->
+      <form class="formulario-con-lateral"
+        th:action="${mazo.id == 0} ? @{/mazo/nueva} : @{/mazo/{id}/editar(id=${mazo.id})}" method="post"
+        th:object="${mazo}" novalidate>
+
         <section class="tablero" aria-label="Composición del mazo">
-          <div class="aviso aviso-exito" role="status" th:if="${mensajeExito}">
-            <strong>Operación correcta</strong>
-            <p th:text="${mensajeExito}"></p>
-          </div>
-          <div class="aviso aviso-error" role="alert" th:if="${mensajeError}">
-            <strong>No se ha podido completar la operación</strong>
-            <p th:text="${mensajeError}"></p>
+          <div class="campo-grupo" th:classappend="${#fields.hasErrors('nombre')} ? 'es-invalido' : ''">
+            <label for="nombre">Nombre del mazo</label>
+            <input class="campo" type="text" id="nombre" th:field="*{nombre}" maxlength="80"
+              aria-describedby="error-nombre">
+            <p class="error-campo" id="error-nombre" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Indica
+              un nombre para el mazo.</p>
           </div>
 
-          <form th:action="${mazo.id == 0} ? @{/mazo/nueva} : @{/mazo/{id}/editar(id=${mazo.id})}" method="post"
-            th:object="${mazo}" novalidate>
-            <div class="campo-grupo" th:classappend="${#fields.hasErrors('nombre')} ? 'es-invalido' : ''">
-              <label for="nombre">Nombre del mazo</label>
-              <input class="campo" type="text" id="nombre" th:field="*{nombre}" maxlength="80"
-                aria-describedby="error-nombre">
-              <p class="error-campo" id="error-nombre" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">
-                Ejemplo: indica
-                un nombre para el mazo.</p>
+          <fieldset class="seleccion" th:classappend="${#fields.hasErrors('equipo')} ? 'es-invalido' : ''"
+            aria-describedby="ayuda-cartas error-cartas">
+            <legend>Elige tus cartas</legend>
+
+            <p class="ayuda" id="ayuda-cartas">
+              Marca exactamente ocho cartas distintas, con un máximo de 100 puntos
+              y al menos dos por elemento.
+            </p>
+
+            <div class="lista-opciones">
+              <label class="opcion" th:each="criatura : ${criaturas}"
+                th:classappend="${#strings.toLowerCase(criatura.tipo.estilo)}">
+
+                <input type="checkbox" th:field="*{equipo}" th:value="${criatura.id}">
+
+                <span class="opcion-nombre">
+                  <img class="opcion-miniatura" th:src="@{/img/criaturas/{img}(img=${criatura.urlImg})}"
+                    th:alt="${criatura.nombre}" width="58" height="44" loading="lazy">
+                  <span th:text="${criatura.nombre}">Nombre</span>
+                </span>
+
+                <span class="opcion-datos" th:text="'Ataque ' + ${criatura.nivelAtaque} + ', vida ' + ${criatura.vida}
+                               + ', defensa ' + ${criatura.nivelDefensa}">Ataque 9, defensa 8</span>
+
+                <span class="opcion-coste">
+                  <span class="solo-lectores">Coste </span>
+                  <span th:text="${criatura.valor}">0</span>
+                </span>
+              </label>
             </div>
 
-            <!-- Si la selección no es válida, añadir es-invalido al fieldset y mostrar #error-cartas. -->
-            <fieldset class="seleccion" th:classappend="${#fields.hasErrors('equipo')} ? 'es-invalido' : ''"
-              aria-describedby="ayuda-cartas error-cartas">
-              <legend>Elige tus cartas</legend>
+            <p class="error-campo" id="error-cartas" th:if="${#fields.hasErrors('equipo')}" th:errors="*{equipo}">Debes
+              marcar exactamente 8 cartas.</p>
+          </fieldset>
 
-              <p class="ayuda" id="ayuda-cartas">
-                Marca exactamente ocho cartas distintas, con un máximo de 100 puntos
-                y al menos dos por elemento.
-              </p>
-
-              <div class="lista-opciones">
-                <label class="opcion" th:each="criatura : ${criaturas}"
-                  th:classappend="${#strings.toLowerCase(criatura.tipo.estilo)}">
-
-                  <input type="checkbox" th:field="*{equipo}" th:value="${criatura.id}">
-
-                  <span class="opcion-nombre">
-                    <img class="opcion-miniatura" th:src="@{/img/criaturas/{img}(img=${criatura.urlImg})}"
-                      th:alt="${criatura.nombre}" width="58" height="44" loading="lazy">
-                    <span th:text="${criatura.nombre}">Nombre</span>
-                  </span>
-
-                  <span class="opcion-datos" th:text="'Ataque: ' + ${criatura.nivelAtaque}
-                   + ' Vida: ' + ${criatura.vida}
-                   + ' Defensa: ' + ${criatura.nivelDefensa}">default</span>
-
-                  <span class="opcion-coste">
-                    <span class="solo-lectores">Coste </span>
-                    <span th:text="${criatura.valor}">0</span>
-                  </span>
-                </label>
-              </div>
-
-              <p class="error-campo" id="error-cartas" th:if="${#fields.hasErrors('equipo')}" th:errors="*{equipo}">
-                Debes marcar
-                exactamente 8 cartas.</p>
-            </fieldset>
-
-            <aside class="tablero lateral" aria-labelledby="titulo-reglas">
-              <h2 id="titulo-reglas">Reglas del mazo</h2>
-
-              <div th:each="regla : ${reglas}" class="bloque-regla">
-                <label>
-                  <input type="radio" th:field="*{reglas.id}" th:value="${regla.id}">
-                  <strong th:text="${regla.nombre}">Partida corta</strong>
-                </label>
-
-                <ul class="reglas">
-                  <li>Cartas distintas <strong th:text="${regla.cartasDistintas}">8</strong></li>
-                  <li>Coste máximo <strong th:text="${regla.costeTotal}">100</strong></li>
-                  <li>Rondas <strong th:text="${regla.rondas}">5</strong></li>
-                  <li>Estamina <strong th:text="${regla.estamina}">100</strong></li>
-                  <li th:each="elemento : ${regla.elementosCriatura}">
-                    <span class="elemento" th:classappend="'es-' + ${#strings.toLowerCase(elemento.tipo.estilo)}"
-                      th:text="${elemento.tipo.nombre}">Fuego</span>
-                    <strong th:text="${elemento.numero} + ' o más'">2 o más</strong>
-                  </li>
-                </ul>
-              </div>
-
-              <div class="nota">
-                <p>Si hay un error, la página conserva el nombre y las cartas marcadas.</p>
-              </div>
-            </aside>
-            <div class="form-acciones">
-              <div class="form-acciones">
-                <a class="boton" th:href="@{/mazos}">Cancelar</a>
-                <button class="boton boton-principal" type="submit">Guardar mazo</button>
-              </div>
-            </div>
-          </form>
+          <div class="form-acciones">
+            <a class="boton" th:href="@{/mazos}">Cancelar</a>
+            <button class="boton boton-principal" type="submit">Guardar mazo</button>
+          </div>
         </section>
 
-      </div>
+        <aside class="tablero lateral" aria-labelledby="titulo-reglas" aria-describedby="ayuda-reglas">
+          <h2 id="titulo-reglas">Reglas del mazo</h2>
+          <p class="ayuda ayuda-reglas" id="ayuda-reglas">Debes escoger una regla.</p>
+
+          <div th:each="regla : ${reglas}" class="bloque-regla">
+            <label class="regla-opcion">
+              <input type="radio" th:field="*{reglas.id}" th:value="${regla.id}">
+              <strong th:text="'Partida: ' + ${regla.nombre}">Partida corta</strong>
+            </label>
+
+            <ul class="reglas">
+              <li>Cartas distintas <strong th:text="${regla.cartasDistintas}">8</strong></li>
+              <li>Coste máximo <strong th:text="${regla.costeTotal}">100</strong></li>
+              <li>Rondas <strong th:text="${regla.rondas}">5</strong></li>
+              <li>Estamina <strong th:text="${regla.estamina}">100</strong></li>
+              <li th:each="elemento : ${regla.elementosCriatura}">
+                <span class="elemento" th:classappend="${#strings.toLowerCase(elemento.tipo.estilo)}"
+                  th:text="${elemento.tipo.nombre}">Fuego</span>
+                <strong th:text="${elemento.numero} + ' o más'">2 o más</strong>
+              </li>
+            </ul>
+          </div>
+          <p class="error-campo" th:if="${#fields.hasErrors('reglas.id')}" th:errors="*{reglas.id}">
+            Debes escoger una regla.
+          </p>
+        </aside>
+      </form>
     </div>
   </main>
 
