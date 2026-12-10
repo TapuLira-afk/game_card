@@ -176,7 +176,7 @@ public class CriaturaController {
         return "redirect:/cartas";
     }
 
-    @PostMapping("/cartas/{id}/eliminar")
+    @PostMapping("/mazo/{id}/eliminar")
     public String deleteCriatura(@PathVariable Long id, RedirectAttributes ra) {
         try {
             Criatura eliminada = criaturaService.obtenerPorId(id)

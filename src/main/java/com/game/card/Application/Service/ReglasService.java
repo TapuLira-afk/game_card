@@ -111,7 +111,7 @@ public class ReglasService implements ReglasUseCase {
 
         Reglas reglas = new Reglas();
         reglas.setNombre("larga");
-        reglas.setCartasDistintas(12L);
+        reglas.setCartasDistintas(14L);
         reglas.setCosteTotal(200L);
         reglas.setElementosCriatura(generarNumsElementos(3));
         reglas.setRondas(10L);

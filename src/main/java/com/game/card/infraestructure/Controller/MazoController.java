@@ -25,8 +25,10 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequiredArgsConstructor
@@ -84,6 +86,21 @@ public class MazoController {
         cargarFormulario(model);
         return "formulario-mazo";
     }
+
+    @GetMapping("/mazo/{id}/editar")
+    public String getEditarMazo(@PathVariable long id, Model model, RedirectAttributes ra) {
+        Optional<Mazo> mazo = mazoService.obtenerPorId(id);
+
+        if (mazo.isEmpty()) {
+            ra.addFlashAttribute("mensajeError", "El mazo no existe.");
+            return "redirect:/mazos";
+        }
+
+        model.addAttribute("mazo", mazo.get());
+        cargarFormulario(model);
+        return "formulario-mazo";
+    }
+
     // ══════════════════════════════════════════════════════════════
     // POST
     // ══════════════════════════════════════════════════════════════
@@ -102,6 +119,53 @@ public class MazoController {
         }
 
         mazoService.guardar(mazo);
+        return "redirect:/mazos";
+    }
+
+    @PostMapping("/mazos/{id}/eliminar")
+    public String deleteMazo(@PathVariable Long id, RedirectAttributes ra) {
+        try {
+            Mazo eliminada = mazoService.obtenerPorId(id)
+                    .orElseThrow(() -> new IllegalStateException(
+                            "No existe el mazo con id " + id));
+
+            mazoService.eliminar(id);
+            ra.addFlashAttribute("mensajeExito", "Mazo eliminado: " + eliminada.getNombre());
+        } catch (IllegalStateException e) {
+            ra.addFlashAttribute("mensajeError", e.getMessage());
+        } catch (Exception e) {
+            ra.addFlashAttribute("mensajeError", "No se pudo eliminar el mazo.");
+        }
+        return "redirect:/mazos";
+    }
+
+    @PostMapping("/mazo/{id}/editar")
+    public String postEditarMazo(
+            @PathVariable long id,
+            @Valid @ModelAttribute("mazo") Mazo mazo,
+            BindingResult result,
+            Model model,
+            RedirectAttributes ra) {
+
+        Optional<Mazo> original = mazoService.obtenerPorId(id);
+
+        if (original.isEmpty()) {
+            ra.addFlashAttribute("mensajeError", "No se puede editar ese mazo.");
+            return "redirect:/mazos";
+        }
+
+        mazo.setId(id);
+
+        validarFormulario(mazo, result);
+
+        if (result.hasErrors()) {
+            cargarFormulario(model);
+            return "formulario-mazo";
+        }
+
+        mazoService.actualizar(mazo);
+
+        ra.addFlashAttribute("mensajeExito", "Mazo «" + mazo.getNombre() + "» actualizado.");
         return "redirect:/mazos";
     }
 

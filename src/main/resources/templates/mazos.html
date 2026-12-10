@@ -113,8 +113,8 @@
 
             <div class="mazo-pie">
               <!-- Aquí pasamos el ID del mazo para que el controlador sepa cuál editar/borrar -->
-              <a class="boton boton-peq" th:href="@{/mazo/editar/{id}(id=${mazo.id})}">Editar</a>
-              <form th:action="@{/mazo/eliminar/{id}(id=${mazo.id})}" method="post">
+              <a class="boton boton-peq" th:href="@{/mazo/{id}/editar(id=${mazo.id})}">Editar</a>
+              <form th:action="@{/mazo/{id}/eliminar(id=${mazo.id})}" method="post">
                 <button class="boton boton-peq boton-peligro" type="submit">Eliminar</button>
               </form>
             </div>
