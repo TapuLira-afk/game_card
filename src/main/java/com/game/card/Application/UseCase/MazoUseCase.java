@@ -29,4 +29,6 @@ public interface MazoUseCase {
 
     Set<Long> obtenerIdsCriaturasEnUso();
 
+    Optional<Mazo> elegirMazoBotIdoneo(Mazo mazo);
+
 }

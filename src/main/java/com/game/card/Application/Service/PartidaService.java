@@ -27,6 +27,14 @@ public class PartidaService implements PartidaUseCase {
     }
 
     @Override
+    public Partida crear(Partida partida) {
+        if (partida.getId() != 0 && partidaRepository.existsById(partida.getId())) {
+            throw new IllegalStateException("Ya existe una partida con id " + partida.getId());
+        }
+        return partidaRepository.save(partida);
+    }
+
+    @Override
     public Partida actualizar(Partida partida) {
         if (partida == null) {
             throw new ResourceNotFoundException("Partida");
@@ -49,4 +57,5 @@ public class PartidaService implements PartidaUseCase {
         partidaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Partida", id));
     }
+
 }

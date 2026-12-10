@@ -1,10 +1,12 @@
 package com.game.card.Application.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -203,5 +205,43 @@ public class MazoService implements MazoUseCase {
                     "Ya existe un mazo con el nombre: " + mazo.getNombre());
         }
         mazoRepository.save(mazo);
+    }
+
+    public Optional<Mazo> elegirMazoBotIdoneo(Mazo mazo) {
+        Reglas reglas = mazo.getReglas();
+
+        List<Mazo> existentes = obtenerMazosBot(reglas);
+        if (existentes.isEmpty()) {
+            construirMazoAtk(reglas);
+            construirMazoDef(reglas);
+            construirMazoEqu(reglas);
+        }
+        final List<Mazo> mazosBot = existentes.isEmpty() ? obtenerMazosBot(reglas) : existentes;
+
+        long vida = mazo.getEquipo().stream().mapToLong(Criatura::getVida).sum();
+        long def = mazo.getEquipo().stream().mapToLong(Criatura::getNivelDefensa).sum();
+        long atk = mazo.getEquipo().stream().mapToLong(Criatura::getNivelAtaque).sum();
+
+        String prefijoElegido;
+        if (vida >= def && vida >= atk) {
+            prefijoElegido = "mazo-equ";
+        } else if (def >= atk) {
+            prefijoElegido = "mazo-atk";
+        } else {
+            prefijoElegido = "mazo-def";
+        }
+
+        return mazosBot.stream()
+                .filter(mb -> mb.getNombre().toLowerCase().startsWith(prefijoElegido))
+                .findFirst()
+                .or(() -> mazosBot.stream().findFirst());
+    }
+
+    private List<Mazo> obtenerMazosBot(Reglas reglas) {
+        List<String> prefijosBots = List.of("mazo-atk", "mazo-def", "mazo-equ");
+        return obtenerMazosPorRegla(reglas).stream()
+                .filter(mb -> prefijosBots.stream()
+                        .anyMatch(p -> mb.getNombre().toLowerCase().startsWith(p)))
+                .toList();
     }
 }

@@ -1,6 +1,5 @@
 package com.game.card.Application.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -11,7 +10,6 @@ import com.game.card.Application.UseCase.ReglasUseCase;
 import com.game.card.Application.UseCase.TipoUseCase;
 import com.game.card.domain.exception.ResourceNotFoundException;
 import com.game.card.domain.model.Reglas;
-import com.game.card.domain.model.Tipo;
 import com.game.card.domain.value_object.NumeroElemento;
 import com.game.card.infraestructure.repository.ReglasMazoRepository;
 

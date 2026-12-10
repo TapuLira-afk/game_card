@@ -9,6 +9,8 @@ public interface PartidaUseCase {
 
     void eliminar(long id);
 
+    Partida crear(Partida partida);
+
     Partida actualizar(Partida partida);
 
     Optional<Partida> obtenerPorId(long id);

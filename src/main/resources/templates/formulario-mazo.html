@@ -102,7 +102,7 @@
           <!-- NOMBRE -->
           <div class="campo-grupo" th:classappend="${#fields.hasErrors('nombre')} ? 'es-invalido' : ''">
             <label for="nombre">Nombre del mazo</label>
-            <input class="campo" type="text" id="nombre" th:field="*{nombre}" maxlength="80"
+            <input class="campo" type="text" id="nombre" th:field="*{nombre}"
               th:attr="aria-invalid=${#fields.hasErrors('nombre')}" aria-describedby="error-nombre">
             <p class="error-campo" id="error-nombre" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Indica
               un nombre para el mazo.</p>
