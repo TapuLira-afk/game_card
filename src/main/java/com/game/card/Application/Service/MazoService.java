@@ -20,7 +20,6 @@ import com.game.card.domain.model.Mazo;
 import com.game.card.domain.model.Reglas;
 import com.game.card.domain.model.Tipo;
 import com.game.card.domain.value_object.CosteTipo;
-import com.game.card.domain.value_object.NumeroElemento;
 import com.game.card.infraestructure.repository.MazoRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -192,5 +191,17 @@ public class MazoService implements MazoUseCase {
             case "equ" -> criaturaService.obtenerMejorValor(valorMax, idsExcluidos, tipo);
             default -> throw new IllegalArgumentException("stat no válido: " + stat);
         };
+    }
+
+    @Override
+    public void guardar(Mazo mazo) {
+        if (mazo.getId() != 0 && mazoRepository.existsById(mazo.getId())) {
+            throw new IllegalStateException("Ya existe un mazo con id " + mazo.getId());
+        }
+        if (mazoRepository.existsByNombreAllIgnoringCase(mazo.getNombre())) {
+            throw new IllegalStateException(
+                    "Ya existe un mazo con el nombre: " + mazo.getNombre());
+        }
+        mazoRepository.save(mazo);
     }
 }

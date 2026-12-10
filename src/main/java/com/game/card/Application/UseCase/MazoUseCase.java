@@ -13,6 +13,8 @@ public interface MazoUseCase {
 
     Mazo actualizar(Mazo mazo);
 
+    void guardar(Mazo mazo);
+
     Optional<Mazo> obtenerPorId(long id);
 
     List<Mazo> obtenerTodos();

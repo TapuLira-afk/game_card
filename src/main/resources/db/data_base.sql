@@ -176,21 +176,6 @@ INSERT IGNORE INTO tipo_debilidades (tipo_id, debilidad_id) VALUES
 (3, 5),
 (5, 4);
 
--- -- 3. TIPOS DE PARTIDA (Tabla TipoPartida)
--- INSERT INTO TipoPartida (id, nombre, rondas) VALUES
--- (1, 'Corta', 3),
--- (2, 'Media', 5),
--- (3, 'Larga', 10);
-
--- -- 4. REGLAS DE MAZO (Tabla ReglasMazo)
--- INSERT INTO ReglasMazo (id, nombre, cartas_distintas, coste_total, element_critura, estamina) VALUES
--- (1, 'Reglas por defecto', 6, 30, 3, 40);
-
--- -- 5. MAZOS (Tabla Mazo)
--- INSERT INTO Mazo (id, nombre, estamina) VALUES
--- (1, 'Mazo Fuego', 30),
--- (2, 'Mazo Agua', 30);
-
 -- ==========================================
 -- 6. INSERTAR ATAQUES (Tabla Ataque)
 -- 6.1 20 ATAQUES DE GOLPE DIRECTO (Enfocados en Ataque)
@@ -291,6 +276,47 @@ INSERT IGNORE INTO criatura (id, nombre, tipo_id, nivel_ataque, nivel_defensa, v
 (11, 'Feijóo',      3,  8,  8,  5, 'feijoo.webp',         21, 'ATAQUE'),
 (14, 'Puigdemont',  3,  6,  8,  4, 'puigdemont.webp',     18, 'ATAQUE');
 
+
+INSERT IGNORE INTO criatura (id, nombre, tipo_id, nivel_ataque, nivel_defensa, vida, url_img, valor, posicion) VALUES
+-- Fuego (tipo 1)
+(17, 'A.Rivera',      1, 7, 5, 4, 'rivera.webp',      16, 'ATAQUE'),
+(18, 'P.Casado',      1, 8, 4, 3, 'casado.webp',      15, 'ATAQUE'),
+(19, 'I.Arrimadas',   1, 6, 4, 5, 'arrimadas.webp',   15, 'ATAQUE'),
+(20, 'A.Guerra',      1, 9, 6, 5, 'guerra.webp',      20, 'ATAQUE'),
+(21, 'I.Montero',     1, 7, 3, 4, 'montero.webp',     14, 'ATAQUE'),
+
+-- Planta (tipo 2)
+(22, 'Í.Errejón',     2, 6, 5, 4, 'errejon.webp',     15, 'ATAQUE'),
+(23, 'A.Colau',       2, 5, 6, 6, 'colau.webp',       17, 'ATAQUE'),
+(24, 'M.García',      2, 4, 7, 5, 'mgarcia.webp',     16, 'ATAQUE'),
+(25, 'C.Calvo',       2, 3, 8, 6, 'calvo.webp',       17, 'ATAQUE'),
+(26, 'A.Suárez',      2, 5, 9, 8, 'suarez.webp',      22, 'ATAQUE'),
+
+-- Agua (tipo 3)
+(27, 'F.González',    3, 6, 9, 7, 'gonzalez.webp',    22, 'ATAQUE'),
+(28, 'Revilla',       3, 4, 7, 8, 'revilla.webp',     19, 'ATAQUE'),
+(29, 'J.Borrell',     3, 8, 6, 5, 'borrell.webp',     19, 'ATAQUE'),
+(30, 'García-Page',   3, 6, 7, 5, 'garcia-page.webp', 18, 'ATAQUE'),
+(31, 'J.Moreno',      3, 4, 8, 6, 'moreno.webp',      18, 'ATAQUE');
+
+-- ==========================================
+-- 8b. CRIATURAS NUEVAS: Woke y Racista (personajes ficticios)
+-- valor = ataque + defensa + vida (igual que recalcularValor)
+-- ==========================================
+INSERT IGNORE INTO criatura (id, nombre, tipo_id, nivel_ataque, nivel_defensa, vida, url_img, valor, posicion) VALUES
+-- Woke (tipo 4)
+(32, 'Alcalde Gominola',   4, 6, 4, 4, 'alcalde-gominola.webp',   14, 'ATAQUE'),
+(33, 'Senadora Piruleta',  4, 8, 3, 3, 'senadora-piruleta.webp',  14, 'ATAQUE'),
+(34, 'Concejal Regaliz',   4, 4, 8, 7, 'concejal-regaliz.webp',   19, 'ATAQUE'),
+(35, 'Ministro Chicle',    4, 7, 6, 5, 'ministro-chicle.webp',    18, 'ATAQUE'),
+(36, 'Portavoz Algodón',   4, 3, 7, 6, 'portavoz-algodon.webp',   16, 'ATAQUE'),
+
+-- Racista (tipo 5)
+(37, 'Barón del Cenagal',  5, 6, 9, 7, 'baron-cenagal.webp',      22, 'ATAQUE'),
+(38, 'Diputado Fango',     5, 5, 5, 5, 'diputado-fango.webp',     15, 'ATAQUE'),
+(39, 'Senador Pantano',    5, 8, 3, 4, 'senador-pantano.webp',    15, 'ATAQUE'),
+(40, 'Alcalde Barro',      5, 4, 8, 5, 'alcalde-barro.webp',      17, 'ATAQUE'),
+(41, 'Delegado Lodazal',   5, 9, 4, 4, 'delegado-lodazal.webp',   17, 'ATAQUE');
 -- Exodias: débil, medio, fuerte
 INSERT IGNORE INTO criatura_ataque (criatura_id, ataque_id)
 SELECT 1, id FROM ataque WHERE nombre = 'Placaje'
@@ -330,15 +356,56 @@ UNION ALL
 SELECT 5, id FROM ataque WHERE nombre = 'Chispazo'
 UNION ALL
 SELECT 5, id FROM ataque WHERE nombre = 'Roca Afilada';
+USE nombre_de_tu_bd;
 
--- -- 7. MAZO-CRIATURA (Tabla mazo_criatura)
--- INSERT INTO mazo_criatura (mazo_id, criatura_id) VALUES
--- (1, 1),
--- (1, 2),
--- (1, 3),
--- (2, 4),
--- (2, 5);
-
--- -- 8. PARTIDA DE EJEMPLO (Tabla Partida)
--- INSERT INTO Partida (id, mazo_local_id, mazo_visitante_id, resultado, tipo_partida_id, rondas, rondas_empatadas, marc_local, marc_visitante) VALUES
--- (1, 1, 2, 'VICTORIA', 2, 5, 1, 3, 2);
+-- Solo toca criaturas que todavía no tienen ningún ataque
+INSERT INTO criatura_ataque (criatura_id, ataque_id)
+SELECT c.id, a.id
+FROM (
+    -- Existentes (6 a 16)
+    SELECT 'P.Sánchez' AS cn, 'Placaje' AS bajo, 'Chispazo' AS medio, 'Psíquico' AS alto
+    UNION ALL SELECT 'Zapatero',          'Burbuja',      'Viento Helado', 'Roca Afilada'
+    UNION ALL SELECT 'Aznar',             'Placaje',      'Mordisco',      'Puya Nociva'
+    UNION ALL SELECT 'P.Iglesias',        'Arañazo',      'Tajo Umbrío',   'Puño Trueno'
+    UNION ALL SELECT 'Abascal',           'Arañazo',      'Mordisco',      'Puño Trueno'
+    UNION ALL SELECT 'Feijóo',            'Pistola Agua', 'Golpe Aéreo',   'Terremoto'
+    UNION ALL SELECT 'Ayuso',             'Latigazo',     'Tajo Umbrío',   'Puya Nociva'
+    UNION ALL SELECT 'Yolanda',           'Latigazo',     'Hoja Afilada',  'Psíquico'
+    UNION ALL SELECT 'Puigdemont',        'Burbuja',      'Viento Helado', 'Bola Sombra'
+    UNION ALL SELECT 'Rufián',            'Picotazo',     'Golpe Aéreo',   'Bola Sombra'
+    UNION ALL SELECT 'Aguirre',           'Placaje',      'Hoja Afilada',  'Roca Afilada'
+    -- Fuego
+    UNION ALL SELECT 'A.Rivera',          'Ascuas',       'Chispazo',      'Lanzallamas'
+    UNION ALL SELECT 'P.Casado',          'Arañazo',      'Mordisco',      'Puño Trueno'
+    UNION ALL SELECT 'I.Arrimadas',       'Ascuas',       'Golpe Aéreo',   'Lanzallamas'
+    UNION ALL SELECT 'A.Guerra',          'Placaje',      'Tajo Umbrío',   'Roca Afilada'
+    UNION ALL SELECT 'I.Montero',         'Picotazo',     'Chispazo',      'Bola Sombra'
+    -- Planta
+    UNION ALL SELECT 'Í.Errejón',         'Latigazo',     'Hoja Afilada',  'Psíquico'
+    UNION ALL SELECT 'A.Colau',           'Latigazo',     'Viento Helado', 'Puya Nociva'
+    UNION ALL SELECT 'M.García',          'Placaje',      'Hoja Afilada',  'Psíquico'
+    UNION ALL SELECT 'C.Calvo',           'Picotazo',     'Hoja Afilada',  'Puya Nociva'
+    UNION ALL SELECT 'A.Suárez',          'Latigazo',     'Mordisco',      'Terremoto'
+    -- Agua
+    UNION ALL SELECT 'F.González',        'Pistola Agua', 'Viento Helado', 'Terremoto'
+    UNION ALL SELECT 'Revilla',           'Burbuja',      'Golpe Aéreo',   'Psíquico'
+    UNION ALL SELECT 'J.Borrell',         'Pistola Agua', 'Tajo Umbrío',   'Puño Trueno'
+    UNION ALL SELECT 'García-Page',       'Burbuja',      'Viento Helado', 'Puya Nociva'
+    UNION ALL SELECT 'J.Moreno',          'Pistola Agua', 'Hoja Afilada',  'Bola Sombra'
+    -- Woke
+    UNION ALL SELECT 'Alcalde Gominola',  'Burbuja',      'Chispazo',      'Psíquico'
+    UNION ALL SELECT 'Senadora Piruleta', 'Picotazo',     'Golpe Aéreo',   'Puño Trueno'
+    UNION ALL SELECT 'Concejal Regaliz',  'Latigazo',     'Viento Helado', 'Roca Afilada'
+    UNION ALL SELECT 'Ministro Chicle',   'Arañazo',      'Chispazo',      'Bola Sombra'
+    UNION ALL SELECT 'Portavoz Algodón',  'Placaje',      'Hoja Afilada',  'Psíquico'
+    -- Racista
+    UNION ALL SELECT 'Barón del Cenagal', 'Placaje',      'Mordisco',      'Terremoto'
+    UNION ALL SELECT 'Diputado Fango',    'Arañazo',      'Tajo Umbrío',   'Puya Nociva'
+    UNION ALL SELECT 'Senador Pantano',   'Latigazo',     'Mordisco',      'Bola Sombra'
+    UNION ALL SELECT 'Alcalde Barro',     'Placaje',      'Golpe Aéreo',   'Roca Afilada'
+    UNION ALL SELECT 'Delegado Lodazal',  'Arañazo',      'Tajo Umbrío',   'Lanzallamas'
+) AS p
+JOIN criatura c ON c.nombre = p.cn
+JOIN ataque   a ON a.nombre IN (p.bajo, p.medio, p.alto)
+WHERE NOT EXISTS (SELECT 1 FROM criatura_ataque ca WHERE ca.criatura_id = c.id)
+ORDER BY c.id, FIELD(a.nombre, p.bajo, p.medio, p.alto);

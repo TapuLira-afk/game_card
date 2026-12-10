@@ -98,12 +98,12 @@ public class CriaturaController {
     @PostMapping("/cartas/nueva")
     public String postNuevaCriatura(
             @Valid @ModelAttribute("criatura") Criatura criatura,
-            BindingResult result,
             @RequestParam(value = "imagenArchivo", required = false) MultipartFile imagenArchivo,
             @RequestParam(value = "ataque.id", required = false) Long ataqueId,
             @RequestParam(value = "ataqueMedio.id", required = false) Long ataqueMedioId,
             @RequestParam(value = "ataqueAlto.id", required = false) Long ataqueAltoId,
             Model model,
+            BindingResult result,
             RedirectAttributes ra) {
 
         Tipo tipoReal = validarFormulario(criatura, result, ataqueId, ataqueMedioId, ataqueAltoId);

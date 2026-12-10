@@ -35,15 +35,17 @@
     <div class="contenedor">
       <div class="encabezado">
         <th:block th:with="titulo=${criatura.id == 0 ? 'Nueva criatura' : 'Editar ' + criatura.nombre}">
-          <ol class="migas">
-            <li><a th:href="@{/cartas}">Cartas</a></li>
-            <li aria-current="page" th:text="${titulo}">Nueva criatura</li>
-          </ol>
-          <h1 th:text="${titulo}">Nueva criatura</h1>
+          <div>
+            <ol class="migas">
+              <li><a th:href="@{/cartas}">Cartas</a></li>
+              <li aria-current="page" th:text="${titulo}">Nueva criatura</li>
+            </ol>
+            <h1 th:text="${titulo}">Nueva criatura</h1>
+          </div>
         </th:block>
       </div>
 
-      <!-- Flash messages -->
+      <!-- Mensajes flash -->
       <div class="aviso aviso-exito" role="status" th:if="${mensajeExito}">
         <strong>Operación correcta</strong>
         <p th:text="${mensajeExito}"></p>
@@ -63,11 +65,11 @@
             <form th:action="@{${accion}}" method="post" enctype="multipart/form-data" th:object="${criatura}"
               novalidate>
 
-              <!-- Resumen de errores: SOLO dentro del form, sin #fields -->
-              <div class="aviso aviso-error" role="alert" th:if="${errores != null and !errores.isEmpty()}">
+              <!-- Resumen de errores: sale directamente del BindingResult, sin atributo "errores" en el modelo -->
+              <div class="aviso aviso-error" role="alert" th:if="${#fields.hasErrors('*')}">
                 <strong>Revisa los campos marcados</strong>
                 <ul>
-                  <li th:each="err : ${errores}" th:text="${err.defaultMessage}"></li>
+                  <li th:each="err : ${#fields.detailedErrors()}" th:text="${err.message}"></li>
                 </ul>
               </div>
 
@@ -75,7 +77,7 @@
 
               <div class="campos-dos">
                 <!-- NOMBRE -->
-                <div class="campo-grupo" th:classappend="${#fields.hasErrors('nombre') ? 'es-invalido' : ''}">
+                <div class="campo-grupo" th:classappend="${#fields.hasErrors('nombre')} ? 'es-invalido' : ''">
                   <label for="nombre">Nombre</label>
                   <input class="campo" id="nombre" type="text" th:field="*{nombre}"
                     th:attr="aria-invalid=${#fields.hasErrors('nombre')}" aria-describedby="ayuda-nombre error-nombre">
@@ -87,22 +89,19 @@
                 <!-- TIPO (elemento) -->
                 <div class="campo-grupo" th:classappend="${#fields.hasErrors('tipo.id')} ? 'es-invalido' : ''">
                   <label for="tipo">Elemento</label>
-
                   <select class="campo" id="tipo" th:field="*{tipo.id}"
                     th:attr="aria-invalid=${#fields.hasErrors('tipo.id')}" aria-describedby="error-tipo">
                     <option value="">Selecciona un elemento</option>
                     <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}"></option>
                   </select>
-
                   <p class="error-campo" id="error-tipo" th:if="${#fields.hasErrors('tipo.id')}" th:errors="*{tipo.id}">
-                    Ejemplo:
-                    selecciona un elemento.</p>
+                    Ejemplo: selecciona un elemento.</p>
                 </div>
               </div>
 
               <div class="campos-dos">
                 <!-- ATAQUE -->
-                <div class="campo-grupo" th:classappend="${#fields.hasErrors('nivelAtaque') ? 'es-invalido' : ''}">
+                <div class="campo-grupo" th:classappend="${#fields.hasErrors('nivelAtaque')} ? 'es-invalido' : ''">
                   <label for="nivelAtaque">Ataque</label>
                   <input class="campo" id="nivelAtaque" type="number" th:field="*{nivelAtaque}"
                     th:attr="aria-invalid=${#fields.hasErrors('nivelAtaque')}"
@@ -113,7 +112,7 @@
                 </div>
 
                 <!-- DEFENSA -->
-                <div class="campo-grupo" th:classappend="${#fields.hasErrors('nivelDefensa') ? 'es-invalido' : ''}">
+                <div class="campo-grupo" th:classappend="${#fields.hasErrors('nivelDefensa')} ? 'es-invalido' : ''">
                   <label for="nivelDefensa">Defensa</label>
                   <input class="campo" id="nivelDefensa" type="number" th:field="*{nivelDefensa}"
                     th:attr="aria-invalid=${#fields.hasErrors('nivelDefensa')}"
@@ -125,17 +124,16 @@
               </div>
 
               <div class="campos-dos">
-                <!-- VIDA -->
-                <div class="campo-grupo" th:classappend="${#fields.hasErrors('vida') ? 'es-invalido' : ''}">
+                <!-- VIDA: ahora con th:field para conservar el valor y mostrar errores de tipo -->
+                <div class="campo-grupo" th:classappend="${#fields.hasErrors('vida')} ? 'es-invalido' : ''">
                   <label for="vida">Vida</label>
-                  <input class="campo" id="vida" name="vida" type="number" th:value="*{vida != null ? vida : 0}"
-                    th:attr="aria-invalid=${#fields.hasErrors('vida')}" aria-describedby="error-vida">
+                  <input class="campo" id="vida" type="number" th:field="*{vida}"
+                    th:attr="aria-invalid=${#fields.hasErrors('vida')}" aria-describedby="ayuda-vida error-vida">
                   <p class="ayuda" id="ayuda-vida">Entre 1 y 10.</p>
                   <p class="error-campo" id="error-vida" th:if="${#fields.hasErrors('vida')}" th:errors="*{vida}"></p>
                 </div>
               </div>
 
-              <!-- ATAQUES -->
               <!-- ================= ATAQUES RANGO BAJO ================= -->
               <th:block
                 th:with="
@@ -169,12 +167,11 @@
                   <label for="valor-resquicio-bajo" th:text="${labelResquicio}">Valor resquicio</label>
                   <input class="campo" id="valor-resquicio-bajo" type="number" disabled th:value="${valResquicio}">
 
-                  <!-- Rango bajo -->
                   <p class="error-campo" id="error-ataque-bajo" th:each="e : ${#fields.errors('ataques')}"
                     th:if="${#strings.contains(e, 'rango bajo')}" th:text="${e}"></p>
-
                 </div>
               </th:block>
+
               <!-- ================= ATAQUES RANGO MEDIO ================= -->
               <th:block
                 th:with="
@@ -195,7 +192,7 @@
                   <label for="atkRM">Ataques Rango Medio</label>
 
                   <select class="campo" id="atkRM" name="ataqueMedio.id" aria-describedby="error-ataque-medio">
-                    <option value="">Selecciona un elemento</option>
+                    <option value="">Selecciona un ataque</option>
                     <option th:each="atkRM : ${ataquesRangoMedio}" th:value="${atkRM.id}" th:text="${atkRM.nombre}"
                       th:selected="${atkRM.id.toString() == atkId}"></option>
                   </select>
@@ -207,12 +204,13 @@
 
                   <label for="valor-resquicio-medio" th:text="${labelResquicio}">Valor resquicio</label>
                   <input class="campo" id="valor-resquicio-medio" type="number" disabled th:value="${valResquicio}">
+
                   <p class="error-campo" id="error-ataque-medio" th:each="e : ${#fields.errors('ataques')}"
                     th:if="${#strings.contains(e, 'rango medio')}" th:text="${e}"></p>
-
                 </div>
               </th:block>
 
+              <!-- ================= ATAQUES RANGO ALTO ================= -->
               <th:block
                 th:with="
     atkParam=${param['ataqueAlto.id']},
@@ -232,7 +230,7 @@
                   <label for="atkRA">Ataques Rango Alto</label>
 
                   <select class="campo" id="atkRA" name="ataqueAlto.id" aria-describedby="error-ataque-alto">
-                    <option value="">Selecciona un elemento</option>
+                    <option value="">Selecciona un ataque</option>
                     <option th:each="atkRA : ${ataquesRangoAlto}" th:value="${atkRA.id}" th:text="${atkRA.nombre}"
                       th:selected="${atkRA.id.toString() == atkId}"></option>
                   </select>
@@ -250,11 +248,16 @@
                 </div>
               </th:block>
 
+              <!-- Errores de "ataques" que no corresponden a ningún rango (p. ej. el @Size) -->
+              <p class="error-campo" th:each="e : ${#fields.errors('ataques')}"
+                th:unless="${#strings.contains(e, 'rango bajo') or #strings.contains(e, 'rango medio') or #strings.contains(e, 'rango alto')}"
+                th:text="${e}"></p>
+
               <!-- IMAGEN -->
-              <div class="campo-grupo">
+              <div class="campo-grupo" th:classappend="${#fields.hasErrors('urlImg')} ? 'es-invalido' : ''">
                 <label for="imagenArchivo">Imagen</label>
                 <input class="campo" id="imagenArchivo" name="imagenArchivo" type="file" accept="image/webp,.webp"
-                  aria-describedby="ayuda-imagen error-imagen">
+                  th:attr="aria-invalid=${#fields.hasErrors('urlImg')}" aria-describedby="ayuda-imagen error-imagen">
                 <p class="ayuda" id="ayuda-imagen">
                   Imagen opcional (webp, máximo 1 MB). Si no subes ninguna al crear,
                   se usará la ilustración predeterminada del elemento.
@@ -277,25 +280,28 @@
         <aside class="tablero lateral" aria-labelledby="titulo-lateral">
           <h2 id="titulo-lateral">Así se verá</h2>
           <div class="vista-previa">
-            <!-- Aquí quitamos 'elemento ' -->
-            <article class="carta" th:classappend="${criatura.tipo != null ? criatura.tipo.estilo : ''}">
+            <!-- La clase del elemento es "es-" + estilo en minúsculas (es-fuego, es-agua...) -->
+            <article class="carta" th:classappend="${criatura.tipo != null and criatura.tipo.estilo != null
+                                ? 'es-' + #strings.toLowerCase(criatura.tipo.estilo) : ''}">
               <span class="carta-coste">
                 <span class="solo-lectores">Coste </span>
-                <span th:text="${criatura.id == 0 ? '?' : criatura.valor}">?</span>
+                <span th:text="${criatura.id == 0 or criatura.valor == null ? '?' : criatura.valor}">?</span>
               </span>
               <header class="carta-cabecera">
                 <h3 class="carta-nombre" th:text="${criatura.nombre != null and !criatura.nombre.isBlank()
                       ? criatura.nombre
                       : 'Tu criatura'}">Tu criatura</h3>
-                <!-- Este span SÍ debe mantener la clase 'elemento' para mostrar el icono junto al nombre -->
-                <span class="elemento" th:if="${criatura.tipo != null}" th:text="${criatura.tipo.nombre}">tipo</span>
+                <!-- Tras un error de validación tipo solo trae el id, por eso se comprueba también el nombre -->
+                <span class="elemento"
+                  th:if="${criatura.tipo != null and criatura.tipo.nombre != null and criatura.tipo.estilo != null}"
+                  th:classappend="'es-' + ${#strings.toLowerCase(criatura.tipo.estilo)}"
+                  th:text="${criatura.tipo.nombre}">tipo</span>
               </header>
               <div class="carta-imagen">
                 <img th:if="${criatura.urlImg != null and !criatura.urlImg.isBlank()}"
                   th:src="@{/img/criaturas/{img}(img=${criatura.urlImg})}" th:alt="${criatura.nombre}" loading="lazy">
                 <span th:unless="${criatura.urlImg != null and !criatura.urlImg.isBlank()}"
-                  class="carta-imagen-texto">Imagen
-                  según el elemento</span>
+                  class="carta-imagen-texto">Imagen según el elemento</span>
               </div>
               <dl class="carta-atributos">
                 <div class="atributo-ataque">
@@ -304,7 +310,7 @@
                 </div>
                 <div class="atributo-vida">
                   <dt hidden>Vida</dt>
-                  <dd th:text="${criatura.vida > 0 ? criatura.vida : '?'}">?</dd>
+                  <dd th:text="${criatura.vida != null and criatura.vida > 0 ? criatura.vida : '?'}">?</dd>
                 </div>
                 <div class="atributo-defensa">
                   <dt hidden>Defensa</dt>
@@ -316,7 +322,7 @@
 
           <p class="ayuda">Si no subes una imagen, se asignará una de estas ilustraciones según el elemento:</p>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 18px;">
-            <figure th:each="img: ${imgsDefault}" style="margin:0;text-align:center;">
+            <figure th:each="img : ${imgsDefault}" style="margin:0;text-align:center;">
               <img th:src="@{/img/criaturas/default/{img}(img=${img})}" th:alt="${img}" width="100" height="75"
                 style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;">
               <figcaption th:text="${#strings.substring(img, 0, #strings.indexOf(img, '.'))}">tipo</figcaption>
@@ -324,7 +330,7 @@
           </div>
 
           <ul>
-            <li>El coste lo calcula el servidor: ataque + defensa + vida / 3.</li>
+            <li>El coste lo calcula el servidor: ataque + defensa + vida.</li>
             <li>No se pueden modificar cartas que pertenezcan a algún mazo.</li>
           </ul>
         </aside>
@@ -335,9 +341,18 @@
   <footer class="pie">
     <div class="contenedor pie-interior">
       <span>Creature Nexus, edición de aula</span>
-      <span>Maqueta HTML: la lógica de servidor está pendiente de implementar.</span>
     </div>
   </footer>
+</body>
+
+</html>
+
+<footer class="pie">
+  <div class="contenedor pie-interior">
+    <span>Creature Nexus, edición de aula</span>
+    <span>Maqueta HTML: la lógica de servidor está pendiente de implementar.</span>
+  </div>
+</footer>
 </body>
 
 </html>

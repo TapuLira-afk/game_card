@@ -6,14 +6,26 @@ import com.game.card.Application.UseCase.ReglasUseCase;
 import com.game.card.domain.model.Criatura;
 import com.game.card.domain.model.Mazo;
 import com.game.card.domain.model.Reglas;
+import com.game.card.domain.value_object.NumeroElemento;
+
+import jakarta.validation.Valid;
 
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+
 import lombok.RequiredArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
@@ -24,6 +36,9 @@ public class MazoController {
     private final ReglasUseCase reglasService;
     private final CriaturaUseCase criaturaService;
 
+    // ══════════════════════════════════════════════════════════════
+    // GET
+    // ══════════════════════════════════════════════════════════════
     @GetMapping("/mazos")
     public String getMazo(@RequestParam(defaultValue = "corta") String tipoRegla, Model model) {
         Reglas reglas = switch (tipoRegla.toLowerCase()) {
@@ -63,16 +78,91 @@ public class MazoController {
 
     @GetMapping("/mazo/nueva")
     public String getFormularioMazo(Model model) {
-        List<Reglas> reglas = List.of(
+        Mazo mazo = new Mazo();
+        mazo.setReglas(new Reglas());
+        model.addAttribute("mazo", mazo);
+        cargarFormulario(model);
+        return "formulario-mazo";
+    }
+    // ══════════════════════════════════════════════════════════════
+    // POST
+    // ══════════════════════════════════════════════════════════════
+
+    @PostMapping("/mazo/nueva")
+    public String postFormularioMazo(
+            @Valid @ModelAttribute("mazo") Mazo mazo,
+            BindingResult result,
+            Model model) {
+
+        validarFormulario(mazo, result);
+
+        if (result.hasErrors()) {
+            cargarFormulario(model);
+            return "formulario-mazo";
+        }
+
+        mazoService.guardar(mazo);
+        return "redirect:/mazos";
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    // Helpers
+    // ══════════════════════════════════════════════════════════════
+
+    private void cargarFormulario(Model model) {
+        model.addAttribute("reglas", List.of(
                 reglasService.crearReglasPartidaCorta(),
                 reglasService.crearReglasPartidaMedia(),
-                reglasService.crearReglasPartidaLarga());
-        List<Criatura> criaturas = criaturaService.obtenerTodos();
+                reglasService.crearReglasPartidaLarga()));
+        model.addAttribute("criaturas", criaturaService.obtenerTodos());
+    }
 
-        model.addAttribute("reglas", reglas);
-        model.addAttribute("criaturas", criaturas);
-        model.addAttribute("mazo", new Mazo());
+    private void validarFormulario(Mazo mazo, BindingResult result) {
+        if (mazo.getReglas() == null) {
+            mazo.setReglas(new Reglas());
+        }
 
-        return "formulario-mazo";
+        Optional<Reglas> reglasOpt = reglasService.obtenerPorId(mazo.getReglas().getId());
+        if (reglasOpt.isEmpty()) {
+            result.rejectValue("reglas.id", "mazo.reglas.obligatoria", "Debes escoger una regla.");
+            return;
+        }
+        Reglas reglas = reglasOpt.get();
+
+        List<Criatura> cartas = mazo.getEquipo().stream()
+                .filter(Objects::nonNull)
+                .map(c -> criaturaService.obtenerPorId(c.getId()))
+                .flatMap(Optional::stream)
+                .collect(Collectors.toMap(Criatura::getId, c -> c, (a, b) -> a, LinkedHashMap::new))
+                .values().stream().toList();
+
+        mazo.setReglas(reglas);
+        mazo.setEquipo(new ArrayList<>(cartas));
+
+        if (cartas.size() != reglas.getCartasDistintas().intValue()) {
+            result.rejectValue("equipo", "mazo.equipo.cantidad",
+                    "Debes marcar exactamente " + reglas.getCartasDistintas()
+                            + " cartas distintas (has marcado " + cartas.size() + ").");
+        }
+
+        long coste = cartas.stream().mapToLong(Criatura::getValor).sum();
+        if (coste > reglas.getCosteTotal()) {
+            result.rejectValue("equipo", "mazo.equipo.coste",
+                    "Coste total superado: el máximo es " + reglas.getCosteTotal()
+                            + " y tu equipo suma " + coste + ".");
+        }
+
+        for (NumeroElemento req : reglas.getElementosCriatura()) {
+            long recuento = cartas.stream()
+                    .filter(c -> Objects.equals(c.getTipo().getId(), req.tipo().getId()))
+                    .count();
+
+            if (recuento < req.numero()) {
+                result.rejectValue("equipo", "mazo.equipo.elemento",
+                        "Necesitas al menos " + req.numero() + " cartas de "
+                                + req.tipo().getNombre().toLowerCase()
+                                + " (tienes " + recuento + ").");
+            }
+        }
     }
 }

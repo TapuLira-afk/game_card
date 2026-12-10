@@ -30,7 +30,7 @@ public class Mazo {
     @Column(name = "id")
     private long id;
 
-    @Column(nullable = false, length = 100, name = "nombre")
+    @Column(nullable = false, length = 100, name = "nombre", unique = true)
     @NotBlank(message = "El nombre del mazo es obligatorio")
     @Size(max = 100, message = "El nombre no puede superar los 100 caracteres")
     private String nombre;
@@ -38,7 +38,6 @@ public class Mazo {
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "mazo_criatura", joinColumns = @JoinColumn(name = "mazo_id"), inverseJoinColumns = @JoinColumn(name = "criatura_id"))
     @NotNull(message = "El mazo debe tener cartas")
-    @Size(min = 8, max = 8, message = "El mazo debe tener exactamente 8 cartas distintas")
     private List<Criatura> equipo = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)

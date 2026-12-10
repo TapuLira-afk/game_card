@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,6 +25,21 @@
       height: 44px;
       object-fit: contain;
       flex-shrink: 0;
+    }
+
+    .error-campo ul,
+    ul.error-campo {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+
+    .aviso ul {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+
+    .campo-grupo.es-invalido>label {
+      color: var(--derrota);
     }
   </style>
 </head>
@@ -76,21 +90,32 @@
         th:object="${mazo}" novalidate>
 
         <section class="tablero" aria-label="Composición del mazo">
+
+          <!-- Errores generales (los creados con result.reject(...)) -->
+          <div class="aviso aviso-error" role="alert" th:if="${#fields.hasGlobalErrors()}">
+            <strong>No se ha podido guardar el mazo</strong>
+            <ul>
+              <li th:each="err : ${#fields.globalErrors()}" th:text="${err}"></li>
+            </ul>
+          </div>
+
+          <!-- NOMBRE -->
           <div class="campo-grupo" th:classappend="${#fields.hasErrors('nombre')} ? 'es-invalido' : ''">
             <label for="nombre">Nombre del mazo</label>
             <input class="campo" type="text" id="nombre" th:field="*{nombre}" maxlength="80"
-              aria-describedby="error-nombre">
+              th:attr="aria-invalid=${#fields.hasErrors('nombre')}" aria-describedby="error-nombre">
             <p class="error-campo" id="error-nombre" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Indica
               un nombre para el mazo.</p>
           </div>
 
+          <!-- CARTAS -->
           <fieldset class="seleccion" th:classappend="${#fields.hasErrors('equipo')} ? 'es-invalido' : ''"
             aria-describedby="ayuda-cartas error-cartas">
             <legend>Elige tus cartas</legend>
 
             <p class="ayuda" id="ayuda-cartas">
-              Marca exactamente ocho cartas distintas, con un máximo de 100 puntos
-              y al menos dos por elemento.
+              Elige tus cartas según la regla seleccionada: el número de cartas distintas,
+              el coste máximo y el mínimo por elemento aparecen en el panel de reglas.
             </p>
 
             <div class="lista-opciones">
@@ -115,8 +140,10 @@
               </label>
             </div>
 
-            <p class="error-campo" id="error-cartas" th:if="${#fields.hasErrors('equipo')}" th:errors="*{equipo}">Debes
-              marcar exactamente 8 cartas.</p>
+            <!-- Una línea por error (cantidad, coste, elemento...) en lugar de todo junto -->
+            <ul class="error-campo" id="error-cartas" role="alert" th:if="${#fields.hasErrors('equipo')}">
+              <li th:each="err : ${#fields.errors('equipo')}" th:text="${err}">Debes marcar exactamente 8 cartas.</li>
+            </ul>
           </fieldset>
 
           <div class="form-acciones">
@@ -125,9 +152,14 @@
           </div>
         </section>
 
+        <!-- REGLAS -->
         <aside class="tablero lateral" aria-labelledby="titulo-reglas" aria-describedby="ayuda-reglas">
           <h2 id="titulo-reglas">Reglas del mazo</h2>
           <p class="ayuda ayuda-reglas" id="ayuda-reglas">Debes escoger una regla.</p>
+
+          <!-- El error va justo bajo la ayuda para que se vea sin buscar -->
+          <p class="error-campo" role="alert" th:if="${#fields.hasErrors('reglas.id')}" th:errors="*{reglas.id}">Debes
+            escoger una regla.</p>
 
           <div th:each="regla : ${reglas}" class="bloque-regla">
             <label class="regla-opcion">
@@ -147,19 +179,14 @@
               </li>
             </ul>
           </div>
-          <p class="error-campo" th:if="${#fields.hasErrors('reglas.id')}" th:errors="*{reglas.id}">
-            Debes escoger una regla.
-          </p>
         </aside>
       </form>
     </div>
   </main>
 
-  <!-- Pie común (candidato a fragmento). -->
   <footer class="pie">
     <div class="contenedor pie-interior">
       <span>Creature Nexus, edición de aula</span>
-      <span>Maqueta HTML: la lógica de servidor está pendiente de implementar.</span>
     </div>
   </footer>
 </body>
