@@ -1,12 +1,14 @@
 package com.game.card.domain.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.game.card.domain.value_object.Resultado;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Max;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
@@ -38,6 +40,11 @@ public class Partida {
     @ManyToOne
     @JoinColumn(name = "mazo_visitante_id", nullable = false)
     private Mazo visitante;
+
+    @OneToMany(mappedBy = "partida", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("numeroRonda ASC")
+    @Valid
+    private List<Rondas> rondas = new ArrayList<>();
 
     @Column(name = "resultado")
     @Enumerated(EnumType.STRING)

@@ -2709,3 +2709,315 @@ button {
     .boton-secundario:hover:not(:disabled) {
       background: #4a51a0;
     }
+.pantalla-combate .jugada .campo-grupo {
+  margin-bottom: 0;
+}
+
+.pantalla-combate .jugada .campo-grupo>label {
+  margin-bottom: 3px;
+  font-size: 13px;
+}
+
+.pantalla-combate .jugada .campo {
+  min-height: 38px;
+  padding: 5px 8px;
+  font-size: 14px;
+}
+/* ---------- 19. Tablero arriba (con jugada integrada) y Baraja + Última ronda abajo ---------- */
+.pantalla-combate .mesa-unificada {
+  display: block;
+  margin-top: 16px;
+}
+
+.pantalla-combate .mesa-unificada>.zona {
+  margin: 0;
+  min-width: 0;
+}
+
+/* Tablero de la ronda */
+.pantalla-combate .zona-tablero {
+  padding: 16px 18px;
+  border: 2px solid var(--mesa-clara);
+  border-radius: 16px;
+  background: rgba(11, 14, 51, 0.28);
+}
+
+.pantalla-combate .rejilla-tablero {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.pantalla-combate .lado-tablero {
+  padding: 14px 16px;
+  border: 2px solid var(--mesa-clara);
+  border-radius: 12px;
+  background: rgba(28, 32, 82, 0.58);
+  min-width: 0;
+}
+
+.pantalla-combate .lado-tablero h3 {
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px dashed var(--mesa-clara);
+  font-size: 18px;
+  color: var(--sobre-mesa);
+}
+
+.pantalla-combate .lado-visitante h3 {
+  color: var(--oro-claro);
+}
+
+.pantalla-combate .aviso-vacio {
+  margin: 0;
+  padding: 18px 12px;
+  border: 2px dashed var(--mesa-clara);
+  border-radius: 10px;
+  text-align: center;
+  color: var(--sobre-mesa-2);
+  font-size: 13px;
+}
+
+.pantalla-combate .rejilla-cartas-tablero {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 16px 14px;
+  padding: 10px 0 0 10px;
+}
+
+.pantalla-combate .casilla-tablero {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pantalla-combate .casilla-tablero .carta {
+  padding: 7px;
+  gap: 6px;
+  border-width: 2px;
+}
+
+.pantalla-combate .casilla-tablero .carta-coste {
+  width: 30px;
+  height: 30px;
+  top: -9px;
+  left: -9px;
+  font-size: 15px;
+  border-width: 2px;
+}
+
+.pantalla-combate .casilla-tablero .carta-cabecera {
+  min-height: 42px;
+  padding: 4px 6px 4px 24px;
+}
+
+.pantalla-combate .casilla-tablero .carta-nombre {
+  font-size: 14px;
+}
+
+.pantalla-combate .casilla-tablero .carta-imagen {
+  aspect-ratio: 16 / 10;
+}
+
+.pantalla-combate .casilla-tablero .carta-atributos dd {
+  width: 32px;
+  height: 32px;
+  font-size: 17px;
+}
+
+.pantalla-combate .meta-casilla {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 6px;
+  padding: 6px 8px;
+  border: 2px solid var(--mesa-clara);
+  border-radius: 8px;
+  background: var(--mesa-oscura);
+  font-size: 11px;
+}
+
+.pantalla-combate .meta-casilla .etiqueta {
+  font-size: 10px;
+  padding: 1px 7px;
+}
+
+.pantalla-combate .ataque-usado {
+  color: var(--sobre-mesa-2);
+  font-weight: 500;
+}
+
+/* Controles de jugada integrados dentro de cada carta del tablero local */
+.pantalla-combate .jugada-tablero {
+  padding: 10px;
+  border: 2px solid var(--mesa-clara);
+  border-radius: 12px;
+  background: rgba(11, 14, 51, 0.38);
+}
+
+.pantalla-combate .jugada-tablero .campo-grupo {
+  margin-bottom: 0;
+}
+
+.pantalla-combate .jugada-tablero .campo-grupo>label {
+  margin-bottom: 2px;
+  font-size: 12px;
+  color: var(--sobre-mesa-2);
+}
+
+.pantalla-combate .jugada-tablero .campo {
+  min-height: 34px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+/* Fila inferior: Baraja + Última ronda */
+.pantalla-combate .zona-inferior-combate {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.pantalla-combate .zona-inferior-combate>.zona {
+  margin: 0;
+  min-width: 0;
+}
+
+.pantalla-combate .zona-baraja {
+  padding: 16px 18px;
+  border: 2px solid var(--mesa-clara);
+  border-radius: 16px;
+  background: rgba(11, 14, 51, 0.22);
+}
+
+.pantalla-combate .form-sacar-baraja {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pantalla-combate .rejilla-baraja {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 16px 12px;
+  padding: 10px 0 0 10px;
+}
+
+.pantalla-combate .opcion-baraja {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s ease;
+}
+
+.pantalla-combate .opcion-baraja:hover {
+  transform: translateY(-4px);
+}
+
+.pantalla-combate .opcion-baraja .check-carta {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 3;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--oro);
+  cursor: pointer;
+}
+
+.pantalla-combate .opcion-baraja .carta-compacta {
+  padding: 7px;
+  gap: 5px;
+  border-width: 2px;
+}
+
+.pantalla-combate .opcion-baraja .carta-coste {
+  width: 30px;
+  height: 30px;
+  top: -9px;
+  left: -9px;
+  font-size: 15px;
+  border-width: 2px;
+}
+
+.pantalla-combate .opcion-baraja .carta-cabecera {
+  min-height: 40px;
+  padding: 4px 28px 4px 22px;
+}
+
+.pantalla-combate .opcion-baraja .carta-nombre {
+  font-size: 14px;
+}
+
+.pantalla-combate .opcion-baraja .carta-atributos dd {
+  width: 32px;
+  height: 32px;
+  font-size: 17px;
+}
+
+.pantalla-combate .texto-seleccionar {
+  display: block;
+  padding: 5px 8px;
+  border: var(--borde-fino);
+  border-radius: 9px;
+  background: var(--mesa-oscura);
+  color: var(--sobre-mesa);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  transition: background 0.12s, color 0.12s;
+}
+
+.pantalla-combate .opcion-baraja:has(.check-carta:checked) .carta-compacta {
+  outline: 3px solid var(--oro);
+  outline-offset: 2px;
+  transform: translateY(-4px);
+}
+
+.pantalla-combate .opcion-baraja:has(.check-carta:checked) .texto-seleccionar {
+  background: var(--oro);
+  color: var(--tinta);
+}
+
+.pantalla-combate .acciones-baraja {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 2px dashed var(--mesa-clara);
+}
+.pantalla-combate .form-jugar-ronda {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pantalla-combate .acciones-ronda {
+  padding-top: 8px;
+  border-top: 2px dashed var(--mesa-clara);
+}
+
+@media (max-width: 1000px) {
+
+  .pantalla-combate .rejilla-tablero,
+  .pantalla-combate .zona-inferior-combate {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+
+  .pantalla-combate .rejilla-cartas-tablero,
+  .pantalla-combate .rejilla-baraja {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+}
