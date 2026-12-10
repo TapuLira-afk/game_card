@@ -97,7 +97,7 @@
 
               <div class="lista-opciones">
                 <label class="opcion" th:each="criatura : ${criaturas}"
-                  th:classappend="'es-' + ${#strings.toLowerCase(criatura.tipo.estilo)}">
+                  th:classappend="${#strings.toLowerCase(criatura.tipo.estilo)}">
 
                   <input type="checkbox" th:field="*{equipo}" th:value="${criatura.id}">
 
