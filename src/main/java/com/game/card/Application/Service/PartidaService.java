@@ -2,7 +2,6 @@ package com.game.card.Application.Service;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Random;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,11 +56,5 @@ public class PartidaService implements PartidaUseCase {
         partidaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Partida", id));
     }
-
-    // private Partida simularRondaBot(Partida partida, int numeroRonda) {
-    // Random random = new Random();
-
-    // int num = random.nextInt(10) + 1;
-    // }
 
 }

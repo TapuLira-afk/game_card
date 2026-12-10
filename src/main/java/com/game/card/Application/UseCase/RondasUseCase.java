@@ -18,4 +18,6 @@ public interface RondasUseCase {
     List<Rondas> obtenerTodos();
 
     List<Rondas> obtenerPorPartida(long partidaId);
+
+    Rondas jugarRonda(Rondas rondaActual, int estamina);
 }

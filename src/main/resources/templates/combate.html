@@ -99,14 +99,14 @@
                                           <div class="casilla-tablero" th:each="casilla : ${tableroVisitante}"
                                                 th:with="c=${casilla.criatura}">
                                                 <article class="carta"
-                                                      th:classappend="'es-' + ${#strings.toLowerCase(c.tipo.estilo)}">
+                                                      th:classappend="${#strings.toLowerCase(c.tipo.estilo)}">
                                                       <span class="carta-coste"><span class="solo-lectores">Coste
                                                             </span><span th:text="${c.valor}">12</span></span>
                                                       <header class="carta-cabecera">
                                                             <h4 class="carta-nombre" th:text="${c.nombre}">
                                                                   Espinazo Verde</h4>
                                                             <span class="elemento"
-                                                                  th:classappend="'es-' + ${#strings.toLowerCase(c.tipo.estilo)}"
+                                                                  th:classappend="${#strings.toLowerCase(c.tipo.estilo)}"
                                                                   th:text="${c.tipo.nombre}">Planta</span>
                                                       </header>
                                                       <div class="carta-imagen">
@@ -115,15 +115,15 @@
                                                       </div>
                                                       <dl class="carta-atributos">
                                                             <div class="atributo-ataque">
-                                                                  <dt>Ataque</dt>
+                                                                  <dt hidden>Ataque</dt>
                                                                   <dd th:text="${c.nivelAtaque}">8</dd>
                                                             </div>
                                                             <div class="atributo-vida">
-                                                                  <dt>Vida</dt>
+                                                                  <dt hidden>Vida</dt>
                                                                   <dd th:text="${c.vida}">6</dd>
                                                             </div>
                                                             <div class="atributo-defensa">
-                                                                  <dt>Defensa</dt>
+                                                                  <dt hidden>Defensa</dt>
                                                                   <dd th:text="${c.nivelDefensa}">4</dd>
                                                             </div>
                                                       </dl>
@@ -303,17 +303,18 @@
                         </section>
 
                         <section aria-labelledby="titulo-anterior" class="zona zona-resumen-ronda"
-                              th:if="${ultimaRonda != null}">
+                              th:if="${ultimaRonda != null}"
+                              th:with="res=${ultimaRonda.marcLocal > ultimaRonda.marcVisitante ? 'ganada' : (ultimaRonda.marcLocal < ultimaRonda.marcVisitante ? 'perdida' : 'empate')}">
                               <div class="zona-titulo">
-                                    <h2 id="titulo-anterior" th:text="'Última ronda · ' + ${ultimaRonda.numero}">Última
-                                          ronda · 1</h2>
+                                    <h2 id="titulo-anterior" th:text="'Última ronda · ' + ${ultimaRonda.numeroRonda}">
+                                          Última ronda · 1</h2>
                                     <span class="etiqueta"
-                                          th:classappend="${ultimaRonda.resultado == 'ganada' ? 'etiqueta-victoria' : (ultimaRonda.resultado == 'perdida' ? 'etiqueta-derrota' : 'etiqueta-empate')}"
-                                          th:text="${#strings.capitalize(ultimaRonda.resultado)}">Ganada</span>
+                                          th:classappend="${res == 'ganada' ? 'etiqueta-victoria' : (res == 'perdida' ? 'etiqueta-derrota' : 'etiqueta-empate')}"
+                                          th:text="${#strings.capitalize(res)}">Ganada</span>
                               </div>
                               <div class="ronda-anterior">
-                                    <div>
-                                          <article class="carta" th:with="c=${ultimaRonda.cartaLocal}"
+                                    <div th:if="${!#lists.isEmpty(ultimaRonda.tableroLocal)}">
+                                          <article class="carta" th:with="c=${ultimaRonda.tableroLocal[0].criatura}"
                                                 th:classappend="'es-' + ${#strings.toLowerCase(c.tipo.estilo)}">
                                                 <span class="carta-coste"><span class="solo-lectores">Coste </span><span
                                                             th:text="${c.valor}">14</span></span>
@@ -339,8 +340,8 @@
 
                                     <span aria-hidden="true" class="versus">VS</span>
 
-                                    <div>
-                                          <article class="carta" th:with="c=${ultimaRonda.cartaVisitante}"
+                                    <div th:if="${!#lists.isEmpty(ultimaRonda.tableroVisitante)}">
+                                          <article class="carta" th:with="c=${ultimaRonda.tableroVisitante[0].criatura}"
                                                 th:classappend="'es-' + ${#strings.toLowerCase(c.tipo.estilo)}">
                                                 <span class="carta-coste"><span class="solo-lectores">Coste </span><span
                                                             th:text="${c.valor}">12</span></span>
@@ -366,7 +367,10 @@
 
                                     <div class="tablero calculo">
                                           <h3>Resolución de la ronda</h3>
-                                          <p th:text="${ultimaRonda.explicacion}">Explicación del resultado.</p>
+                                          <p
+                                                th:text="'Marcador de la ronda: ' + ${ultimaRonda.marcLocal} + ' - ' + ${ultimaRonda.marcVisitante}">
+                                                Marcador de la ronda: 1 - 0
+                                          </p>
                                     </div>
                               </div>
                         </section>

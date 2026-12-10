@@ -2994,16 +2994,7 @@ button {
   padding-top: 8px;
   border-top: 2px dashed var(--mesa-clara);
 }
-.pantalla-combate .form-jugar-ronda {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
 
-.pantalla-combate .acciones-ronda {
-  padding-top: 8px;
-  border-top: 2px dashed var(--mesa-clara);
-}
 
 @media (max-width: 1000px) {
 

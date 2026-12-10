@@ -14,9 +14,9 @@ import jakarta.validation.constraints.NotNull;
 
 @Embeddable
 public record Tablero(
-                @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "criatura_id", nullable = false) @NotNull(message = "La casilla del tablero debe tener una criatura") Criatura criatura,
+        @ManyToOne(fetch = FetchType.LAZY, optional = false) @JoinColumn(name = "criatura_id", nullable = false) @NotNull(message = "La casilla del tablero debe tener una criatura") Criatura criatura,
 
-                @Enumerated(EnumType.STRING) @Column(name = "estado", nullable = false) @NotNull(message = "El estado de la criatura es obligatorio") EstadoCriatura estado,
+        @Enumerated(EnumType.STRING) @Column(name = "estado", nullable = false) @NotNull(message = "El estado de la criatura es obligatorio") EstadoCriatura estado,
 
-                @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "ataque_realizado_id") Ataque ataqueRealizado) {
+        @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "ataque_realizado_id") Ataque ataqueRealizado) {
 }
