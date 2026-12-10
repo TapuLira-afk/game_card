@@ -15,6 +15,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -48,20 +50,17 @@ public class Rondas {
 
     @ElementCollection
     @CollectionTable(name = "ronda_tablero_local", joinColumns = @JoinColumn(name = "ronda_id"))
-    @Valid
     private List<Tablero> tableroLocal = new ArrayList<>();
 
     @ElementCollection
     @CollectionTable(name = "ronda_tablero_visitante", joinColumns = @JoinColumn(name = "ronda_id"))
-    @Valid
     private List<Tablero> tableroVisitante = new ArrayList<>();
 
-    @OneToMany
-    @JoinColumn(name = "ronda_baraja_local_id")
+    @ManyToMany
+    @JoinTable(name = "ronda_baraja_local", joinColumns = @JoinColumn(name = "ronda_id"), inverseJoinColumns = @JoinColumn(name = "criatura_id"))
     private List<Criatura> barajaLocal = new ArrayList<>();
-
-    @OneToMany
-    @JoinColumn(name = "ronda_baraja_visitante_id")
+    @ManyToMany
+    @JoinTable(name = "ronda_baraja_visitante", joinColumns = @JoinColumn(name = "ronda_id"), inverseJoinColumns = @JoinColumn(name = "criatura_id"))
     private List<Criatura> barajaVisitante = new ArrayList<>();
 
     @Column(name = "marc_local", nullable = false)

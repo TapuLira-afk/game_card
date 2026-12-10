@@ -43,7 +43,6 @@ public class Partida {
 
     @OneToMany(mappedBy = "partida", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("numeroRonda ASC")
-    @Valid
     private List<Rondas> rondas = new ArrayList<>();
 
     @Column(name = "resultado")
@@ -62,7 +61,7 @@ public class Partida {
     @Min(value = 0, message = "El marcador no puede ser negativo")
     private Long marcVisitante;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "reglas_id", referencedColumnName = "id")
     private Reglas reglas;
 

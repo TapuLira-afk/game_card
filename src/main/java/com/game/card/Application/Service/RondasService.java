@@ -13,8 +13,6 @@ import com.game.card.Application.UseCase.RondasUseCase;
 import com.game.card.domain.exception.ResourceNotFoundException;
 import com.game.card.domain.model.Ataque;
 import com.game.card.domain.model.Criatura;
-import com.game.card.domain.model.Partida;
-import com.game.card.domain.model.Reglas;
 import com.game.card.domain.model.Rondas;
 import com.game.card.domain.value_object.EstadoCriatura;
 import com.game.card.domain.value_object.Modo;
@@ -30,7 +28,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class RondasService implements RondasUseCase {
 
+    private static final int MAX_CARTAS_TABLERO = 3;
+
     private final RondasRepository rondasRepository;
+
+    // ── CRUD ──────────────────────────────────────────────────────
 
     @Override
     public void eliminar(long id) {
@@ -78,11 +80,26 @@ public class RondasService implements RondasUseCase {
                 .orElseThrow(() -> new ResourceNotFoundException("Rondas", id));
     }
 
+    // ── BOT ──────────────────────────────────────────────────────
+
+    @Override
+    public void prepararRondaBot(Rondas ronda, int estamina) {
+        simularRondaBot(ronda, estamina);
+    }
+
+    // ── JUEGO DE RONDA ────────────────────────────────────────────
+
+    @Override
     public Rondas jugarRonda(Rondas rondaActual, int estamina) {
+        if (rondaActual == null) {
+            throw new IllegalStateException("No hay ronda actual.");
+        }
+
         Rondas siguienteRonda = new Rondas();
         siguienteRonda.setPartida(rondaActual.getPartida());
         siguienteRonda.setNumeroRonda(rondaActual.getNumeroRonda() + 1);
 
+        // Tableros de la ronda actual (sobre estos se combate)
         List<Tablero> locales = rondaActual.getTableroLocal() != null
                 ? new ArrayList<>(rondaActual.getTableroLocal())
                 : new ArrayList<>();
@@ -90,13 +107,8 @@ public class RondasService implements RondasUseCase {
                 ? new ArrayList<>(rondaActual.getTableroVisitante())
                 : new ArrayList<>();
 
-        siguienteRonda.setTableroLocal(locales);
-        siguienteRonda.setTableroVisitante(visitantes);
-
-        simularRondaBot(siguienteRonda, estamina);
-
-        int limite = Math.min(3, Math.min(locales.size(), visitantes.size()));
-
+        // ── Combate sobre la ronda ACTUAL ─────────────────────────
+        int limite = Math.min(MAX_CARTAS_TABLERO, Math.min(locales.size(), visitantes.size()));
         for (int i = 0; i < limite; i++) {
             Tablero tl = locales.get(i);
             Tablero tv = visitantes.get(i);
@@ -114,8 +126,34 @@ public class RondasService implements RondasUseCase {
         actualizarEstadosTablero(locales);
         actualizarEstadosTablero(visitantes);
 
+        // ── Supervivientes del jugador pasan a la siguiente ronda ──
+        List<Tablero> supervivientesLocal = new ArrayList<>();
+        for (Tablero t : locales) {
+            if (t != null && t.criatura() != null
+                    && t.estado() == EstadoCriatura.VIVO
+                    && t.criatura().getVida() != null
+                    && t.criatura().getVida() > 0) {
+                supervivientesLocal.add(t);
+            }
+        }
+        siguienteRonda.setTableroLocal(supervivientesLocal);
+
+        // ── Copia de barajas ──────────────────────────────────────
+        siguienteRonda.setBarajaLocal(rondaActual.getBarajaLocal() != null
+                ? new ArrayList<>(rondaActual.getBarajaLocal())
+                : new ArrayList<>());
+        siguienteRonda.setBarajaVisitante(rondaActual.getBarajaVisitante() != null
+                ? new ArrayList<>(rondaActual.getBarajaVisitante())
+                : new ArrayList<>());
+
+        // ── El bot saca cartas nuevas para la SIGUIENTE ronda ────
+        siguienteRonda.setTableroVisitante(new ArrayList<>());
+        simularRondaBot(siguienteRonda, estamina);
+
         return siguienteRonda;
     }
+
+    // ── SUBIDA DE STAT ────────────────────────────────────────────
 
     private void aplicarSubidaStat(Tablero casilla) {
         if (casilla == null || casilla.criatura() == null || casilla.ataqueRealizado() == null) {
@@ -127,23 +165,29 @@ public class RondasService implements RondasUseCase {
         }
 
         Criatura criatura = casilla.criatura();
-        if (ataque.getAtaque() != null && ataque.getAtaque().getValor() != null && ataque.getAtaque().getValor() > 0) {
+        if (ataque.getAtaque() != null
+                && ataque.getAtaque().getValor() != null
+                && ataque.getAtaque().getValor() > 0) {
             int incrementoAtaque = ataque.getAtaque().getValor().intValue();
             criatura.setNivelAtaque(criatura.getNivelAtaque() + incrementoAtaque);
         }
-        if (ataque.getDefensa() != null && ataque.getDefensa().getValor() != null
+        if (ataque.getDefensa() != null
+                && ataque.getDefensa().getValor() != null
                 && ataque.getDefensa().getValor() > 0) {
             int incrementoDefensa = ataque.getDefensa().getValor().intValue();
             criatura.setNivelDefensa(criatura.getNivelDefensa() + incrementoDefensa);
         }
     }
 
+    // ── DEFENSA ──────────────────────────────────────────────────
+
     private double calcularDefensa(Tablero casilla) {
         if (casilla == null || casilla.criatura() == null || casilla.ataqueRealizado() == null) {
             return 0.0;
         }
         Ataque ataque = casilla.ataqueRealizado();
-        if (ataque.getModo() == Modo.SUBIDA_STAT || casilla.criatura().getPosicion() != Posicion.DEFENSA) {
+        if (ataque.getModo() == Modo.SUBIDA_STAT
+                || casilla.criatura().getPosicion() != Posicion.DEFENSA) {
             return 0.0;
         }
 
@@ -156,7 +200,8 @@ public class RondasService implements RondasUseCase {
             return 0.0;
         }
 
-        if (ataque.getDefensa() != null && ataque.getDefensa().getResquicio() != null
+        if (ataque.getDefensa() != null
+                && ataque.getDefensa().getResquicio() != null
                 && ataque.getDefensa().getResquicio() > 0.0) {
             double vidaRestante = criatura.getVida()
                     - (ataque.getDefensa().getResquicio() * criatura.getVida() / 100.0);
@@ -166,6 +211,8 @@ public class RondasService implements RondasUseCase {
         return defBase * criatura.getNivelDefensa() / 100.0;
     }
 
+    // ── ATAQUE Y DAÑO ────────────────────────────────────────────
+
     private void aplicarAtaqueYDanio(Tablero atacante, Tablero objetivo, double defensaObjetivo) {
         if (atacante == null || objetivo == null
                 || atacante.criatura() == null || objetivo.criatura() == null
@@ -174,7 +221,8 @@ public class RondasService implements RondasUseCase {
         }
 
         Ataque ataque = atacante.ataqueRealizado();
-        if (ataque.getModo() == Modo.SUBIDA_STAT || atacante.criatura().getPosicion() != Posicion.ATAQUE) {
+        if (ataque.getModo() == Modo.SUBIDA_STAT
+                || atacante.criatura().getPosicion() != Posicion.ATAQUE) {
             return;
         }
 
@@ -189,7 +237,8 @@ public class RondasService implements RondasUseCase {
             return;
         }
 
-        if (ataque.getAtaque() != null && ataque.getAtaque().getResquicio() != null
+        if (ataque.getAtaque() != null
+                && ataque.getAtaque().getResquicio() != null
                 && ataque.getAtaque().getResquicio() > 0.0) {
             double vidaRestanteAtacante = criaturaAtacante.getVida()
                     - (ataque.getAtaque().getResquicio() * criaturaAtacante.getVida() / 100.0);
@@ -202,6 +251,8 @@ public class RondasService implements RondasUseCase {
         long nuevaVida = Math.max(0L, criaturaObjetivo.getVida() - Math.round(danioFinal));
         criaturaObjetivo.setVida(nuevaVida);
     }
+
+    // ── ESTADOS ──────────────────────────────────────────────────
 
     private void actualizarEstadosTablero(List<Tablero> tablero) {
         if (tablero == null) {
@@ -227,30 +278,45 @@ public class RondasService implements RondasUseCase {
         }
     }
 
+    // ── SIMULACIÓN DEL BOT ───────────────────────────────────────
+
     private void simularRondaBot(Rondas rondas, int estamina) {
-        Random random = new Random();
-        List<Criatura> tablero = new ArrayList<>();
-        int estaminaRest = estamina;
-        for (int i = 0; i < 3; i++) {
-            int numC = random.nextInt(0, rondas.getBarajaVisitante().size() + 1);
-            Criatura criatura = rondas.getBarajaVisitante().get(numC);
-
-            criatura.setPosicion(Posicion.aleatoria());
-
-            tablero.add(criatura);
+        List<Criatura> baraja = rondas.getBarajaVisitante();
+        if (baraja == null || baraja.isEmpty()) {
+            return;
         }
 
-        for (Criatura c : tablero) {
+        List<Tablero> tableroVisitante = rondas.getTableroVisitante();
+        if (tableroVisitante == null) {
+            tableroVisitante = new ArrayList<>();
+            rondas.setTableroVisitante(tableroVisitante);
+        }
+
+        // El bot no supera MAX_CARTAS_TABLERO en tablero
+        int espacio = Math.max(0, MAX_CARTAS_TABLERO - tableroVisitante.size());
+        int aSacar = Math.min(espacio, baraja.size());
+        if (aSacar <= 0) {
+            return;
+        }
+
+        int estaminaRest = estamina;
+        Random random = new Random();
+
+        for (int i = 0; i < aSacar; i++) {
+            int idx = random.nextInt(baraja.size());
+            Criatura c = baraja.remove(idx);
+
+            c.setPosicion(Posicion.aleatoria());
+
             Optional<Ataque> ataque = elegirAtaqueAleatorio(c, estaminaRest);
 
-            if (!ataque.isPresent()) {
-                rondas.getTableroVisitante().add(new Tablero(c, EstadoCriatura.VIVO, ataque.get()));
+            if (ataque.isPresent()) {
                 estaminaRest -= ataque.get().getCosteEstamina();
-                continue;
+                tableroVisitante.add(new Tablero(c, EstadoCriatura.VIVO, ataque.get()));
+            } else {
+                c.setPosicion(Posicion.DEFENSA);
+                tableroVisitante.add(new Tablero(c, EstadoCriatura.VIVO, null));
             }
-
-            c.setPosicion(Posicion.DEFENSA);
-            rondas.getTableroVisitante().add(new Tablero(c, EstadoCriatura.VIVO, null));
         }
     }
 
@@ -265,24 +331,23 @@ public class RondasService implements RondasUseCase {
         Posicion posicion = criatura.getPosicion();
 
         List<Ataque> disponibles = criatura.getAtaques().stream()
-                .filter(ataque -> ataque != null
-                        && ataque.getCosteEstamina() < estaminaRestante
-                        && esCompatibleConPosicion(ataque, posicion))
+                .filter(a -> a != null
+                        && a.getCosteEstamina() <= estaminaRestante
+                        && esCompatibleConPosicion(a, posicion))
                 .toList();
 
         if (disponibles.isEmpty()) {
             return Optional.empty();
         }
 
-        int indiceAleatorio = ThreadLocalRandom.current().nextInt(disponibles.size());
-        return Optional.of(disponibles.get(indiceAleatorio));
+        int indice = ThreadLocalRandom.current().nextInt(disponibles.size());
+        return Optional.of(disponibles.get(indice));
     }
 
     private boolean esCompatibleConPosicion(Ataque ataque, Posicion posicion) {
         if (ataque.getModo() == Modo.SUBIDA_STAT) {
             return true;
         }
-
         return switch (posicion) {
             case DEFENSA -> tieneStatPositivo(ataque.getDefensa());
             case ATAQUE -> tieneStatPositivo(ataque.getAtaque());

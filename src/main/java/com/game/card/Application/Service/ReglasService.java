@@ -39,7 +39,8 @@ public class ReglasService implements ReglasUseCase {
     }
 
     @Override
-    public Optional<Reglas> obtenerPorId(long id) {
+    @Transactional(readOnly = true)
+    public Optional<Reglas> obtenerPorId(Long id) {
         return reglasMazoRepository.findById(id);
     }
 

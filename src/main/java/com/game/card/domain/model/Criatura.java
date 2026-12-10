@@ -3,14 +3,13 @@ package com.game.card.domain.model;
 import java.util.List;
 
 import com.game.card.domain.value_object.Posicion;
+import com.game.card.infraestructure.validation.OnFormulario;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 import jakarta.persistence.*;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.AssertTrue;
+
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -40,18 +39,18 @@ public class Criatura {
     private Tipo tipo;
 
     @Column(nullable = false, name = "nivel_ataque")
-    @Min(value = 1, message = "El ataque debe estar entre 1 y 10")
-    @Max(value = 10, message = "El ataque debe estar entre 1 y 10")
+    @Min(value = 1, message = "El ataque debe estar entre 1 y 10", groups = OnFormulario.class)
+    @Max(value = 10, message = "El ataque debe estar entre 1 y 10", groups = OnFormulario.class)
     private int nivelAtaque;
 
     @Column(nullable = false, name = "nivel_defensa")
-    @Min(value = 1, message = "La defensa debe estar entre 1 y 10")
-    @Max(value = 10, message = "La defensa debe estar entre 1 y 10")
+    @Min(value = 1, message = "La defensa debe estar entre 1 y 10", groups = OnFormulario.class)
+    @Max(value = 10, message = "La defensa debe estar entre 1 y 10", groups = OnFormulario.class)
     private int nivelDefensa;
 
     @Column(nullable = false, name = "vida")
-    @Min(value = 1, message = "La vida debe estar entre 1 y 10")
-    @Max(value = 10, message = "La vida debe estar entre 1 y 10")
+    @Min(value = 1, message = "La vida debe estar entre 1 y 10", groups = OnFormulario.class)
+    @Max(value = 10, message = "La vida debe estar entre 1 y 10", groups = OnFormulario.class)
     private Long vida;
 
     @Column(name = "url_img")
@@ -60,9 +59,9 @@ public class Criatura {
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(name = "criatura_ataque", joinColumns = @JoinColumn(name = "criatura_id"), inverseJoinColumns = @JoinColumn(name = "ataque_id"))
-    @Size(min = 3, max = 3, message = "La criatura debe tener exactamente 3 ataques")
+    @NotNull(message = "La criatura debe tener 3 ataques", groups = OnFormulario.class)
+    @Size(min = 3, max = 3, message = "La criatura debe tener exactamente 3 ataques", groups = OnFormulario.class)
     private List<Ataque> ataques;
-
     @Column(nullable = false, name = "valor")
     private Long valor;
 

@@ -20,10 +20,29 @@ GRANT ALL PRIVILEGES ON card_game.* TO 'lira'@'localhost';
 -- Refrescar los privilegios para que se apliquen los cambios
 FLUSH PRIVILEGES;
 
+-- (0) Borrado limpio — idempotencia REAL
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS ronda_baraja_visitante;
+DROP TABLE IF EXISTS ronda_baraja_local;
+DROP TABLE IF EXISTS ronda_tablero_visitante;
+DROP TABLE IF EXISTS ronda_tablero_local;
+DROP TABLE IF EXISTS rondas;
+DROP TABLE IF EXISTS partida;
+DROP TABLE IF EXISTS mazo_criatura;
+DROP TABLE IF EXISTS criatura_ataque;
+DROP TABLE IF EXISTS criatura;
+DROP TABLE IF EXISTS mazo;
+DROP TABLE IF EXISTS reglas_elementos;
+DROP TABLE IF EXISTS reglas;
+DROP TABLE IF EXISTS ataque;
+DROP TABLE IF EXISTS tipo_debilidades;
+DROP TABLE IF EXISTS tipo_efectividades;
+DROP TABLE IF EXISTS tipo;
+SET FOREIGN_KEY_CHECKS = 1;
 -- ---------------------------------------------------------------
 -- TIPO y sus relaciones autorreferenciadas
 -- ---------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS tipo (
+CREATE TABLE tipo (
     id      BIGINT       NOT NULL AUTO_INCREMENT,
     nombre  VARCHAR(255) NOT NULL,
     url_img VARCHAR(255) NULL,
@@ -31,7 +50,7 @@ CREATE TABLE IF NOT EXISTS tipo (
     PRIMARY KEY (id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS tipo_debilidades (
+CREATE TABLE tipo_debilidades (
     tipo_id      BIGINT NOT NULL,
     debilidad_id BIGINT NOT NULL,
     PRIMARY KEY (tipo_id, debilidad_id),
@@ -39,55 +58,48 @@ CREATE TABLE IF NOT EXISTS tipo_debilidades (
     CONSTRAINT fk_tipo_deb_debilidad FOREIGN KEY (debilidad_id) REFERENCES tipo (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS tipo_efectividades (
+CREATE TABLE tipo_efectividades (
     tipo_id        BIGINT NOT NULL,
     efectividad_id BIGINT NOT NULL,
     PRIMARY KEY (tipo_id, efectividad_id),
-    CONSTRAINT fk_tipo_efe_tipo      FOREIGN KEY (tipo_id)        REFERENCES tipo (id) ON DELETE CASCADE,
-    CONSTRAINT fk_tipo_efe_efectiv   FOREIGN KEY (efectividad_id) REFERENCES tipo (id) ON DELETE CASCADE
+    CONSTRAINT fk_tipo_efe_tipo    FOREIGN KEY (tipo_id)        REFERENCES tipo (id) ON DELETE CASCADE,
+    CONSTRAINT fk_tipo_efe_efectiv FOREIGN KEY (efectividad_id) REFERENCES tipo (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------
--- ATAQUE (con los dos Stat embebidos)
--- ---------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS ataque (
+CREATE TABLE ataque (
     id                BIGINT       NOT NULL AUTO_INCREMENT,
     nombre            VARCHAR(255) NOT NULL,
-    modo              ENUM('SUBIDA_STAT', 'GOLPE_DIRECTO') NOT NULL,
+    modo              ENUM('SUBIDA_STAT','GOLPE_DIRECTO') NOT NULL,
     ataque_valor      DOUBLE       NULL,
     ataque_resquicio  DOUBLE       NULL,
     defensa_valor     DOUBLE       NULL,
     defensa_resquicio DOUBLE       NULL,
     coste_estamina    INT          NOT NULL,
-    PRIMARY KEY (id)
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_ataque_nombre (nombre)          -- (1) necesario para INSERT IGNORE idempotente
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------
--- REGLAS y su colección de NumeroElemento
--- ---------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS reglas (
+CREATE TABLE reglas (
     id               BIGINT       NOT NULL AUTO_INCREMENT,
     nombre           VARCHAR(255) NOT NULL,
     cartas_distintas BIGINT       NOT NULL,
     coste_total      BIGINT       NOT NULL,
     rondas           BIGINT       NOT NULL,
     estamina         BIGINT       NOT NULL,
-    PRIMARY KEY (id)
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_reglas_nombre (nombre)          -- (2) para que el service no cree duplicados
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS reglas_elementos (
+CREATE TABLE reglas_elementos (
     reglas_id BIGINT NOT NULL,
-    tipo_id   BIGINT NULL,
+    tipo_id   BIGINT NOT NULL,                    -- (3) antes NULL
     numero    INT    NOT NULL,
-    INDEX idx_reglas_elementos_reglas (reglas_id),
+    PRIMARY KEY (reglas_id, tipo_id),             -- (3b) PK añadida
     CONSTRAINT fk_reglas_elem_reglas FOREIGN KEY (reglas_id) REFERENCES reglas (id) ON DELETE CASCADE,
     CONSTRAINT fk_reglas_elem_tipo   FOREIGN KEY (tipo_id)   REFERENCES tipo (id)
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------
--- MAZO
--- ---------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS mazo (
+CREATE TABLE mazo (
     id        BIGINT       NOT NULL AUTO_INCREMENT,
     nombre    VARCHAR(255) NOT NULL,
     reglas_id BIGINT       NULL,
@@ -95,24 +107,21 @@ CREATE TABLE IF NOT EXISTS mazo (
     CONSTRAINT fk_mazo_reglas FOREIGN KEY (reglas_id) REFERENCES reglas (id)
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------
--- CRIATURA y sus relaciones con MAZO y ATAQUE
--- ---------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS criatura (
+CREATE TABLE criatura (
     id            BIGINT       NOT NULL AUTO_INCREMENT,
     nombre        VARCHAR(255) NOT NULL,
     tipo_id       BIGINT       NULL,
     nivel_ataque  INT          NOT NULL,
     nivel_defensa INT          NOT NULL,
-    vida          INT          NOT NULL,
+    vida          BIGINT       NOT NULL,          -- (4) antes INT
     url_img       VARCHAR(255) NULL,
     valor         BIGINT       NOT NULL,
-    posicion      ENUM('ATAQUE', 'DEFENSA') NULL DEFAULT 'ATAQUE',
+    posicion      ENUM('ATAQUE','DEFENSA') NOT NULL DEFAULT 'ATAQUE',
     PRIMARY KEY (id),
     CONSTRAINT fk_criatura_tipo FOREIGN KEY (tipo_id) REFERENCES tipo (id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS mazo_criatura (
+CREATE TABLE mazo_criatura (
     mazo_id     BIGINT NOT NULL,
     criatura_id BIGINT NOT NULL,
     PRIMARY KEY (mazo_id, criatura_id),
@@ -120,7 +129,7 @@ CREATE TABLE IF NOT EXISTS mazo_criatura (
     CONSTRAINT fk_mc_criatura FOREIGN KEY (criatura_id) REFERENCES criatura (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS criatura_ataque (
+CREATE TABLE criatura_ataque (
     criatura_id BIGINT NOT NULL,
     ataque_id   BIGINT NOT NULL,
     PRIMARY KEY (criatura_id, ataque_id),
@@ -128,71 +137,57 @@ CREATE TABLE IF NOT EXISTS criatura_ataque (
     CONSTRAINT fk_cri_ata_ataque   FOREIGN KEY (ataque_id)   REFERENCES ataque (id)   ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------
--- PARTIDA
--- ---------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS partida (
-    id               BIGINT      NOT NULL AUTO_INCREMENT,
-    alias_local      VARCHAR(50) NOT NULL,
-    alias_visitante  VARCHAR(50) NOT NULL,
-    mazo_local_id    BIGINT      NOT NULL,
-    mazo_visitante_id BIGINT     NOT NULL,
-    resultado        VARCHAR(30) NULL,
-    rondas_empatadas BIGINT      NOT NULL DEFAULT 0,
-    marc_local       BIGINT      NOT NULL DEFAULT 0,
-    marc_visitante   BIGINT      NOT NULL DEFAULT 0,
-    reglas_id        BIGINT      NULL,
+CREATE TABLE partida (
+    id                BIGINT      NOT NULL AUTO_INCREMENT,
+    alias_local       VARCHAR(50) NOT NULL,
+    alias_visitante   VARCHAR(50) NOT NULL,       -- (5) entidad debe ser alias_visitante (minúscula)
+    mazo_local_id     BIGINT      NOT NULL,
+    mazo_visitante_id BIGINT      NOT NULL,
+    resultado         VARCHAR(30) NULL,
+    rondas_empatadas  BIGINT      NOT NULL DEFAULT 0,
+    marc_local        BIGINT      NOT NULL DEFAULT 0,
+    marc_visitante    BIGINT      NOT NULL DEFAULT 0,
+    reglas_id         BIGINT      NULL,
     PRIMARY KEY (id),
-    CONSTRAINT chk_partida_alias_local_len     CHECK (CHAR_LENGTH(TRIM(alias_local)) BETWEEN 3 AND 50),
-    CONSTRAINT chk_partida_alias_visitante_len CHECK (CHAR_LENGTH(TRIM(alias_visitante)) BETWEEN 3 AND 50),
-    CONSTRAINT chk_partida_rondas_empatadas    CHECK (rondas_empatadas >= 0),
-    CONSTRAINT chk_partida_marc_local          CHECK (marc_local >= 0),
-    CONSTRAINT chk_partida_marc_visitante      CHECK (marc_visitante >= 0),
-    CONSTRAINT fk_partida_mazo_local           FOREIGN KEY (mazo_local_id)     REFERENCES mazo (id),
-    CONSTRAINT fk_partida_mazo_visitante       FOREIGN KEY (mazo_visitante_id) REFERENCES mazo (id),
-    CONSTRAINT fk_partida_reglas               FOREIGN KEY (reglas_id)        REFERENCES reglas (id)
+    CONSTRAINT fk_partida_mazo_local     FOREIGN KEY (mazo_local_id)     REFERENCES mazo (id),
+    CONSTRAINT fk_partida_mazo_visitante FOREIGN KEY (mazo_visitante_id) REFERENCES mazo (id),
+    CONSTRAINT fk_partida_reglas         FOREIGN KEY (reglas_id)         REFERENCES reglas (id)
 ) ENGINE=InnoDB;
 
--- ---------------------------------------------------------------
--- RONDAS y elementos por ronda
--- ---------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS rondas (
+CREATE TABLE rondas (
     id             BIGINT NOT NULL AUTO_INCREMENT,
     numero_ronda   INT    NOT NULL,
     partida_id     BIGINT NOT NULL,
     marc_local     INT    NOT NULL DEFAULT 0,
     marc_visitante INT    NOT NULL DEFAULT 0,
     PRIMARY KEY (id),
-    CONSTRAINT chk_rondas_numero         CHECK (numero_ronda >= 1),
-    CONSTRAINT chk_rondas_marc_local     CHECK (marc_local >= 0),
-    CONSTRAINT chk_rondas_marc_visitante CHECK (marc_visitante >= 0),
-    CONSTRAINT uq_rondas_partida_numero  UNIQUE (partida_id, numero_ronda),
-    CONSTRAINT fk_rondas_partida         FOREIGN KEY (partida_id) REFERENCES partida (id) ON DELETE CASCADE
+    UNIQUE KEY uq_rondas_partida_numero (partida_id, numero_ronda),
+    CONSTRAINT fk_rondas_partida FOREIGN KEY (partida_id) REFERENCES partida (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS ronda_tablero_local (
+CREATE TABLE ronda_tablero_local (
     ronda_id            BIGINT      NOT NULL,
     criatura_id         BIGINT      NOT NULL,
     estado              VARCHAR(40) NOT NULL,
     ataque_realizado_id BIGINT      NULL,
-    INDEX idx_ronda_tablero_local_ronda (ronda_id),
-    CONSTRAINT fk_rtl_ronda   FOREIGN KEY (ronda_id)            REFERENCES rondas (id)   ON DELETE CASCADE,
+    PRIMARY KEY (ronda_id, criatura_id),          -- (6) PK añadida
+    CONSTRAINT fk_rtl_ronda    FOREIGN KEY (ronda_id)            REFERENCES rondas (id)   ON DELETE CASCADE,
     CONSTRAINT fk_rtl_criatura FOREIGN KEY (criatura_id)         REFERENCES criatura (id),
     CONSTRAINT fk_rtl_ataque   FOREIGN KEY (ataque_realizado_id) REFERENCES ataque (id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS ronda_tablero_visitante (
+CREATE TABLE ronda_tablero_visitante (
     ronda_id            BIGINT      NOT NULL,
     criatura_id         BIGINT      NOT NULL,
     estado              VARCHAR(40) NOT NULL,
     ataque_realizado_id BIGINT      NULL,
-    INDEX idx_ronda_tablero_visitante_ronda (ronda_id),
-    CONSTRAINT fk_rtv_ronda   FOREIGN KEY (ronda_id)            REFERENCES rondas (id)   ON DELETE CASCADE,
+    PRIMARY KEY (ronda_id, criatura_id),          -- (6b) PK añadida
+    CONSTRAINT fk_rtv_ronda    FOREIGN KEY (ronda_id)            REFERENCES rondas (id)   ON DELETE CASCADE,
     CONSTRAINT fk_rtv_criatura FOREIGN KEY (criatura_id)         REFERENCES criatura (id),
     CONSTRAINT fk_rtv_ataque   FOREIGN KEY (ataque_realizado_id) REFERENCES ataque (id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS ronda_baraja_local (
+CREATE TABLE ronda_baraja_local (
     ronda_id    BIGINT NOT NULL,
     criatura_id BIGINT NOT NULL,
     PRIMARY KEY (ronda_id, criatura_id),
@@ -200,13 +195,14 @@ CREATE TABLE IF NOT EXISTS ronda_baraja_local (
     CONSTRAINT fk_rbl_criatura FOREIGN KEY (criatura_id) REFERENCES criatura (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS ronda_baraja_visitante (
+CREATE TABLE ronda_baraja_visitante (
     ronda_id    BIGINT NOT NULL,
     criatura_id BIGINT NOT NULL,
     PRIMARY KEY (ronda_id, criatura_id),
     CONSTRAINT fk_rbv_ronda    FOREIGN KEY (ronda_id)    REFERENCES rondas (id)   ON DELETE CASCADE,
     CONSTRAINT fk_rbv_criatura FOREIGN KEY (criatura_id) REFERENCES criatura (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
 -- ============ DATOS SEMILLA ============
 -- 1. TIPOS
 INSERT IGNORE INTO tipo (id, nombre, url_img, estilo) VALUES 
@@ -470,3 +466,95 @@ JOIN criatura c ON c.nombre = p.cn
 JOIN ataque   a ON a.nombre IN (p.bajo, p.medio, p.alto)
 WHERE NOT EXISTS (SELECT 1 FROM criatura_ataque ca WHERE ca.criatura_id = c.id)
 ORDER BY c.id, FIELD(a.nombre, p.bajo, p.medio, p.alto);
+
+
+-- ==========================================
+-- 8c. 25 CRIATURAS "MÍNIMAS" — 1/1/1 → valor 3
+-- Respetan @Min(1): editables desde el formulario.
+-- ==========================================
+INSERT IGNORE INTO criatura
+    (id, nombre, tipo_id, nivel_ataque, nivel_defensa, vida, url_img, valor, posicion)
+VALUES
+-- Fuego (tipo 1)
+(42, 'Larva Ígnea',      1, 1, 1, 1, 'larva-ignea.webp',      3, 'ATAQUE'),
+(47, 'Chispa Errante',   1, 1, 1, 1, 'chispa-errante.webp',   3, 'ATAQUE'),
+(48, 'Ascua Fría',       1, 1, 1, 1, 'ascua-fria.webp',       3, 'ATAQUE'),
+(49, 'Pavesa Triste',    1, 1, 1, 1, 'pavesa-triste.webp',    3, 'ATAQUE'),
+(50, 'Brasa Apagada',    1, 1, 1, 1, 'brasa-apagada.webp',    3, 'ATAQUE'),
+
+-- Planta (tipo 2)
+(43, 'Brote Mustio',     2, 1, 1, 1, 'brote-mustio.webp',     3, 'ATAQUE'),
+(51, 'Semilla Yerma',    2, 1, 1, 1, 'semilla-yerma.webp',    3, 'ATAQUE'),
+(52, 'Hoja Marchita',    2, 1, 1, 1, 'hoja-marchita.webp',    3, 'ATAQUE'),
+(53, 'Raíz Podrida',     2, 1, 1, 1, 'raiz-podrida.webp',     3, 'ATAQUE'),
+(54, 'Espina Rota',      2, 1, 1, 1, 'espina-rota.webp',      3, 'ATAQUE'),
+
+-- Agua (tipo 3)
+(44, 'Gota Frágil',      3, 1, 1, 1, 'gota-fragil.webp',      3, 'ATAQUE'),
+(55, 'Charco Turbio',    3, 1, 1, 1, 'charco-turbio.webp',    3, 'ATAQUE'),
+(56, 'Rocío Amargo',     3, 1, 1, 1, 'rocio-amargo.webp',     3, 'ATAQUE'),
+(57, 'Ola Diminuta',     3, 1, 1, 1, 'ola-diminuta.webp',     3, 'ATAQUE'),
+(58, 'Burbuja Hueca',    3, 1, 1, 1, 'burbuja-hueca.webp',    3, 'ATAQUE'),
+
+-- Woke (tipo 4)
+(45, 'Chuche Rancia',    4, 1, 1, 1, 'chuche-rancia.webp',    3, 'ATAQUE'),
+(59, 'Caramelo Rancio',  4, 1, 1, 1, 'caramelo-rancio.webp',  3, 'ATAQUE'),
+(60, 'Piruleta Mohosa',  4, 1, 1, 1, 'piruleta-mohosa.webp',  3, 'ATAQUE'),
+(61, 'Chicle Usado',     4, 1, 1, 1, 'chicle-usado.webp',     3, 'ATAQUE'),
+(62, 'Regaliz Marchito', 4, 1, 1, 1, 'regaliz-marchito.webp', 3, 'ATAQUE'),
+
+-- Racista (tipo 5)
+(46, 'Motita de Lodo',   5, 1, 1, 1, 'motita-lodo.webp',      3, 'ATAQUE'),
+(63, 'Terrón Sucio',     5, 1, 1, 1, 'terron-sucio.webp',     3, 'ATAQUE'),
+(64, 'Limo Estancado',   5, 1, 1, 1, 'limo-estancado.webp',   3, 'ATAQUE'),
+(65, 'Fango Seco',       5, 1, 1, 1, 'fango-seco.webp',       3, 'ATAQUE'),
+(66, 'Cieno Pálido',     5, 1, 1, 1, 'cieno-palido.webp',     3, 'ATAQUE');
+
+-- ==========================================
+-- 9b. ATAQUES DE LAS 20 CRIATURAS EXTRA
+-- 3 ataques cada una (bajo → medio → alto por coste)
+-- ==========================================
+INSERT IGNORE INTO criatura_ataque (criatura_id, ataque_id)
+SELECT 47, id FROM ataque WHERE nombre IN ('Ascuas',      'Chispazo',      'Lanzallamas')
+UNION ALL
+SELECT 48, id FROM ataque WHERE nombre IN ('Placaje',     'Mordisco',      'Puño Trueno')
+UNION ALL
+SELECT 49, id FROM ataque WHERE nombre IN ('Arañazo',     'Tajo Umbrío',   'Bola Sombra')
+UNION ALL
+SELECT 50, id FROM ataque WHERE nombre IN ('Picotazo',    'Golpe Aéreo',   'Puya Nociva')
+
+UNION ALL
+SELECT 51, id FROM ataque WHERE nombre IN ('Latigazo',    'Hoja Afilada',  'Psíquico')
+UNION ALL
+SELECT 52, id FROM ataque WHERE nombre IN ('Latigazo',    'Viento Helado', 'Bola Sombra')
+UNION ALL
+SELECT 53, id FROM ataque WHERE nombre IN ('Placaje',     'Mordisco',      'Terremoto')
+UNION ALL
+SELECT 54, id FROM ataque WHERE nombre IN ('Picotazo',    'Hoja Afilada',  'Puya Nociva')
+
+UNION ALL
+SELECT 55, id FROM ataque WHERE nombre IN ('Burbuja',     'Pistola Agua',  'Viento Helado')
+UNION ALL
+SELECT 56, id FROM ataque WHERE nombre IN ('Burbuja',     'Golpe Aéreo',   'Psíquico')
+UNION ALL
+SELECT 57, id FROM ataque WHERE nombre IN ('Pistola Agua','Tajo Umbrío',   'Puño Trueno')
+UNION ALL
+SELECT 58, id FROM ataque WHERE nombre IN ('Burbuja',     'Viento Helado', 'Bola Sombra')
+
+UNION ALL
+SELECT 59, id FROM ataque WHERE nombre IN ('Placaje',     'Chispazo',      'Psíquico')
+UNION ALL
+SELECT 60, id FROM ataque WHERE nombre IN ('Picotazo',    'Golpe Aéreo',   'Puño Trueno')
+UNION ALL
+SELECT 61, id FROM ataque WHERE nombre IN ('Latigazo',    'Viento Helado', 'Roca Afilada')
+UNION ALL
+SELECT 62, id FROM ataque WHERE nombre IN ('Arañazo',     'Chispazo',      'Bola Sombra')
+
+UNION ALL
+SELECT 63, id FROM ataque WHERE nombre IN ('Placaje',     'Mordisco',      'Terremoto')
+UNION ALL
+SELECT 64, id FROM ataque WHERE nombre IN ('Arañazo',     'Tajo Umbrío',   'Puya Nociva')
+UNION ALL
+SELECT 65, id FROM ataque WHERE nombre IN ('Latigazo',    'Mordisco',      'Bola Sombra')
+UNION ALL
+SELECT 66, id FROM ataque WHERE nombre IN ('Placaje',     'Golpe Aéreo',   'Roca Afilada');

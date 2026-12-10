@@ -11,7 +11,7 @@ public interface ReglasUseCase {
 
     Reglas actualizar(Reglas reglasMazo);
 
-    Optional<Reglas> obtenerPorId(long id);
+    Optional<Reglas> obtenerPorId(Long id);
 
     Optional<Reglas> obtenerPorNombre(String nombre);
 

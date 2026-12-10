@@ -266,14 +266,14 @@
                                                       th:id="'sacar-carta-' + ${carta.id}" th:value="${carta.id}" />
 
                                                 <article class="carta carta-compacta"
-                                                      th:classappend="'es-' + ${#strings.toLowerCase(carta.tipo.estilo)}">
+                                                      th:classappend="${#strings.toLowerCase(carta.tipo.estilo)}">
                                                       <span class="carta-coste"><span class="solo-lectores">Coste
                                                             </span><span th:text="${carta.valor}">11</span></span>
                                                       <header class="carta-cabecera">
                                                             <h3 class="carta-nombre" th:text="${carta.nombre}">Zorro
                                                                   Solar</h3>
                                                             <span class="elemento"
-                                                                  th:classappend="'es-' + ${#strings.toLowerCase(carta.tipo.estilo)}"
+                                                                  th:classappend="${#strings.toLowerCase(carta.tipo.estilo)}"
                                                                   th:text="${carta.tipo.nombre}">Fuego</span>
                                                       </header>
                                                       <dl class="carta-atributos">

@@ -1,5 +1,6 @@
 package com.game.card.infraestructure.Controller;
 
+import com.fasterxml.jackson.databind.ser.std.StdKeySerializers.Default;
 import com.game.card.Application.UseCase.AtaqueUseCase;
 import com.game.card.Application.UseCase.CriaturaUseCase;
 import com.game.card.Application.UseCase.ImagenUseCase;
@@ -8,6 +9,7 @@ import com.game.card.Application.UseCase.TipoUseCase;
 import com.game.card.domain.model.Ataque;
 import com.game.card.domain.model.Criatura;
 import com.game.card.domain.model.Tipo;
+import com.game.card.infraestructure.validation.OnFormulario;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +23,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -97,7 +100,7 @@ public class CriaturaController {
 
     @PostMapping("/cartas/nueva")
     public String postNuevaCriatura(
-            @Valid @ModelAttribute("criatura") Criatura criatura,
+            @Validated({ Default.class, OnFormulario.class }) @ModelAttribute("criatura") Criatura criatura,
             @RequestParam(value = "imagenArchivo", required = false) MultipartFile imagenArchivo,
             @RequestParam(value = "ataque.id", required = false) Long ataqueId,
             @RequestParam(value = "ataqueMedio.id", required = false) Long ataqueMedioId,
@@ -107,7 +110,7 @@ public class CriaturaController {
             RedirectAttributes ra) {
 
         Tipo tipoReal = validarFormulario(criatura, result, ataqueId, ataqueMedioId, ataqueAltoId);
-        if (result.hasErrors()) {
+        if (result.hasErrors() || tipoReal == null) {
             return prepararFormularioConErrores(model, result);
         }
 
@@ -131,7 +134,8 @@ public class CriaturaController {
     @PostMapping("/cartas/{id}/editar")
     public String postUpdateCriatura(
             @PathVariable Long id,
-            @Valid @ModelAttribute("criatura") Criatura criatura,
+            @Validated({ Default.class,
+                    OnFormulario.class }) @ModelAttribute("criatura") Criatura criatura,
             BindingResult result,
             @RequestParam(value = "imagenArchivo", required = false) MultipartFile imagenArchivo,
             @RequestParam(value = "ataque.id", required = false) Long ataqueId,
@@ -142,7 +146,7 @@ public class CriaturaController {
 
         criatura.setId(id);
         Tipo tipoReal = validarFormulario(criatura, result, ataqueId, ataqueMedioId, ataqueAltoId);
-        if (result.hasErrors()) {
+        if (result.hasErrors() || tipoReal == null) {
             return prepararFormularioConErrores(model, result);
         }
 
@@ -176,7 +180,7 @@ public class CriaturaController {
         return "redirect:/cartas";
     }
 
-    @PostMapping("/mazo/{id}/eliminar")
+    @PostMapping("/cartas/{id}/eliminar")
     public String deleteCriatura(@PathVariable Long id, RedirectAttributes ra) {
         try {
             Criatura eliminada = criaturaService.obtenerPorId(id)
