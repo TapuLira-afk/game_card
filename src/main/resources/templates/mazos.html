@@ -37,6 +37,14 @@
         <div class="encabezado-acciones">
           <a class="boton boton-principal" th:href="@{/mazo/nueva}">Nuevo mazo</a>
         </div>
+        <div class="aviso aviso-exito" role="status" th:if="${mensajeExito}">
+          <strong>Operación correcta</strong>
+          <p th:text="${mensajeExito}"></p>
+        </div>
+        <div class="aviso aviso-error" role="alert" th:if="${mensajeError}">
+          <strong>No se ha podido completar la operación</strong>
+          <p th:text="${mensajeError}"></p>
+        </div>
       </div>
 
       <!-- SELECTOR DE REGLAS (Envía un GET para recargar la vista con las nuevas reglas) -->
@@ -114,7 +122,7 @@
             <div class="mazo-pie">
               <!-- Aquí pasamos el ID del mazo para que el controlador sepa cuál editar/borrar -->
               <a class="boton boton-peq" th:href="@{/mazo/{id}/editar(id=${mazo.id})}">Editar</a>
-              <form th:action="@{/mazo/{id}/eliminar(id=${mazo.id})}" method="post">
+              <form th:action="@{/mazos/{id}/eliminar(id=${mazo.id})}" method="post">
                 <button class="boton boton-peq boton-peligro" type="submit">Eliminar</button>
               </form>
             </div>
