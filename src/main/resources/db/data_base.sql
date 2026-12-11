@@ -19,8 +19,6 @@ DROP TABLE IF EXISTS ronda_tablero_local;
 DROP TABLE IF EXISTS rondas;
 DROP TABLE IF EXISTS partida;
 DROP TABLE IF EXISTS mazo_criatura;
-DROP TABLE IF EXISTS criatura_ataque;     -- ✅ se mantiene por idempotencia (limpieza)
-DROP TABLE IF EXISTS ataque;              -- ✅ se mantiene por idempotencia (limpieza)
 DROP TABLE IF EXISTS criatura;
 DROP TABLE IF EXISTS mazo;
 DROP TABLE IF EXISTS reglas_elementos;
