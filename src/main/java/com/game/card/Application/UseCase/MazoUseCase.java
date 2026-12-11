@@ -31,4 +31,6 @@ public interface MazoUseCase {
 
     Optional<Mazo> elegirMazoBotIdoneo(Mazo mazo);
 
+    void ramdomizarMazo(Mazo mazo);
+
 }

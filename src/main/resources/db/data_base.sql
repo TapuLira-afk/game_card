@@ -72,6 +72,7 @@ CREATE TABLE reglas (
     coste_total      BIGINT       NOT NULL,
     rondas           BIGINT       NOT NULL,
     estamina         BIGINT       NOT NULL,
+    numero_cartas         BIGINT       NOT NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uq_reglas_nombre (nombre)          -- (2) para que el service no cree duplicados
 ) ENGINE=InnoDB;

@@ -1,6 +1,7 @@
 package com.game.card.Application.Service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -8,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
@@ -243,5 +245,9 @@ public class MazoService implements MazoUseCase {
                 .filter(mb -> prefijosBots.stream()
                         .anyMatch(p -> mb.getNombre().toLowerCase().startsWith(p)))
                 .toList();
+    }
+
+    public void ramdomizarMazo(Mazo mazo) {
+        Collections.shuffle(mazo.getEquipo());
     }
 }

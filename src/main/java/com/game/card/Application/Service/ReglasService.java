@@ -80,6 +80,7 @@ public class ReglasService implements ReglasUseCase {
         reglas.setCosteTotal(100L);
         reglas.setElementosCriatura(generarNumsElementos(2));
         reglas.setRondas(3L);
+        reglas.setNumCartas(3L);
 
         return reglasMazoRepository.save(reglas);
     }
@@ -96,6 +97,7 @@ public class ReglasService implements ReglasUseCase {
         reglas.setCosteTotal(150L);
         reglas.setElementosCriatura(generarNumsElementos(2));
         reglas.setRondas(5L);
+        reglas.setNumCartas(4L);
 
         return reglasMazoRepository.save(reglas);
     }
@@ -112,6 +114,7 @@ public class ReglasService implements ReglasUseCase {
         reglas.setCosteTotal(200L);
         reglas.setElementosCriatura(generarNumsElementos(3));
         reglas.setRondas(10L);
+        reglas.setNumCartas(5L);
 
         return reglasMazoRepository.save(reglas);
     }
