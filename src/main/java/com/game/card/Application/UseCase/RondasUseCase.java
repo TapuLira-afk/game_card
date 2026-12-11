@@ -22,4 +22,8 @@ public interface RondasUseCase {
     List<Rondas> obtenerPorPartida(long partidaId);
 
     Rondas montarRonda(Mazo mazoBot, Mazo mazoJugador, Reglas reglas, int numRonda);
+
+    void seleccionarCriaturaBot(Rondas ronda);
+
+    void simularRonda(Rondas rondas);
 }

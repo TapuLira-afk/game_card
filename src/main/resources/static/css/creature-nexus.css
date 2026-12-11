@@ -687,9 +687,9 @@ button {
 }
 
 .carta-nombre {
-  margin: 0;
-  font-size: 19px;
-  line-height: 1.05;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .carta-cabecera .elemento {
@@ -3011,4 +3011,9 @@ button {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px 10px;
   }
+}
+
+.pantalla-combate .area-combate>.zona:only-child {
+  grid-column: 1 / -1;
+  max-width: 720px;
 }

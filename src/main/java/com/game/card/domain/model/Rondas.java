@@ -1,7 +1,9 @@
 package com.game.card.domain.model;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -16,6 +18,7 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -43,20 +46,29 @@ public class Rondas {
     @NotNull(message = "La ronda debe pertenecer a una partida")
     private Partida partida;
 
-    @ElementCollection
-    @CollectionTable(name = "ronda_tablero_local", joinColumns = @JoinColumn(name = "ronda_id"))
-    private List<Criatura> tableroLocal = new ArrayList<>();
+    @ManyToMany
+    @JoinTable(name = "ronda_tablero_local", joinColumns = @JoinColumn(name = "ronda_id"), inverseJoinColumns = @JoinColumn(name = "criatura_id"))
+    private Set<Criatura> tableroLocal = new LinkedHashSet<>();
 
-    @ElementCollection
-    @CollectionTable(name = "ronda_tablero_visitante", joinColumns = @JoinColumn(name = "ronda_id"))
-    private List<Criatura> tableroVisitante = new ArrayList<>();
+    @ManyToMany
+    @JoinTable(name = "ronda_tablero_visitante", joinColumns = @JoinColumn(name = "ronda_id"), inverseJoinColumns = @JoinColumn(name = "criatura_id"))
+    private Set<Criatura> tableroVisitante = new LinkedHashSet<>();
 
     @ManyToMany
     @JoinTable(name = "ronda_baraja_local", joinColumns = @JoinColumn(name = "ronda_id"), inverseJoinColumns = @JoinColumn(name = "criatura_id"))
-    private List<Criatura> barajaLocal = new ArrayList<>();
+    private Set<Criatura> barajaLocal = new LinkedHashSet<>();
+
     @ManyToMany
     @JoinTable(name = "ronda_baraja_visitante", joinColumns = @JoinColumn(name = "ronda_id"), inverseJoinColumns = @JoinColumn(name = "criatura_id"))
-    private List<Criatura> barajaVisitante = new ArrayList<>();
+    private Set<Criatura> barajaVisitante = new LinkedHashSet<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "criatura_seleccionada_local_id")
+    private Criatura criaturaSeleccionadaLocal;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "criatura_seleccionada_visitante_id")
+    private Criatura criaturaSeleccionadaVisitante;
 
     @Column(name = "marc_local", nullable = false)
     @Min(value = 0, message = "El marcador local de la ronda no puede ser negativo")
@@ -65,5 +77,4 @@ public class Rondas {
     @Column(name = "marc_visitante", nullable = false)
     @Min(value = 0, message = "El marcador visitante de la ronda no puede ser negativo")
     private int marcVisitante;
-
 }

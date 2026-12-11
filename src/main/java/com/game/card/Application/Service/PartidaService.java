@@ -12,6 +12,7 @@ import com.game.card.Application.UseCase.PartidaUseCase;
 import com.game.card.domain.exception.ResourceNotFoundException;
 import com.game.card.domain.model.Partida;
 import com.game.card.domain.model.Rondas;
+import com.game.card.domain.value_object.Resultado;
 import com.game.card.infraestructure.repository.PartidaRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -41,7 +42,7 @@ public class PartidaService implements PartidaUseCase {
         if (partida == null) {
             throw new ResourceNotFoundException("Partida");
         }
-        validarExiste(partida.getId());
+
         return partidaRepository.save(partida);
     }
 
@@ -60,14 +61,23 @@ public class PartidaService implements PartidaUseCase {
                 .orElseThrow(() -> new ResourceNotFoundException("Partida", id));
     }
 
-    public Map<Long, String> progresoPartida(Partida partida) {
-        if (partida == null || partida.getRondas() == null) {
+    public Map<Integer, String> progresoPartida(Partida partida) {
+        if (partida == null || partida.getReglas() == null) {
             return Collections.emptyMap();
         }
 
-        Map<Long, String> progreso = new LinkedHashMap<>();
-        for (Rondas ronda : partida.getRondas()) {
-            progreso.put(ronda.getId(), describirRonda(ronda));
+        int total = partida.getReglas().getRondas().intValue();
+        List<Rondas> rondas = partida.getRondas() == null ? List.of() : partida.getRondas();
+
+        Map<Integer, String> progreso = new LinkedHashMap<>();
+        for (int n = 1; n <= total; n++) {
+            final int numero = n;
+            String estado = rondas.stream()
+                    .filter(r -> r.getNumeroRonda() == numero)
+                    .findFirst()
+                    .map(this::describirRonda)
+                    .orElse("Pendiente");
+            progreso.put(n, estado);
         }
         return progreso;
     }
@@ -91,4 +101,47 @@ public class PartidaService implements PartidaUseCase {
         return "empate";
     }
 
+    public void calcularResultado(Partida partida) {
+        List<Rondas> jugadas = partida.getRondas().stream()
+                .filter(r -> r.getCriaturaSeleccionadaLocal() != null
+                        && r.getCriaturaSeleccionadaVisitante() != null)
+                .toList();
+
+        long victoriasLocal = jugadas.stream().filter(r -> r.getMarcLocal() > r.getMarcVisitante()).count();
+        long victoriasVisitante = jugadas.stream().filter(r -> r.getMarcVisitante() > r.getMarcLocal()).count();
+        long empates = jugadas.stream().filter(r -> r.getMarcLocal() == r.getMarcVisitante()).count();
+
+        partida.setMarcLocal(victoriasLocal);
+        partida.setMarcVisitante(victoriasVisitante);
+        partida.setRondasEmpatadas(empates);
+
+        partida.setResultado(victoriasLocal > victoriasVisitante ? Resultado.VICTORIA_LOCAL
+                : victoriasVisitante > victoriasLocal ? Resultado.VICTORIA_VISITANTE
+                        : Resultado.EMPATE);
+    }
+
+    public void abandonarPartida(Partida partida) {
+        if (partida == null || partida.getRondas() == null)
+            return;
+
+        for (Rondas ronda : partida.getRondas()) {
+            boolean jugada = ronda.getCriaturaSeleccionadaLocal() != null
+                    && ronda.getCriaturaSeleccionadaVisitante() != null;
+            if (jugada)
+                continue;
+
+            ronda.setMarcLocal(0);
+            ronda.setMarcVisitante(1);
+
+        }
+
+        calcularResultado(partida);
+    }
+
+    @Override
+    public List<Partida> obtenerTerminadas(Long tipo) {
+        return tipo == null
+                ? partidaRepository.findTerminadas()
+                : partidaRepository.findTerminadasPorTipo(tipo);
+    }
 }

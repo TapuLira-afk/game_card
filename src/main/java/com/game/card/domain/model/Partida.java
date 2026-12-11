@@ -1,12 +1,12 @@
 package com.game.card.domain.model;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import com.game.card.domain.value_object.Resultado;
 
 import jakarta.persistence.*;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -65,4 +65,13 @@ public class Partida {
     @JoinColumn(name = "reglas_id", referencedColumnName = "id")
     private Reglas reglas;
 
+    @Column(nullable = false, updatable = false, name = "fecha")
+    private LocalDateTime fecha;
+
+    @PrePersist
+    void alCrear() {
+        if (fecha == null) {
+            fecha = LocalDateTime.now();
+        }
+    }
 }

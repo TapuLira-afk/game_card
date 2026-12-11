@@ -1,21 +1,23 @@
 package com.game.card.Application.Service;
 
+import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.concurrent.ThreadLocalRandom;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.game.card.Application.UseCase.RondasUseCase;
 import com.game.card.domain.exception.ResourceNotFoundException;
+import com.game.card.domain.model.Criatura;
 import com.game.card.domain.model.Mazo;
-import com.game.card.domain.model.Partida;
 import com.game.card.domain.model.Reglas;
 import com.game.card.domain.model.Rondas;
+import com.game.card.domain.value_object.Danos;
+import com.game.card.domain.value_object.Posicion;
 import com.game.card.infraestructure.repository.RondasRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -24,6 +26,12 @@ import lombok.RequiredArgsConstructor;
 @Transactional
 @RequiredArgsConstructor
 public class RondasService implements RondasUseCase {
+    private static final double MULT_SUPEREFICAZ = 1.5;
+    private static final double MULT_DEBIL = 0.5;
+    private static final double MULT_NEUTRAL = 1.0;
+    private static final double MULT_DEFENSA_POSICION = 2.0;
+    private static final double MULT_ATAQUE_DEFENSA = 0.5;
+    private static final int MAX_TURNOS = 100;
 
     private final RondasRepository rondasRepository;
 
@@ -75,16 +83,111 @@ public class RondasService implements RondasUseCase {
 
     public Rondas montarRonda(Mazo mazoBot, Mazo mazoJugador, Reglas reglas, int numRonda) {
         Rondas ronda = new Rondas();
-        ronda.setBarajaLocal(mazoJugador.getEquipo());
-        ronda.setBarajaVisitante(mazoBot.getEquipo());
-        ronda.setNumeroRonda(numRonda + 1);
+        ronda.setNumeroRonda(numRonda);
 
-        for (int i = 0; i < reglas.getNumCartas(); i++) {
-            ronda.getTableroLocal().add(i, ronda.getBarajaLocal().get(i));
-            ronda.getBarajaVisitante().add(i, ronda.getBarajaVisitante().get(i));
+        List<Criatura> barajaLocal = new ArrayList<>(mazoJugador.getEquipo());
+        List<Criatura> barajaVisitante = new ArrayList<>(mazoBot.getEquipo());
+
+        Collections.shuffle(barajaLocal);
+        Collections.shuffle(barajaVisitante);
+
+        int maxCartas = reglas.getNumCartas().intValue();
+
+        for (int i = 0; i < maxCartas && !barajaLocal.isEmpty(); i++) {
+            ronda.getTableroLocal().add(barajaLocal.remove(0));
         }
+        for (int i = 0; i < maxCartas && !barajaVisitante.isEmpty(); i++) {
+            ronda.getTableroVisitante().add(barajaVisitante.remove(0));
+        }
+
+        ronda.getBarajaLocal().addAll(barajaLocal);
+        ronda.getBarajaVisitante().addAll(barajaVisitante);
 
         return ronda;
     }
 
+    public void seleccionarCriaturaBot(Rondas ronda) {
+        List<Criatura> tablero = new ArrayList<>(ronda.getTableroVisitante());
+        if (tablero.isEmpty()) {
+            return;
+        }
+        Criatura elegida = tablero.get(ThreadLocalRandom.current().nextInt(tablero.size()));
+        ronda.setCriaturaSeleccionadaVisitante(elegida);
+    }
+
+    public void simularRonda(Rondas rondas) {
+        rondas.setMarcLocal(0);
+        rondas.setMarcVisitante(0);
+
+        Criatura local = rondas.getCriaturaSeleccionadaLocal();
+        Criatura visitante = rondas.getCriaturaSeleccionadaVisitante();
+        if (local == null || visitante == null) {
+            return;
+        }
+
+        int vidaLocal = local.getVida().intValue();
+        int vidaVisitante = visitante.getVida().intValue();
+        Danos danos = calcularDanosPorTurno(local, visitante);
+
+        int turnos = 0;
+        while (vidaLocal > 0 && vidaVisitante > 0 && turnos < MAX_TURNOS) {
+            vidaLocal = Math.max(0, vidaLocal - danos.aLocal());
+            vidaVisitante = Math.max(0, vidaVisitante - danos.aVisitante());
+            turnos++;
+        }
+
+        boolean localVivo = vidaLocal > 0;
+        boolean visitanteVivo = vidaVisitante > 0;
+
+        if (localVivo && !visitanteVivo) {
+            rondas.setMarcLocal(1);
+        } else if (visitanteVivo && !localVivo) {
+            rondas.setMarcVisitante(1);
+        }
+    }
+
+    private Danos calcularDanosPorTurno(Criatura local, Criatura visitante) {
+        int danoVisitanteALocal = (int) (visitante.getNivelAtaque() * calcularDaño(visitante, local));
+        int danoLocalAVisitante = (int) (local.getNivelAtaque() * calcularDaño(local, visitante));
+
+        if (visitante.getPosicion() == Posicion.DEFENSA) {
+            danoVisitanteALocal = (int) (danoVisitanteALocal * MULT_ATAQUE_DEFENSA);
+        }
+        if (local.getPosicion() == Posicion.DEFENSA) {
+            danoLocalAVisitante = (int) (danoLocalAVisitante * MULT_ATAQUE_DEFENSA);
+        }
+
+        int recibidoLocal = Math.max(0, danoVisitanteALocal - (int) defensaEfectiva(local));
+        int recibidoVisitante = Math.max(0, danoLocalAVisitante - (int) defensaEfectiva(visitante));
+
+        return new Danos(recibidoLocal, recibidoVisitante);
+    }
+
+    private double calcularDaño(Criatura atacante, Criatura defensor) {
+        if (atacante == null || defensor == null || atacante.getTipo() == null) {
+            return MULT_NEUTRAL;
+        }
+
+        Long idTipoDefensor = defensor.getTipo() != null ? defensor.getTipo().getId() : null;
+
+        boolean esEfectivo = atacante.getTipo().getEfectividades() != null
+                && atacante.getTipo().getEfectividades().stream()
+                        .anyMatch(t -> Objects.equals(t.getId(), idTipoDefensor));
+        if (esEfectivo) {
+            return MULT_SUPEREFICAZ;
+        }
+
+        boolean esDebil = atacante.getTipo().getDebilidades() != null
+                && atacante.getTipo().getDebilidades().stream()
+                        .anyMatch(t -> Objects.equals(t.getId(), idTipoDefensor));
+        return esDebil ? MULT_DEBIL : MULT_NEUTRAL;
+    }
+
+    private double defensaEfectiva(Criatura c) {
+        double defensa = c.getNivelDefensa();
+        if (c.getPosicion() == Posicion.DEFENSA) {
+            defensa *= MULT_SUPEREFICAZ * MULT_DEFENSA_POSICION;
+        }
+        return defensa;
+    }
 }

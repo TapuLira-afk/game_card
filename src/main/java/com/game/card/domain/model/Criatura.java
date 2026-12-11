@@ -95,6 +95,6 @@ public class Criatura {
 
     private void recalcularValor() {
         long v = this.vida == null ? 0L : this.vida;
-        this.valor = (long) this.nivelAtaque + this.nivelDefensa + v;
+        this.valor = (long) ((this.nivelAtaque + this.nivelDefensa + v) / 3);
     }
 }

@@ -117,12 +117,21 @@ public class MazoService implements MazoUseCase {
     private List<Criatura> generarEquipo(Reglas reglas, String tipoMazo) {
         List<Criatura> equipo = new ArrayList<>();
         Set<Long> idsExcluidos = new HashSet<>();
-        long gastoDividido = reglas.getCosteTotal() / tipoService.contarTodos();
+
+        long maxCartas = reglas.getCartasDistintas() != null
+                ? reglas.getCartasDistintas()
+                : Long.MAX_VALUE;
 
         List<CosteTipo> costeTipos = reglas.getElementosCriatura().stream()
-                .map(ec -> new CosteTipo(ec.tipo(),
-                        gastoDividido, ec.numero()))
+                .map(ec -> new CosteTipo(
+                        ec.tipo(),
+                        reglas.getCosteTotal() / reglas.getElementosCriatura().size(),
+                        ec.numero()))
                 .toList();
+
+        if (costeTipos.isEmpty()) {
+            return equipo;
+        }
 
         long costeTotalNoGastado = 0;
 
@@ -130,9 +139,8 @@ public class MazoService implements MazoUseCase {
             long gastado = 0L;
             long minimo = ct.minimo();
 
-            for (int i = 0; i < minimo; i++) {
+            for (int i = 0; i < minimo && equipo.size() < maxCartas; i++) {
                 int restantes = (int) (minimo - i);
-
                 long valorMax = (ct.costeTotal() - gastado) / restantes;
 
                 Optional<Criatura> c = obtenerMayorCriaturaPorStat(
@@ -142,7 +150,6 @@ public class MazoService implements MazoUseCase {
                     break;
 
                 Criatura criatura = c.get();
-
                 if (!idsExcluidos.add(criatura.getId()))
                     continue;
 
@@ -153,7 +160,7 @@ public class MazoService implements MazoUseCase {
             costeTotalNoGastado += Math.max(0, ct.costeTotal() - gastado);
         }
 
-        while (costeTotalNoGastado > 0) {
+        while (costeTotalNoGastado > 0 && equipo.size() < maxCartas) {
             Optional<Criatura> extra = obtenerMayorCriaturaPorStat(
                     tipoMazo, new ArrayList<>(idsExcluidos), null, costeTotalNoGastado);
 
@@ -163,7 +170,6 @@ public class MazoService implements MazoUseCase {
             Criatura c = extra.get();
             if (c.getValor() > costeTotalNoGastado)
                 break;
-
             if (!idsExcluidos.add(c.getId()))
                 break;
 

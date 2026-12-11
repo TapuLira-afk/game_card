@@ -171,7 +171,6 @@
               <li>Cartas distintas <strong th:text="${regla.cartasDistintas}">8</strong></li>
               <li>Coste máximo <strong th:text="${regla.costeTotal}">100</strong></li>
               <li>Rondas <strong th:text="${regla.rondas}">5</strong></li>
-              <li>Estamina <strong th:text="${regla.estamina}">100</strong></li>
               <li th:each="elemento : ${regla.elementosCriatura}">
                 <span class="elemento" th:classappend="${#strings.toLowerCase(elemento.tipo.estilo)}"
                   th:text="${elemento.tipo.nombre}">Fuego</span>

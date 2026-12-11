@@ -1,8 +1,7 @@
 package com.game.card.infraestructure.Controller;
 
-import com.game.card.Application.Service.RondasService;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import org.springframework.validation.Validator;
@@ -24,10 +23,10 @@ import com.game.card.domain.model.Partida;
 import com.game.card.domain.model.Reglas;
 import com.game.card.domain.model.Rondas;
 
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequiredArgsConstructor
@@ -38,6 +37,8 @@ public class PartidaController {
         private final ReglasUseCase reglasService;
         private final MazoUseCase mazoService;
         private final Validator validator;
+
+        // ==================== GET ====================
 
         @GetMapping("/nueva-partida")
         public String getNuevaPartida(Model model) {
@@ -55,6 +56,89 @@ public class PartidaController {
 
                 return "nueva-partida";
         }
+
+        @GetMapping("/historial")
+        public String getHistorial(@RequestParam(required = false) Long tipo, Model model) {
+                Long filtro = (tipo != null && List.of(3L, 5L, 7L).contains(tipo)) ? tipo : null;
+
+                model.addAttribute("partidas", partidaService.obtenerTerminadas(filtro));
+                model.addAttribute("tipo", filtro);
+                return "historial";
+        }
+
+        @GetMapping("/combate/{id}")
+        public String getCombate(@PathVariable Long id, Model model, RedirectAttributes redirectAttrs) {
+
+                Optional<Partida> optPartida = partidaService.obtenerPorId(id);
+                if (optPartida.isEmpty()) {
+                        redirectAttrs.addFlashAttribute("error", "Partida no encontrada.");
+                        return "redirect:/nueva-partida";
+                }
+                Partida partida = optPartida.get();
+
+                Reglas reglas = partida.getReglas();
+                if (reglas == null) {
+                        redirectAttrs.addFlashAttribute("error", "La partida no tiene reglas asociadas.");
+                        return "redirect:/nueva-partida";
+                }
+
+                List<Rondas> todas = partida.getRondas() == null ? new ArrayList<>() : partida.getRondas();
+
+                List<Rondas> jugadas = todas.stream()
+                                .filter(r -> r.getCriaturaSeleccionadaLocal() != null
+                                                && r.getCriaturaSeleccionadaVisitante() != null)
+                                .toList();
+
+                if (jugadas.size() >= reglas.getRondas()) {
+                        return "redirect:/combate/" + id + "/resultado";
+                }
+
+                Rondas rondaAnterior = jugadas.isEmpty() ? null : jugadas.get(jugadas.size() - 1);
+
+                // Ronda pendiente: se reutiliza si existe (evita cambiar la mano al recargar)
+                Rondas ronda = todas.stream()
+                                .filter(r -> r.getCriaturaSeleccionadaLocal() == null)
+                                .findFirst()
+                                .orElse(null);
+
+                if (ronda == null) {
+                        ronda = rondasService.montarRonda(
+                                        partida.getVisitante(), partida.getLocal(), reglas, jugadas.size() + 1);
+                        ronda.setPartida(partida);
+                        ronda = rondasService.crear(ronda); // devuelve la ronda con id
+                }
+
+                model.addAttribute("partida", partida);
+                model.addAttribute("reglas", reglas);
+                model.addAttribute("ronda", ronda);
+                model.addAttribute("progresoPartida", partidaService.progresoPartida(partida));
+                model.addAttribute("rondaAnterior", rondaAnterior);
+                model.addAttribute("numRonda", ronda.getNumeroRonda());
+                model.addAttribute("numDescarta", jugadas.size());
+                model.addAttribute("numTablero", ronda.getTableroLocal().size());
+                model.addAttribute("numBaraja", ronda.getBarajaLocal().size());
+
+                return "combate";
+        }
+
+        @GetMapping("/combate/{id}/resultado")
+        public String getResultado(@PathVariable("id") Long id,
+                        Model model,
+                        RedirectAttributes redirectAttrs) {
+
+                Partida partida = partidaService.obtenerPorId(id).orElse(null);
+                if (partida == null) {
+                        redirectAttrs.addFlashAttribute("error", "Partida no encontrada.");
+                        return "redirect:/nueva-partida";
+                }
+
+                model.addAttribute("partida", partida);
+                model.addAttribute("reglas", partida.getReglas());
+                model.addAttribute("resultado", partida.getResultado());
+                return "resultado";
+        }
+
+        // ==================== POST ====================
 
         @PostMapping("/nueva-partida")
         public String postNuevaPartida(@ModelAttribute("partida") Partida partida,
@@ -118,69 +202,89 @@ public class PartidaController {
                 return "redirect:/combate/" + guardada.getId();
         }
 
-        @GetMapping("/historial")
-        public String getMethod() {
-                return "historial";
-        }
-
-        @GetMapping("/combate/{id}")
-        public String getCombate(@PathVariable Long id, BindingResult result, Model model) {
-                Rondas rondaAnterior = new Rondas();
-                Optional<Partida> partida = partidaService.obtenerPorId(id);
-                if (partida.isEmpty()) {
-                        result.reject("partida", "Partida no encontrada.");
-                        return "redirect:nueva-partida";
-                }
-
-                Reglas reglas = partida.get().getReglas().getNombre().isBlank()
-                                ? reglasService.obtenerPorId(partida.get().getReglas().getId()).get()
-                                : partida.get().getReglas();
-                if (Objects.isNull(reglas)) {
-                        result.reject("partida", "Partida no encontrada.");
-                        return "redirect:nueva-partida";
-                }
-                int numRondas = partida.get().getRondas().size();
-                Rondas ronda = rondasService.montarRonda(partida.get().getVisitante(),
-                                partida.get().getLocal(), reglas, numRondas);
-
-                try {
-                        rondaAnterior = partida.get().getRondas().get(numRondas - 1);
-                } catch (ArrayIndexOutOfBoundsException e) {
-                        rondaAnterior = null;
-                }
-
-                partida.get().getRondas().add(ronda);
-                Map<Long, String> progresoPartida = partidaService.progresoPartida(partida.get());
-
-                model.addAttribute("partida", partida.get());
-                model.addAttribute("reglas", reglas);
-                model.addAttribute("ronda", ronda);
-                model.addAttribute("progresoPartida", progresoPartida);
-                model.addAttribute("rondaAnterior", rondaAnterior);
-                model.addAttribute("numRonda", numRondas);
-                model.addAttribute("numDescarta", ronda.getBarajaLocal().size() - ronda.getTableroLocal().size());
-                model.addAttribute("numTablero", ronda.getTableroLocal().size());
-                model.addAttribute("numBaraja", ronda.getBarajaLocal().size());
-
-                return "combate";
-        }
-
         @PostMapping("/combate/{id}")
-        public String postCombate(@PathVariable Long id, @Valid @ModelAttribute("partida") Partida partida,
-                        BindingResult result, Model model) {
+        public String postCombate(@PathVariable("id") Long id,
+                        @RequestParam(required = false) Long idRonda,
+                        @RequestParam(required = false) Long idCriatura,
+                        RedirectAttributes redirectAttrs) {
 
-                if (Objects.isNull(partida) || result.hasErrors()) {
-                        result.reject("partida", "Partida no encontrada.");
+                if (idRonda == null || idCriatura == null) {
+                        redirectAttrs.addFlashAttribute("error", "Faltan datos del combate.");
                         return "redirect:/combate/" + id;
                 }
 
+                Partida partida = partidaService.obtenerPorId(id).orElse(null);
+                if (partida == null) {
+                        redirectAttrs.addFlashAttribute("error", "Partida no encontrada.");
+                        return "redirect:/nueva-partida";
+                }
+
+                Rondas ronda = partida.getRondas().stream()
+                                .filter(r -> Objects.equals(r.getId(), idRonda))
+                                .findFirst()
+                                .orElse(null);
+                if (ronda == null) {
+                        redirectAttrs.addFlashAttribute("error", "Ronda no encontrada.");
+                        return "redirect:/combate/" + id;
+                }
+
+                if (ronda.getCriaturaSeleccionadaLocal() != null
+                                && ronda.getCriaturaSeleccionadaVisitante() != null) {
+                        redirectAttrs.addFlashAttribute("error", "La ronda ya está jugada.");
+                        return "redirect:/combate/" + id;
+                }
+
+                Criatura criatura = ronda.getTableroLocal().stream()
+                                .filter(c -> Objects.equals(c.getId(), idCriatura))
+                                .findFirst()
+                                .orElse(null);
+                if (criatura == null) {
+                        redirectAttrs.addFlashAttribute("error", "Criatura no encontrada.");
+                        return "redirect:/combate/" + id;
+                }
+
+                ronda.setCriaturaSeleccionadaLocal(criatura);
+                rondasService.seleccionarCriaturaBot(ronda);
+                rondasService.simularRonda(ronda);
+                rondasService.actualizar(ronda);
+
+                if (ronda.getMarcLocal() > ronda.getMarcVisitante()) {
+                        partida.setMarcLocal(partida.getMarcLocal() + 1);
+                } else if (ronda.getMarcVisitante() > ronda.getMarcLocal()) {
+                        partida.setMarcVisitante(partida.getMarcVisitante() + 1);
+                } else {
+                        partida.setRondasEmpatadas(partida.getRondasEmpatadas() + 1);
+                }
+
+                Long totalRondas = partida.getReglas() != null ? partida.getReglas().getRondas() : null;
+                if (totalRondas != null && ronda.getNumeroRonda() >= totalRondas.intValue()) {
+                        partidaService.calcularResultado(partida);
+                        partidaService.actualizar(partida);
+                        return "redirect:/combate/" + id + "/resultado";
+                }
+
+                partidaService.actualizar(partida);
                 return "redirect:/combate/" + id;
         }
 
-        @GetMapping("/resultado")
-        public String getResultado() {
-                return "resultado";
+        @PostMapping("/combate/{id}/abandonar")
+        public String postAbandonar(@PathVariable("id") Long id, RedirectAttributes redirectAttrs) {
+                Partida partida = partidaService.obtenerPorId(id).orElse(null);
+                if (partida == null) {
+                        redirectAttrs.addFlashAttribute("error", "Partida no encontrada.");
+                        return "redirect:/nueva-partida";
+                }
+                try {
+                        partidaService.abandonarPartida(partida);
+                        partidaService.actualizar(partida);
+                } catch (Exception e) {
+                        redirectAttrs.addFlashAttribute("error", "No se puede abandonar la partida.");
+                        return "redirect:/combate/" + id;
+                }
+                return "redirect:/combate/" + id + "/resultado";
         }
+
+        // ==================== HELPERS ====================
 
         private List<Reglas> obtenerReglas() {
                 return List.of(
@@ -196,7 +300,7 @@ public class PartidaController {
                                                 .noneMatch(p -> mb.getNombre().toLowerCase().startsWith(p)))
                                 .toList();
 
-                model.addAttribute("reglas", obtenerReglas());
+                model.addAttribute("reglas", reglasService == null ? List.of() : obtenerReglas());
                 model.addAttribute("mazos", mazosUsuario);
         }
 

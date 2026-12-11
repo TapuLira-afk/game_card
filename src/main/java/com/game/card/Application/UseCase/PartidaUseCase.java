@@ -18,6 +18,12 @@ public interface PartidaUseCase {
 
     List<Partida> obtenerTodos();
 
-    Map<Long, String> progresoPartida(Partida partida);
+    Map<Integer, String> progresoPartida(Partida partida);
+
+    void calcularResultado(Partida partida);
+
+    void abandonarPartida(Partida partida);
+
+    List<Partida> obtenerTerminadas(Long tipo);
 
 }
