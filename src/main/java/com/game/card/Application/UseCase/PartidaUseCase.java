@@ -1,6 +1,7 @@
 package com.game.card.Application.UseCase;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import com.game.card.domain.model.Partida;
@@ -16,5 +17,7 @@ public interface PartidaUseCase {
     Optional<Partida> obtenerPorId(Long id);
 
     List<Partida> obtenerTodos();
+
+    Map<Long, String> progresoPartida(Partida partida);
 
 }

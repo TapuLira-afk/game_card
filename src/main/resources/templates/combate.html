@@ -33,7 +33,8 @@
             <div class="contenedor">
                   <div class="encabezado">
                         <div>
-                              <h1>Ronda 2 de 5</h1>
+                              <h1>Ronda <strong th:text="${numRonda}">0</strong> de <strong
+                                          th:text="${reglas.rondas}">0</strong></h1>
                               <p>Elige una carta de tu mano para disputar la siguiente ronda. El ordenador jugar&aacute;
                                     una carta de su mazo.</p>
                         </div>
@@ -41,27 +42,32 @@
                   <!-- Estado ilustrativo tras la primera ronda. -->
                   <section aria-label="Marcador" class="tablero marcador-partida">
                         <div class="contrincante">
-                              <strong>Alex</strong>
-                              <span>Viajeros del Alba</span>
+                              <strong th:text="${partida.aliasLocal}">Alex</strong>
+                              <span th:text="${partida.local.nombre}">Viajeros del Alba</span>
                         </div>
-                        <div aria-label="Alex 1, ordenador 0" class="marcador">
-                              <span>1</span><span aria-hidden="true"
-                                    class="marcador-separador">&ndash;</span><span>0</span>
+                        <div aria-label="${partida.aliasLocal} +  ' ' + ${ronda.marcLocal} ', ' ${partida.aliasVisitante} +  ' ' + ${ronda.marcVisitante}"
+                              class="marcador">
+                              <span th:text="${ronda.marcLocal}">1</span><span aria-hidden="true"
+                                    class="marcador-separador">&ndash;</span><span
+                                    th:text="${ronda.marcVisitante}">0</span>
                         </div>
                         <div class="contrincante contrincante-derecha">
-                              <strong>Ordenador</strong>
-                              <span>Furia Elemental</span>
+                              <strong th:text="${partida.aliasVisitante}">Ordenador</strong>
+                              <span th:text="${partida.visitante.nombre}">Furia Elemental</span>
                         </div>
                         <!-- Maqueta de una partida de 5 rondas. En la aplicación genera 3, 5 o 7 fichas
              según el número de rondas seleccionado. Estados: ronda-ganada,
              ronda-perdida, ronda-empate, ronda-actual o ninguna (pendiente). -->
                         <ol aria-label="Rondas" class="rondas">
-                              <li class="ronda ronda-ganada">1<span class="solo-lectores">: ganada</span></li>
-                              <li aria-current="step" class="ronda ronda-actual">2<span class="solo-lectores">: en
-                                          juego</span></li>
-                              <li class="ronda">3<span class="solo-lectores">: pendiente</span></li>
-                              <li class="ronda">4<span class="solo-lectores">: pendiente</span></li>
-                              <li class="ronda">5<span class="solo-lectores">: pendiente</span></li>
+                              <li th:each="entry : ${progresoPartida}" class="ronda" th:classappend="${#strings.startsWith(entry.value, 'ganada')   ? 'ronda-ganada'
+                       : #strings.startsWith(entry.value, 'perdida') ? 'ronda-perdida'
+                       : #strings.startsWith(entry.value, 'empate')  ? 'ronda-empate'
+                       : #strings.startsWith(entry.value, 'pendiente') ? 'ronda-actual'
+                       : ''}">
+
+                                    <span th:text="${entry.key}">1</span>
+                                    <span class="solo-lectores" th:text="|: ${entry.value}|">: ganada</span>
+                              </li>
                         </ol>
                   </section>
 
@@ -72,14 +78,17 @@
                         <section aria-labelledby="titulo-mano" class="zona zona-mano">
                               <div class="zona-titulo">
                                     <h2 id="titulo-mano">Elige tu carta</h2>
-                                    <p>Elige una carta &middot; 3 en mano, 4 en el mazo, 1 descartada</p>
+                                    <p>Elige una carta &middot; <strong th:text="${numTablero}">0</strong> en mano,
+                                          <strong th:text="${numBaraja}">0</strong> en el mazo,
+                                          <strong th:text="${numDescarta}">0</strong> descartada
+                                    </p>
                               </div>
                               <div class="rejilla-mano">
-                                    <form action="#" class="jugada" method="post">
+                                    <form action="@{/combate/{id}(id=${partida.id})}" class="jugada" method="post">
                                           <!-- Valores de muestra, no son identificadores reales. -->
-                                          <input name="partidaId" type="hidden" value="ejemplo-partida" />
-                                          <input name="ronda" type="hidden" value="2" />
-                                          <input name="cartaId" type="hidden" value="5" />
+                                          <input name="partidaId" type="hidden" />
+                                          <input name="ronda" type="hidden" />
+                                          <input name="cartaId" type="hidden" />
                                           <article class="carta es-fuego">
                                                 <span class="carta-coste"><span class="solo-lectores">Coste
                                                       </span>11</span>
@@ -94,6 +103,10 @@
                                                 <dl class="carta-atributos">
                                                       <div class="atributo-ataque">
                                                             <dt>Ataque</dt>
+                                                            <dd>6</dd>
+                                                      </div>
+                                                      <div class="atributo-vida">
+                                                            <dt>Vida</dt>
                                                             <dd>6</dd>
                                                       </div>
                                                       <div class="atributo-defensa">

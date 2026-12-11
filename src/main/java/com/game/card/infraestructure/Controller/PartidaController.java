@@ -1,6 +1,6 @@
 package com.game.card.infraestructure.Controller;
 
-import java.util.ArrayList;
+import com.game.card.Application.Service.RondasService;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -17,19 +17,23 @@ import org.springframework.web.bind.annotation.PathVariable;
 import com.game.card.Application.UseCase.MazoUseCase;
 import com.game.card.Application.UseCase.PartidaUseCase;
 import com.game.card.Application.UseCase.ReglasUseCase;
+import com.game.card.Application.UseCase.RondasUseCase;
+import com.game.card.domain.model.Criatura;
 import com.game.card.domain.model.Mazo;
 import com.game.card.domain.model.Partida;
 import com.game.card.domain.model.Reglas;
+import com.game.card.domain.model.Rondas;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.RequestBody;
 
 @Controller
 @RequiredArgsConstructor
 public class PartidaController {
 
+        private final RondasUseCase rondasService;
         private final PartidaUseCase partidaService;
         private final ReglasUseCase reglasService;
         private final MazoUseCase mazoService;
@@ -93,6 +97,9 @@ public class PartidaController {
                         return "nueva-partida";
                 }
 
+                mazoService.ramdomizarMazo(mazoBot.get());
+                mazoService.ramdomizarMazo(mazoReal.get());
+
                 partida.setLocal(mazoReal.get());
                 partida.setReglas(mazoReal.get().getReglas());
                 partida.setVisitante(mazoBot.get());
@@ -117,9 +124,57 @@ public class PartidaController {
         }
 
         @GetMapping("/combate/{id}")
-        public String getCombate(@PathVariable Long id) {
+        public String getCombate(@PathVariable Long id, BindingResult result, Model model) {
+                Rondas rondaAnterior = new Rondas();
+                Optional<Partida> partida = partidaService.obtenerPorId(id);
+                if (partida.isEmpty()) {
+                        result.reject("partida", "Partida no encontrada.");
+                        return "redirect:nueva-partida";
+                }
+
+                Reglas reglas = partida.get().getReglas().getNombre().isBlank()
+                                ? reglasService.obtenerPorId(partida.get().getReglas().getId()).get()
+                                : partida.get().getReglas();
+                if (Objects.isNull(reglas)) {
+                        result.reject("partida", "Partida no encontrada.");
+                        return "redirect:nueva-partida";
+                }
+                int numRondas = partida.get().getRondas().size();
+                Rondas ronda = rondasService.montarRonda(partida.get().getVisitante(),
+                                partida.get().getLocal(), reglas, numRondas);
+
+                try {
+                        rondaAnterior = partida.get().getRondas().get(numRondas - 1);
+                } catch (ArrayIndexOutOfBoundsException e) {
+                        rondaAnterior = null;
+                }
+
+                partida.get().getRondas().add(ronda);
+                Map<Long, String> progresoPartida = partidaService.progresoPartida(partida.get());
+
+                model.addAttribute("partida", partida.get());
+                model.addAttribute("reglas", reglas);
+                model.addAttribute("ronda", ronda);
+                model.addAttribute("progresoPartida", progresoPartida);
+                model.addAttribute("rondaAnterior", rondaAnterior);
+                model.addAttribute("numRonda", numRondas);
+                model.addAttribute("numDescarta", ronda.getBarajaLocal().size() - ronda.getTableroLocal().size());
+                model.addAttribute("numTablero", ronda.getTableroLocal().size());
+                model.addAttribute("numBaraja", ronda.getBarajaLocal().size());
 
                 return "combate";
+        }
+
+        @PostMapping("/combate/{id}")
+        public String postCombate(@PathVariable Long id, @Valid @ModelAttribute("partida") Partida partida,
+                        BindingResult result, Model model) {
+
+                if (Objects.isNull(partida) || result.hasErrors()) {
+                        result.reject("partida", "Partida no encontrada.");
+                        return "redirect:/combate/" + id;
+                }
+
+                return "redirect:/combate/" + id;
         }
 
         @GetMapping("/resultado")

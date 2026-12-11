@@ -3,6 +3,8 @@ package com.game.card.Application.UseCase;
 import java.util.List;
 import java.util.Optional;
 
+import com.game.card.domain.model.Mazo;
+import com.game.card.domain.model.Reglas;
 import com.game.card.domain.model.Rondas;
 
 public interface RondasUseCase {
@@ -18,4 +20,6 @@ public interface RondasUseCase {
     List<Rondas> obtenerTodos();
 
     List<Rondas> obtenerPorPartida(long partidaId);
+
+    Rondas montarRonda(Mazo mazoBot, Mazo mazoJugador, Reglas reglas, int numRonda);
 }

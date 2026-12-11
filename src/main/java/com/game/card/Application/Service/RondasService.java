@@ -1,13 +1,20 @@
 package com.game.card.Application.Service;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.game.card.Application.UseCase.RondasUseCase;
 import com.game.card.domain.exception.ResourceNotFoundException;
+import com.game.card.domain.model.Mazo;
+import com.game.card.domain.model.Partida;
+import com.game.card.domain.model.Reglas;
 import com.game.card.domain.model.Rondas;
 import com.game.card.infraestructure.repository.RondasRepository;
 
@@ -65,4 +72,19 @@ public class RondasService implements RondasUseCase {
         rondasRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Rondas", id));
     }
+
+    public Rondas montarRonda(Mazo mazoBot, Mazo mazoJugador, Reglas reglas, int numRonda) {
+        Rondas ronda = new Rondas();
+        ronda.setBarajaLocal(mazoJugador.getEquipo());
+        ronda.setBarajaVisitante(mazoBot.getEquipo());
+        ronda.setNumeroRonda(numRonda + 1);
+
+        for (int i = 0; i < reglas.getNumCartas(); i++) {
+            ronda.getTableroLocal().add(i, ronda.getBarajaLocal().get(i));
+            ronda.getBarajaVisitante().add(i, ronda.getBarajaVisitante().get(i));
+        }
+
+        return ronda;
+    }
+
 }

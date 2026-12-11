@@ -65,4 +65,5 @@ public class Rondas {
     @Column(name = "marc_visitante", nullable = false)
     @Min(value = 0, message = "El marcador visitante de la ronda no puede ser negativo")
     private int marcVisitante;
+
 }
