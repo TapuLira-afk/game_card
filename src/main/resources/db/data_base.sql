@@ -4,10 +4,9 @@ CREATE DATABASE IF NOT EXISTS card_game
 
 USE card_game;
 
-GRANT ALL PRIVILEGES ON card_game.* TO 'lira'@'localhost';
+GRANT ALL PRIVILEGES ON card_game.* TO 'lira'@'%';
 FLUSH PRIVILEGES;
-
--- ============================================================
+-- ========================================
 -- (0) Borrado limpio
 -- ============================================================
 SET FOREIGN_KEY_CHECKS = 0;
