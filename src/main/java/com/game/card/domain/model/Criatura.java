@@ -69,14 +69,25 @@ public class Criatura {
     @Enumerated(EnumType.STRING)
     private Posicion posicion;
 
+    @Column(name = "vida_inicial")
+    @Min(value = 1, message = "La vida inicial debe estar entre 1 y 10", groups = OnFormulario.class)
+    @Max(value = 10, message = "La vida inicial debe estar entre 1 y 10", groups = OnFormulario.class)
+    private Long vidaInicial;
+
     @PrePersist
     private void prePersist() {
+        if (this.vidaInicial == null) {
+            this.vidaInicial = this.vida;
+        }
         aplicarPosicion();
         recalcularValor();
     }
 
     @PreUpdate
     private void preUpdate() {
+        if (this.vidaInicial == null) {
+            this.vidaInicial = this.vida;
+        }
         aplicarPosicion();
         recalcularValor();
     }

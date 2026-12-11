@@ -29,7 +29,7 @@ import lombok.RequiredArgsConstructor;
 @Transactional
 @RequiredArgsConstructor
 public class PartidaService implements PartidaUseCase {
-
+    private static final int MAX_CARTAS_TABLERO = 3;
     private final PartidaRepository partidaRepository;
     private final RondasUseCase rondasService;
     private final ReglasUseCase reglasService;
@@ -78,7 +78,6 @@ public class PartidaService implements PartidaUseCase {
             throw new IllegalStateException("El mazo del bot no tiene cartas.");
         }
 
-        // ⬇ NUEVO: sustituye el proxy detached de Reglas por la entidad real
         Long reglasId = partida.getReglas() != null ? partida.getReglas().getId() : null;
         if (reglasId == null) {
             throw new IllegalStateException("La partida no tiene reglas.");
@@ -90,12 +89,23 @@ public class PartidaService implements PartidaUseCase {
         Rondas r1 = new Rondas();
         r1.setNumeroRonda(1);
         r1.setPartida(partida);
-        r1.setBarajaLocal(new ArrayList<>(partida.getLocal().getEquipo()));
-        r1.setBarajaVisitante(new ArrayList<>(partida.getVisitante().getEquipo()));
-        r1.setTableroLocal(new ArrayList<>());
+        r1.setMarcLocal(0);
+        r1.setMarcVisitante(0);
+
+        List<Criatura> barajaLocal = new ArrayList<>(partida.getLocal().getEquipo());
+        List<Criatura> barajaVisitante = new ArrayList<>(partida.getVisitante().getEquipo());
+
+        List<Tablero> tableroLocalInicial = new ArrayList<>();
+        while (tableroLocalInicial.size() < MAX_CARTAS_TABLERO && !barajaLocal.isEmpty()) {
+            Criatura c = barajaLocal.remove(0);
+            c.setPosicion(Posicion.aleatoria());
+            tableroLocalInicial.add(new Tablero(c, EstadoCriatura.VIVO, null));
+        }
+        r1.setTableroLocal(tableroLocalInicial);
+        r1.setBarajaLocal(barajaLocal);
+        r1.setBarajaVisitante(barajaVisitante);
         r1.setTableroVisitante(new ArrayList<>());
 
-        // Ahora getEstamina() no revienta: reglasReal es entidad real, no proxy
         rondasService.prepararRondaBot(r1, reglasReal.getEstamina().intValue());
 
         partida.setRondas(new ArrayList<>(List.of(r1)));
@@ -114,21 +124,37 @@ public class PartidaService implements PartidaUseCase {
 
         Rondas ronda = rondas.get(rondas.size() - 1);
         List<Criatura> baraja = ronda.getBarajaLocal();
+        List<Tablero> tablero = ronda.getTableroLocal();
+
+        int espacio = MAX_CARTAS_TABLERO - tablero.size();
+        if (espacio <= 0) {
+            throw new IllegalStateException("Ya tienes 3 cartas en el tablero.");
+        }
+        if (cartasIds.size() > espacio) {
+            throw new IllegalArgumentException("Solo puedes sacar " + espacio + " cartas más.");
+        }
 
         List<Criatura> seleccionadas = baraja.stream()
                 .filter(c -> cartasIds.contains(c.getId()))
                 .toList();
 
-        if (seleccionadas.isEmpty()) {
-            throw new IllegalArgumentException("Las cartas seleccionadas no están en tu baraja.");
+        if (seleccionadas.size() != cartasIds.size()) {
+            throw new IllegalArgumentException("Alguna carta no está en tu baraja.");
+        }
+
+        List<Criatura> sinVida = seleccionadas.stream()
+                .filter(c -> c.getVida() == null || c.getVida() <= 0)
+                .toList();
+        if (!sinVida.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Estas cartas no tienen vida: " + sinVida.stream().map(Criatura::getNombre).toList());
         }
 
         for (Criatura c : seleccionadas) {
             baraja.remove(c);
-            if (c.getPosicion() == null) {
+            if (c.getPosicion() == null)
                 c.setPosicion(Posicion.ATAQUE);
-            }
-            ronda.getTableroLocal().add(new Tablero(c, EstadoCriatura.VIVO, null));
+            tablero.add(new Tablero(c, EstadoCriatura.VIVO, null));
         }
     }
 
@@ -143,25 +169,19 @@ public class PartidaService implements PartidaUseCase {
         }
 
         int totalRondas = partida.getReglas().getRondas().intValue();
-        if (rondas.size() >= totalRondas) {
-            partida.setResultado(calcularResultado(partida));
-            return;
-        }
-
         Rondas actual = rondas.get(rondas.size() - 1);
 
+        // Aplicar posición/ataque elegidos
         List<Tablero> tablero = actual.getTableroLocal();
         for (int i = 0; i < tablero.size(); i++) {
             Tablero casilla = tablero.get(i);
             Criatura c = casilla.criatura();
-            if (c == null) {
+            if (c == null)
                 continue;
-            }
 
             String pos = params.get("posicion_" + c.getId());
-            if (pos != null && !pos.isBlank()) {
+            if (pos != null && !pos.isBlank())
                 c.setPosicion(Posicion.valueOf(pos));
-            }
 
             Ataque ataqueElegido = casilla.ataqueRealizado();
             String atq = params.get("ataqueId_" + c.getId());
@@ -172,17 +192,17 @@ public class PartidaService implements PartidaUseCase {
                         .findFirst()
                         .orElse(null);
             }
-
             tablero.set(i, new Tablero(c, casilla.estado(), ataqueElegido));
         }
 
         int estamina = partida.getReglas().getEstamina().intValue();
         Rondas siguiente = rondasService.jugarRonda(actual, estamina);
-        siguiente.setPartida(partida);
-        siguiente.setNumeroRonda(rondas.size() + 1);
-        rondas.add(siguiente);
 
-        if (siguiente.getNumeroRonda() > totalRondas) {
+        if (rondas.size() < totalRondas) {
+            siguiente.setPartida(partida);
+            siguiente.setNumeroRonda(rondas.size() + 1);
+            rondas.add(siguiente);
+        } else {
             partida.setResultado(calcularResultado(partida));
         }
     }

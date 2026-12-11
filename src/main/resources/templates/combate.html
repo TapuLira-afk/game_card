@@ -161,14 +161,14 @@
                                                       <input name="cartaIds" type="hidden" th:value="${c.id}" />
 
                                                       <article class="carta"
-                                                            th:classappend="'es-' + ${#strings.toLowerCase(c.tipo.estilo)}">
+                                                            th:classappend="${#strings.toLowerCase(c.tipo.estilo)}">
                                                             <span class="carta-coste"><span class="solo-lectores">Coste
                                                                   </span><span th:text="${c.valor}">11</span></span>
                                                             <header class="carta-cabecera">
                                                                   <h4 class="carta-nombre" th:text="${c.nombre}">Zorro
                                                                         Solar</h4>
                                                                   <span class="elemento"
-                                                                        th:classappend="'es-' + ${#strings.toLowerCase(c.tipo.estilo)}"
+                                                                        th:classappend="${#strings.toLowerCase(c.tipo.estilo)}"
                                                                         th:text="${c.tipo.nombre}">Fuego</span>
                                                             </header>
                                                             <div class="carta-imagen">
@@ -315,13 +315,13 @@
                               <div class="ronda-anterior">
                                     <div th:if="${!#lists.isEmpty(ultimaRonda.tableroLocal)}">
                                           <article class="carta" th:with="c=${ultimaRonda.tableroLocal[0].criatura}"
-                                                th:classappend="'es-' + ${#strings.toLowerCase(c.tipo.estilo)}">
+                                                th:classappend="${#strings.toLowerCase(c.tipo.estilo)}">
                                                 <span class="carta-coste"><span class="solo-lectores">Coste </span><span
                                                             th:text="${c.valor}">14</span></span>
                                                 <header class="carta-cabecera">
                                                       <h3 class="carta-nombre" th:text="${c.nombre}">Fénix Carmesí</h3>
                                                       <span class="elemento"
-                                                            th:classappend="'es-' + ${#strings.toLowerCase(c.tipo.estilo)}"
+                                                            th:classappend="${#strings.toLowerCase(c.tipo.estilo)}"
                                                             th:text="${c.tipo.nombre}">Fuego</span>
                                                 </header>
                                                 <dl class="carta-atributos">
@@ -342,13 +342,13 @@
 
                                     <div th:if="${!#lists.isEmpty(ultimaRonda.tableroVisitante)}">
                                           <article class="carta" th:with="c=${ultimaRonda.tableroVisitante[0].criatura}"
-                                                th:classappend="'es-' + ${#strings.toLowerCase(c.tipo.estilo)}">
+                                                th:classappend="${#strings.toLowerCase(c.tipo.estilo)}">
                                                 <span class="carta-coste"><span class="solo-lectores">Coste </span><span
                                                             th:text="${c.valor}">12</span></span>
                                                 <header class="carta-cabecera">
                                                       <h3 class="carta-nombre" th:text="${c.nombre}">Espinazo Verde</h3>
                                                       <span class="elemento"
-                                                            th:classappend="'es-' + ${#strings.toLowerCase(c.tipo.estilo)}"
+                                                            th:classappend="${#strings.toLowerCase(c.tipo.estilo)}"
                                                             th:text="${c.tipo.nombre}">Planta</span>
                                                 </header>
                                                 <dl class="carta-atributos">

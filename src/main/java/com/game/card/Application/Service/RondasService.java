@@ -13,6 +13,7 @@ import com.game.card.Application.UseCase.RondasUseCase;
 import com.game.card.domain.exception.ResourceNotFoundException;
 import com.game.card.domain.model.Ataque;
 import com.game.card.domain.model.Criatura;
+import com.game.card.domain.model.Partida;
 import com.game.card.domain.model.Rondas;
 import com.game.card.domain.value_object.EstadoCriatura;
 import com.game.card.domain.value_object.Modo;
@@ -99,7 +100,6 @@ public class RondasService implements RondasUseCase {
         siguienteRonda.setPartida(rondaActual.getPartida());
         siguienteRonda.setNumeroRonda(rondaActual.getNumeroRonda() + 1);
 
-        // Tableros de la ronda actual (sobre estos se combate)
         List<Tablero> locales = rondaActual.getTableroLocal() != null
                 ? new ArrayList<>(rondaActual.getTableroLocal())
                 : new ArrayList<>();
@@ -126,6 +126,27 @@ public class RondasService implements RondasUseCase {
         actualizarEstadosTablero(locales);
         actualizarEstadosTablero(visitantes);
 
+        // ⬇ NUEVO: calcular marcador de la ronda
+        int vivosLocal = (int) locales.stream()
+                .filter(t -> t != null && t.estado() == EstadoCriatura.VIVO)
+                .count();
+        int vivosVisitante = (int) visitantes.stream()
+                .filter(t -> t != null && t.estado() == EstadoCriatura.VIVO)
+                .count();
+
+        rondaActual.setMarcLocal(vivosLocal);
+        rondaActual.setMarcVisitante(vivosVisitante);
+
+        // ⬇ NUEVO: actualizar contadores acumulados de la partida
+        Partida partida = rondaActual.getPartida();
+        if (vivosLocal > vivosVisitante) {
+            partida.setMarcLocal(partida.getMarcLocal() + 1);
+        } else if (vivosVisitante > vivosLocal) {
+            partida.setMarcVisitante(partida.getMarcVisitante() + 1);
+        } else {
+            partida.setRondasEmpatadas(partida.getRondasEmpatadas() + 1);
+        }
+
         // ── Supervivientes del jugador pasan a la siguiente ronda ──
         List<Tablero> supervivientesLocal = new ArrayList<>();
         for (Tablero t : locales) {
@@ -136,15 +157,28 @@ public class RondasService implements RondasUseCase {
                 supervivientesLocal.add(t);
             }
         }
-        siguienteRonda.setTableroLocal(supervivientesLocal);
 
         // ── Copia de barajas ──────────────────────────────────────
-        siguienteRonda.setBarajaLocal(rondaActual.getBarajaLocal() != null
+        List<Criatura> barajaLocalNueva = rondaActual.getBarajaLocal() != null
                 ? new ArrayList<>(rondaActual.getBarajaLocal())
-                : new ArrayList<>());
-        siguienteRonda.setBarajaVisitante(rondaActual.getBarajaVisitante() != null
+                : new ArrayList<>();
+        List<Criatura> barajaVisitanteNueva = rondaActual.getBarajaVisitante() != null
                 ? new ArrayList<>(rondaActual.getBarajaVisitante())
-                : new ArrayList<>());
+                : new ArrayList<>();
+
+        // ⬇ NUEVO: auto-rellenar tablero local desde la baraja hasta 3
+        while (supervivientesLocal.size() < MAX_CARTAS_TABLERO && !barajaLocalNueva.isEmpty()) {
+            Criatura c = barajaLocalNueva.remove(0);
+            if (c.getVida() == null || c.getVida() <= 0) {
+                continue; // descarta criaturas muertas
+            }
+            c.setPosicion(Posicion.aleatoria());
+            supervivientesLocal.add(new Tablero(c, EstadoCriatura.VIVO, null));
+        }
+
+        siguienteRonda.setTableroLocal(supervivientesLocal);
+        siguienteRonda.setBarajaLocal(barajaLocalNueva);
+        siguienteRonda.setBarajaVisitante(barajaVisitanteNueva);
 
         // ── El bot saca cartas nuevas para la SIGUIENTE ronda ────
         siguienteRonda.setTableroVisitante(new ArrayList<>());
