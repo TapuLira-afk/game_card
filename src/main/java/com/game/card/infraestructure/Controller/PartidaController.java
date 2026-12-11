@@ -20,8 +20,6 @@ import com.game.card.Application.UseCase.ReglasUseCase;
 import com.game.card.domain.model.Mazo;
 import com.game.card.domain.model.Partida;
 import com.game.card.domain.model.Reglas;
-import com.game.card.domain.model.Rondas;
-import com.game.card.domain.value_object.Posicion;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,19 +30,25 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequiredArgsConstructor
 public class PartidaController {
 
-        private static final List<String> PREFIJOS_BOTS = List.of("mazo-atk", "mazo-def", "mazo-equ");
-
         private final PartidaUseCase partidaService;
         private final ReglasUseCase reglasService;
         private final MazoUseCase mazoService;
         private final Validator validator;
 
-        // ── NUEVA PARTIDA ─────────────────────────────────────────────
-
         @GetMapping("/nueva-partida")
         public String getNuevaPartida(Model model) {
-                model.addAttribute("partida", new Partida());
-                cargarFormulario(model);
+                Partida partida = new Partida();
+                List<String> prefijosBots = List.of("mazo-atk", "mazo-def", "mazo-equ");
+
+                List<Mazo> mazosUsuario = mazoService.obtenerTodos().stream()
+                                .filter(mb -> prefijosBots.stream()
+                                                .noneMatch(prefijo -> mb.getNombre().toLowerCase().startsWith(prefijo)))
+                                .toList();
+
+                model.addAttribute("partida", partida);
+                model.addAttribute("reglas", obtenerReglas());
+                model.addAttribute("mazos", mazosUsuario);
+
                 return "nueva-partida";
         }
 
@@ -69,30 +73,30 @@ public class PartidaController {
                         return "nueva-partida";
                 }
 
-                Mazo mazoReal = mazoService.obtenerPorId(partida.getLocal().getId()).orElse(null);
-                if (mazoReal == null) {
+                Optional<Mazo> mazoReal = mazoService.obtenerPorId(partida.getLocal().getId());
+                if (mazoReal.isEmpty()) {
                         result.rejectValue("local.id", "partida.local.inexistente", "El mazo elegido no existe.");
                         cargarFormulario(model);
                         return "nueva-partida";
                 }
-                if (!Objects.equals(partida.getReglas().getId(), mazoReal.getReglas().getId())) {
+                if (!Objects.equals(partida.getReglas().getId(), mazoReal.get().getReglas().getId())) {
                         result.rejectValue("reglas.id", "partida.reglas.incompatible",
                                         "Ese mazo no está construido para las reglas elegidas.");
                         cargarFormulario(model);
                         return "nueva-partida";
                 }
 
-                Mazo mazoBot = mazoService.elegirMazoBotIdoneo(mazoReal).orElse(null);
-                if (mazoBot == null) {
+                Optional<Mazo> mazoBot = mazoService.elegirMazoBotIdoneo(mazoReal.get());
+                if (mazoBot.isEmpty()) {
                         result.reject("partida.bot.inexistente", "No hay mazo del ordenador para esas reglas.");
                         cargarFormulario(model);
                         return "nueva-partida";
                 }
 
-                partida.setLocal(mazoReal);
-                partida.setReglas(mazoReal.getReglas());
-                partida.setVisitante(mazoBot);
-                partida.setAliasVisitante(mazoBot.getNombre());
+                partida.setLocal(mazoReal.get());
+                partida.setReglas(mazoReal.get().getReglas());
+                partida.setVisitante(mazoBot.get());
+                partida.setAliasVisitante(mazoBot.get().getNombre());
                 partida.setMarcLocal(0L);
                 partida.setMarcVisitante(0L);
                 partida.setRondasEmpatadas(0L);
@@ -103,109 +107,24 @@ public class PartidaController {
                         return "nueva-partida";
                 }
 
-                // ⬇ El servicio crea la partida Y la primera ronda con la baraja del mazo.
-                Partida guardada = partidaService.crearConPrimeraRonda(partida);
+                Partida guardada = partidaService.crear(partida);
                 return "redirect:/combate/" + guardada.getId();
         }
 
-        // ── COMBATE ──────────────────────────────────────────────────
-
-        @GetMapping("/combate/{id}")
-        public String getCombate(@PathVariable Long id, Model model, RedirectAttributes ra) {
-                Partida partida = partidaService.obtenerPorId(id).orElse(null);
-                if (partida == null) {
-                        ra.addFlashAttribute("mensajeError", "No existe la partida " + id);
-                        return "redirect:/nueva-partida";
-                }
-                if (partida.getResultado() != null) {
-                        return "redirect:/resultado/" + id;
-                }
-
-                List<Rondas> rondas = partida.getRondas();
-                int totalRondas = partida.getReglas().getRondas().intValue();
-                int rondaActual = rondas.isEmpty() ? 1 : Math.min(rondas.size(), totalRondas);
-
-                List<String> resultadosRondas = rondas.stream()
-                                .limit(Math.max(0, rondaActual - 1))
-                                .map(this::resultadoRonda)
-                                .toList();
-
-                Rondas rondaEnCurso = rondas.isEmpty() ? null : rondas.get(rondas.size() - 1);
-                Rondas ultimaRonda = rondas.size() >= 2 ? rondas.get(rondas.size() - 2) : null;
-
-                model.addAttribute("partida", partida);
-                model.addAttribute("rondaActual", rondaActual);
-                model.addAttribute("totalRondas", totalRondas);
-                model.addAttribute("resultadosRondas", resultadosRondas);
-                model.addAttribute("posiciones", Posicion.values());
-                model.addAttribute("tableroLocal", rondaEnCurso != null ? rondaEnCurso.getTableroLocal() : List.of());
-                model.addAttribute("tableroVisitante",
-                                rondaEnCurso != null ? rondaEnCurso.getTableroVisitante() : List.of());
-                model.addAttribute("barajaLocal", rondaEnCurso != null ? rondaEnCurso.getBarajaLocal() : List.of());
-                model.addAttribute("estamina", partida.getReglas().getEstamina());
-                model.addAttribute("ultimaRonda", ultimaRonda);
-                return "combate";
-        }
-
-        @PostMapping("/combate/{id}/sacar-cartas")
-        public String sacarCartas(@PathVariable Long id,
-                        @RequestParam(required = false) List<Long> cartasIds,
-                        RedirectAttributes ra) {
-                if (cartasIds == null || cartasIds.isEmpty() || cartasIds.size() != 3) {
-                        ra.addFlashAttribute("mensajeError", "Selecciona tres cartas de tu baraja.");
-                        return "redirect:/combate/" + id;
-                }
-
-                try {
-                        partidaService.sacarCartas(id, cartasIds);
-                        ra.addFlashAttribute("mensajeExito", "Cartas sacadas al tablero.");
-                } catch (IllegalStateException | IllegalArgumentException e) {
-                        ra.addFlashAttribute("mensajeError", e.getMessage());
-                }
-                return "redirect:/combate/" + id;
-        }
-
-        @PostMapping("/combate/{id}/jugar-ronda")
-        public String postJugarRonda(@PathVariable Long id,
-                        @RequestParam Map<String, String> allParams,
-                        RedirectAttributes ra) {
-                try {
-                        partidaService.jugarRonda(id, allParams);
-                        ra.addFlashAttribute("mensajeExito", "Ronda resuelta.");
-                } catch (IllegalStateException | IllegalArgumentException e) {
-                        ra.addFlashAttribute("mensajeError", e.getMessage());
-                }
-                return "redirect:/combate/" + id;
-        }
-
-        // ── RESULTADO ────────────────────────────────────────────────
-
-        @GetMapping("/resultado/{id}")
-        public String getResultado(@PathVariable Long id, Model model, RedirectAttributes ra) {
-                Partida partida = partidaService.obtenerPorId(id).orElse(null);
-                if (partida == null) {
-                        ra.addFlashAttribute("mensajeError", "No existe la partida " + id);
-                        return "redirect:/nueva-partida";
-                }
-                model.addAttribute("partida", partida);
-                return "resultado";
-        }
-
-        // ── HISTORIAL ────────────────────────────────────────────────
-
         @GetMapping("/historial")
-        public String getHistorial() {
+        public String getMethod() {
                 return "historial";
         }
 
-        // ── HELPERS ──────────────────────────────────────────────────
+        @GetMapping("/combate/{id}")
+        public String getCombate(@PathVariable Long id) {
 
-        private String resultadoRonda(Rondas r) {
-                if (r.getMarcLocal() > r.getMarcVisitante())
-                        return "ganada";
-                if (r.getMarcLocal() < r.getMarcVisitante())
-                        return "perdida";
-                return "empate";
+                return "combate";
+        }
+
+        @GetMapping("/resultado")
+        public String getResultado() {
+                return "resultado";
         }
 
         private List<Reglas> obtenerReglas() {
@@ -216,11 +135,14 @@ public class PartidaController {
         }
 
         private void cargarFormulario(Model model) {
+                List<String> prefijosBots = List.of("mazo-atk", "mazo-def", "mazo-equ");
                 List<Mazo> mazosUsuario = mazoService.obtenerTodos().stream()
-                                .filter(mb -> PREFIJOS_BOTS.stream()
+                                .filter(mb -> prefijosBots.stream()
                                                 .noneMatch(p -> mb.getNombre().toLowerCase().startsWith(p)))
                                 .toList();
+
                 model.addAttribute("reglas", obtenerReglas());
                 model.addAttribute("mazos", mazosUsuario);
         }
+
 }

@@ -36,9 +36,6 @@ public class Reglas {
     @Column(nullable = false, name = "rondas")
     private Long rondas;
 
-    @Column(nullable = false, name = "estamina")
-    private Long estamina;
-
     @OneToMany(mappedBy = "reglas", fetch = FetchType.EAGER)
     private List<Mazo> mazos = new ArrayList<>();
 

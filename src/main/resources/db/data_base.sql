@@ -34,7 +34,6 @@ DROP TABLE IF EXISTS criatura;
 DROP TABLE IF EXISTS mazo;
 DROP TABLE IF EXISTS reglas_elementos;
 DROP TABLE IF EXISTS reglas;
-DROP TABLE IF EXISTS ataque;
 DROP TABLE IF EXISTS tipo_debilidades;
 DROP TABLE IF EXISTS tipo_efectividades;
 DROP TABLE IF EXISTS tipo;
@@ -64,19 +63,6 @@ CREATE TABLE tipo_efectividades (
     PRIMARY KEY (tipo_id, efectividad_id),
     CONSTRAINT fk_tipo_efe_tipo    FOREIGN KEY (tipo_id)        REFERENCES tipo (id) ON DELETE CASCADE,
     CONSTRAINT fk_tipo_efe_efectiv FOREIGN KEY (efectividad_id) REFERENCES tipo (id) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
-CREATE TABLE ataque (
-    id                BIGINT       NOT NULL AUTO_INCREMENT,
-    nombre            VARCHAR(255) NOT NULL,
-    modo              ENUM('SUBIDA_STAT','GOLPE_DIRECTO') NOT NULL,
-    ataque_valor      DOUBLE       NULL,
-    ataque_resquicio  DOUBLE       NULL,
-    defensa_valor     DOUBLE       NULL,
-    defensa_resquicio DOUBLE       NULL,
-    coste_estamina    INT          NOT NULL,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_ataque_nombre (nombre)          -- (1) necesario para INSERT IGNORE idempotente
 ) ENGINE=InnoDB;
 
 CREATE TABLE reglas (
@@ -118,7 +104,6 @@ CREATE TABLE criatura (
     valor         BIGINT       NOT NULL,
     posicion      ENUM('ATAQUE','DEFENSA') NOT NULL DEFAULT 'ATAQUE',
     PRIMARY KEY (id),
-    CONSTRAINT fk_criatura_tipo FOREIGN KEY (tipo_id) REFERENCES tipo (id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE mazo_criatura (
@@ -168,23 +153,17 @@ CREATE TABLE rondas (
 CREATE TABLE ronda_tablero_local (
     ronda_id            BIGINT      NOT NULL,
     criatura_id         BIGINT      NOT NULL,
-    estado              VARCHAR(40) NOT NULL,
-    ataque_realizado_id BIGINT      NULL,
     PRIMARY KEY (ronda_id, criatura_id),          -- (6) PK añadida
     CONSTRAINT fk_rtl_ronda    FOREIGN KEY (ronda_id)            REFERENCES rondas (id)   ON DELETE CASCADE,
     CONSTRAINT fk_rtl_criatura FOREIGN KEY (criatura_id)         REFERENCES criatura (id),
-    CONSTRAINT fk_rtl_ataque   FOREIGN KEY (ataque_realizado_id) REFERENCES ataque (id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE ronda_tablero_visitante (
     ronda_id            BIGINT      NOT NULL,
     criatura_id         BIGINT      NOT NULL,
-    estado              VARCHAR(40) NOT NULL,
-    ataque_realizado_id BIGINT      NULL,
     PRIMARY KEY (ronda_id, criatura_id),          -- (6b) PK añadida
     CONSTRAINT fk_rtv_ronda    FOREIGN KEY (ronda_id)            REFERENCES rondas (id)   ON DELETE CASCADE,
     CONSTRAINT fk_rtv_criatura FOREIGN KEY (criatura_id)         REFERENCES criatura (id),
-    CONSTRAINT fk_rtv_ataque   FOREIGN KEY (ataque_realizado_id) REFERENCES ataque (id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE ronda_baraja_local (
@@ -233,76 +212,6 @@ INSERT IGNORE INTO tipo_debilidades (tipo_id, debilidad_id) VALUES
 (3, 2),
 (3, 5),
 (5, 4);
-
--- ==========================================
--- 6. INSERTAR ATAQUES (Tabla Ataque)
--- 6.1 20 ATAQUES DE GOLPE DIRECTO (Enfocados en Ataque)
--- ==========================================
-INSERT IGNORE INTO ataque (nombre, modo, ataque_valor, ataque_resquicio, defensa_valor, defensa_resquicio, coste_estamina) VALUES
-('Placaje', 'GOLPE_DIRECTO', 40.0, 0.0, 0.0, 0.0, 2),
-('Arañazo', 'GOLPE_DIRECTO', 40.0, 0.0, 0.0, 0.0, 2),
-('Ascuas', 'GOLPE_DIRECTO', 40.0, 10.0, 0.0, 0.0, 3),
-('Pistola Agua', 'GOLPE_DIRECTO', 40.0, 10.0, 0.0, 0.0, 3),
-('Hoja Afilada', 'GOLPE_DIRECTO', 55.0, 5.0, 0.0, 0.0, 3),
-('Picotazo', 'GOLPE_DIRECTO', 35.0, 0.0, 0.0, 0.0, 2),
-('Mordisco', 'GOLPE_DIRECTO', 60.0, 5.0, 0.0, 0.0, 4),
-('Puño Trueno', 'GOLPE_DIRECTO', 75.0, 15.0, 0.0, 0.0, 5),
-('Lanzallamas', 'GOLPE_DIRECTO', 90.0, 10.0, 0.0, 0.0, 5),
-('Burbuja', 'GOLPE_DIRECTO', 40.0, 20.0, 0.0, 0.0, 3),
-('Latigazo', 'GOLPE_DIRECTO', 45.0, 0.0, 0.0, 0.0, 3),
-('Roca Afilada', 'GOLPE_DIRECTO', 100.0, 5.0, 0.0, 0.0, 6),
-('Bola Sombra', 'GOLPE_DIRECTO', 80.0, 0.0, 0.0, 0.0, 4),
-('Tajo Umbrío', 'GOLPE_DIRECTO', 70.0, 15.0, 0.0, 0.0, 5),
-('Viento Helado', 'GOLPE_DIRECTO', 55.0, 10.0, 0.0, 0.0, 4),
-('Chispazo', 'GOLPE_DIRECTO', 65.0, 20.0, 0.0, 0.0, 5),
-('Terremoto', 'GOLPE_DIRECTO', 100.0, 0.0, 0.0, 0.0, 5),
-('Psíquico', 'GOLPE_DIRECTO', 90.0, 0.0, 0.0, 0.0, 5),
-('Golpe Aéreo', 'GOLPE_DIRECTO', 60.0, 0.0, 0.0, 0.0, 3),
-('Puya Nociva', 'GOLPE_DIRECTO', 80.0, 10.0, 0.0, 0.0, 5);
-
--- ==========================================
--- 6.2 20 ATAQUES DE GOLPE DIRECTO (Enfocados en Defensa)
--- ==========================================
-INSERT IGNORE INTO ataque (nombre, modo, ataque_valor, ataque_resquicio, defensa_valor, defensa_resquicio, coste_estamina) VALUES
-('Muro Solar', 'GOLPE_DIRECTO', 0.0, 0.0, 120.0, 5.0, 5),
-('Barrera Eléctrica', 'GOLPE_DIRECTO', 0.0, 0.0, 90.0, 10.0, 4),
-('Muro Gélido', 'GOLPE_DIRECTO', 0.0, 0.0, 110.0, 0.0, 5),
-('Marea Protectora', 'GOLPE_DIRECTO', 0.0, 0.0, 90.0, 15.0, 5),
-('Muro de Rocas', 'GOLPE_DIRECTO', 0.0, 0.0, 75.0, 5.0, 4),
-('Guardia Glacial', 'GOLPE_DIRECTO', 0.0, 0.0, 75.0, 10.0, 4),
-('Defensa Ígnea', 'GOLPE_DIRECTO', 0.0, 0.0, 65.0, 15.0, 4),
-('Escudo Voltio', 'GOLPE_DIRECTO', 0.0, 0.0, 80.0, 0.0, 4),
-('Manto Ígneo', 'GOLPE_DIRECTO', 0.0, 0.0, 100.0, 5.0, 5),
-('Coraza de Agua', 'GOLPE_DIRECTO', 0.0, 0.0, 110.0, 0.0, 5),
-('Barrera Energética', 'GOLPE_DIRECTO', 0.0, 0.0, 90.0, 0.0, 4),
-('Escama Dragón', 'GOLPE_DIRECTO', 0.0, 0.0, 85.0, 10.0, 4),
-('Barrera Ígnea', 'GOLPE_DIRECTO', 0.0, 0.0, 60.0, 20.0, 4),
-('Cruz Guardiana', 'GOLPE_DIRECTO', 0.0, 0.0, 80.0, 0.0, 4),
-('Bote Evasivo', 'GOLPE_DIRECTO', 0.0, 0.0, 85.0, 0.0, 4),
-('Fortaleza Rocosa', 'GOLPE_DIRECTO', 0.0, 0.0, 75.0, 15.0, 4),
-('Burbuja Protectora', 'GOLPE_DIRECTO', 0.0, 0.0, 65.0, 10.0, 3),
-('Manto Umbrío', 'GOLPE_DIRECTO', 0.0, 0.0, 60.0, 0.0, 3),
-('Esfera Guardiana', 'GOLPE_DIRECTO', 0.0, 0.0, 80.0, 0.0, 4),
-('Foco Protector', 'GOLPE_DIRECTO', 0.0, 0.0, 95.0, 5.0, 4);
-
--- ==========================================
--- 6.3 10 ATAQUES DE SUBIDA DE STAT
--- ==========================================
--- 5 Enfocados en Ataque
-INSERT IGNORE INTO ataque (nombre, modo, ataque_valor, ataque_resquicio, defensa_valor, defensa_resquicio, coste_estamina) VALUES
-('Danza Espada', 'SUBIDA_STAT', 2.0, 0.0, 0.0, 0.0, 10),
-('Meditación', 'SUBIDA_STAT', 1.0, 0.0, 0.0, 0.0, 5),
-('Grito de Guerra', 'SUBIDA_STAT', 1.0, 0.0, 0.0, 0.0, 5),
-('Afilado', 'SUBIDA_STAT', 1.0, 0.0, 0.0, 0.0, 5),
-('Fuerza Bruta', 'SUBIDA_STAT', 2.0, 0.0, 0.0, 0.0, 10);
-
--- 5 Enfocados en Defensa
-INSERT IGNORE INTO ataque (nombre, modo, ataque_valor, ataque_resquicio, defensa_valor, defensa_resquicio, coste_estamina) VALUES
-('Defensa Férrea', 'SUBIDA_STAT', 0.0, 0.0, 2.0, 0.0, 10),
-('Amnesia', 'SUBIDA_STAT', 0.0, 0.0, 2.0, 0.0, 10),
-('Armadura Ácida', 'SUBIDA_STAT', 0.0, 0.0, 2.0, 0.0, 10),
-('Refugio', 'SUBIDA_STAT', 0.0, 0.0, 1.0, 0.0, 5),
-('Pantalla de Humo', 'SUBIDA_STAT', 0.0, 0.0, 1.0, 0.0, 5);
 
 -- ==========================================
 -- 7. CRIATURAS (Tablas Criatura y criatura_ataque)
@@ -375,98 +284,6 @@ INSERT IGNORE INTO criatura (id, nombre, tipo_id, nivel_ataque, nivel_defensa, v
 (39, 'Senador Pantano',    5, 8, 3, 4, 'senador-pantano.webp',    15, 'ATAQUE'),
 (40, 'Alcalde Barro',      5, 4, 8, 5, 'alcalde-barro.webp',      17, 'ATAQUE'),
 (41, 'Delegado Lodazal',   5, 9, 4, 4, 'delegado-lodazal.webp',   17, 'ATAQUE');
--- Exodias: débil, medio, fuerte
-INSERT IGNORE INTO criatura_ataque (criatura_id, ataque_id)
-SELECT 1, id FROM ataque WHERE nombre = 'Placaje'
-UNION ALL
-SELECT 1, id FROM ataque WHERE nombre = 'Mordisco'
-UNION ALL
-SELECT 1, id FROM ataque WHERE nombre = 'Terremoto';
-
--- Franchu: débil, medio, fuerte
-INSERT IGNORE INTO criatura_ataque (criatura_id, ataque_id)
-SELECT 2, id FROM ataque WHERE nombre = 'Ascuas'
-UNION ALL
-SELECT 2, id FROM ataque WHERE nombre = 'Hoja Afilada'
-UNION ALL
-SELECT 2, id FROM ataque WHERE nombre = 'Lanzallamas';
-
--- Jaimito: débil, medio, fuerte
-INSERT IGNORE INTO criatura_ataque (criatura_id, ataque_id)
-SELECT 3, id FROM ataque WHERE nombre = 'Picotazo'
-UNION ALL
-SELECT 3, id FROM ataque WHERE nombre = 'Golpe Aéreo'
-UNION ALL
-SELECT 3, id FROM ataque WHERE nombre = 'Bola Sombra';
-
--- Maria: débil, medio, fuerte
-INSERT IGNORE INTO criatura_ataque (criatura_id, ataque_id)
-SELECT 4, id FROM ataque WHERE nombre = 'Burbuja'
-UNION ALL
-SELECT 4, id FROM ataque WHERE nombre = 'Viento Helado'
-UNION ALL
-SELECT 4, id FROM ataque WHERE nombre = 'Psíquico';
-
--- M.Rajoy: débil, medio, fuerte
-INSERT IGNORE INTO criatura_ataque (criatura_id, ataque_id)
-SELECT 5, id FROM ataque WHERE nombre = 'Latigazo'
-UNION ALL
-SELECT 5, id FROM ataque WHERE nombre = 'Chispazo'
-UNION ALL
-SELECT 5, id FROM ataque WHERE nombre = 'Roca Afilada';
-
--- Solo toca criaturas que todavía no tienen ningún ataque
-INSERT INTO criatura_ataque (criatura_id, ataque_id)
-SELECT c.id, a.id
-FROM (
-    -- Existentes (6 a 16)
-    SELECT 'P.Sánchez' AS cn, 'Placaje' AS bajo, 'Chispazo' AS medio, 'Psíquico' AS alto
-    UNION ALL SELECT 'Zapatero',          'Burbuja',      'Viento Helado', 'Roca Afilada'
-    UNION ALL SELECT 'Aznar',             'Placaje',      'Mordisco',      'Puya Nociva'
-    UNION ALL SELECT 'P.Iglesias',        'Arañazo',      'Tajo Umbrío',   'Puño Trueno'
-    UNION ALL SELECT 'Abascal',           'Arañazo',      'Mordisco',      'Puño Trueno'
-    UNION ALL SELECT 'Feijóo',            'Pistola Agua', 'Golpe Aéreo',   'Terremoto'
-    UNION ALL SELECT 'Ayuso',             'Latigazo',     'Tajo Umbrío',   'Puya Nociva'
-    UNION ALL SELECT 'Yolanda',           'Latigazo',     'Hoja Afilada',  'Psíquico'
-    UNION ALL SELECT 'Puigdemont',        'Burbuja',      'Viento Helado', 'Bola Sombra'
-    UNION ALL SELECT 'Rufián',            'Picotazo',     'Golpe Aéreo',   'Bola Sombra'
-    UNION ALL SELECT 'Aguirre',           'Placaje',      'Hoja Afilada',  'Roca Afilada'
-    -- Fuego
-    UNION ALL SELECT 'A.Rivera',          'Ascuas',       'Chispazo',      'Lanzallamas'
-    UNION ALL SELECT 'P.Casado',          'Arañazo',      'Mordisco',      'Puño Trueno'
-    UNION ALL SELECT 'I.Arrimadas',       'Ascuas',       'Golpe Aéreo',   'Lanzallamas'
-    UNION ALL SELECT 'A.Guerra',          'Placaje',      'Tajo Umbrío',   'Roca Afilada'
-    UNION ALL SELECT 'I.Montero',         'Picotazo',     'Chispazo',      'Bola Sombra'
-    -- Planta
-    UNION ALL SELECT 'Í.Errejón',         'Latigazo',     'Hoja Afilada',  'Psíquico'
-    UNION ALL SELECT 'A.Colau',           'Latigazo',     'Viento Helado', 'Puya Nociva'
-    UNION ALL SELECT 'M.García',          'Placaje',      'Hoja Afilada',  'Psíquico'
-    UNION ALL SELECT 'C.Calvo',           'Picotazo',     'Hoja Afilada',  'Puya Nociva'
-    UNION ALL SELECT 'A.Suárez',          'Latigazo',     'Mordisco',      'Terremoto'
-    -- Agua
-    UNION ALL SELECT 'F.González',        'Pistola Agua', 'Viento Helado', 'Terremoto'
-    UNION ALL SELECT 'Revilla',           'Burbuja',      'Golpe Aéreo',   'Psíquico'
-    UNION ALL SELECT 'J.Borrell',         'Pistola Agua', 'Tajo Umbrío',   'Puño Trueno'
-    UNION ALL SELECT 'García-Page',       'Burbuja',      'Viento Helado', 'Puya Nociva'
-    UNION ALL SELECT 'J.Moreno',          'Pistola Agua', 'Hoja Afilada',  'Bola Sombra'
-    -- Woke
-    UNION ALL SELECT 'Alcalde Gominola',  'Burbuja',      'Chispazo',      'Psíquico'
-    UNION ALL SELECT 'Senadora Piruleta', 'Picotazo',     'Golpe Aéreo',   'Puño Trueno'
-    UNION ALL SELECT 'Concejal Regaliz',  'Latigazo',     'Viento Helado', 'Roca Afilada'
-    UNION ALL SELECT 'Ministro Chicle',   'Arañazo',      'Chispazo',      'Bola Sombra'
-    UNION ALL SELECT 'Portavoz Algodón',  'Placaje',      'Hoja Afilada',  'Psíquico'
-    -- Racista
-    UNION ALL SELECT 'Barón del Cenagal', 'Placaje',      'Mordisco',      'Terremoto'
-    UNION ALL SELECT 'Diputado Fango',    'Arañazo',      'Tajo Umbrío',   'Puya Nociva'
-    UNION ALL SELECT 'Senador Pantano',   'Latigazo',     'Mordisco',      'Bola Sombra'
-    UNION ALL SELECT 'Alcalde Barro',     'Placaje',      'Golpe Aéreo',   'Roca Afilada'
-    UNION ALL SELECT 'Delegado Lodazal',  'Arañazo',      'Tajo Umbrío',   'Lanzallamas'
-) AS p
-JOIN criatura c ON c.nombre = p.cn
-JOIN ataque   a ON a.nombre IN (p.bajo, p.medio, p.alto)
-WHERE NOT EXISTS (SELECT 1 FROM criatura_ataque ca WHERE ca.criatura_id = c.id)
-ORDER BY c.id, FIELD(a.nombre, p.bajo, p.medio, p.alto);
-
 
 -- ==========================================
 -- 8c. 25 CRIATURAS "MÍNIMAS" — 1/1/1 → valor 3
@@ -509,52 +326,3 @@ VALUES
 (64, 'Limo Estancado',   5, 1, 1, 1, 'limo-estancado.webp',   3, 'ATAQUE'),
 (65, 'Fango Seco',       5, 1, 1, 1, 'fango-seco.webp',       3, 'ATAQUE'),
 (66, 'Cieno Pálido',     5, 1, 1, 1, 'cieno-palido.webp',     3, 'ATAQUE');
-
--- ==========================================
--- 9b. ATAQUES DE LAS 20 CRIATURAS EXTRA
--- 3 ataques cada una (bajo → medio → alto por coste)
--- ==========================================
-INSERT IGNORE INTO criatura_ataque (criatura_id, ataque_id)
-SELECT 47, id FROM ataque WHERE nombre IN ('Ascuas',      'Chispazo',      'Lanzallamas')
-UNION ALL
-SELECT 48, id FROM ataque WHERE nombre IN ('Placaje',     'Mordisco',      'Puño Trueno')
-UNION ALL
-SELECT 49, id FROM ataque WHERE nombre IN ('Arañazo',     'Tajo Umbrío',   'Bola Sombra')
-UNION ALL
-SELECT 50, id FROM ataque WHERE nombre IN ('Picotazo',    'Golpe Aéreo',   'Puya Nociva')
-
-UNION ALL
-SELECT 51, id FROM ataque WHERE nombre IN ('Latigazo',    'Hoja Afilada',  'Psíquico')
-UNION ALL
-SELECT 52, id FROM ataque WHERE nombre IN ('Latigazo',    'Viento Helado', 'Bola Sombra')
-UNION ALL
-SELECT 53, id FROM ataque WHERE nombre IN ('Placaje',     'Mordisco',      'Terremoto')
-UNION ALL
-SELECT 54, id FROM ataque WHERE nombre IN ('Picotazo',    'Hoja Afilada',  'Puya Nociva')
-
-UNION ALL
-SELECT 55, id FROM ataque WHERE nombre IN ('Burbuja',     'Pistola Agua',  'Viento Helado')
-UNION ALL
-SELECT 56, id FROM ataque WHERE nombre IN ('Burbuja',     'Golpe Aéreo',   'Psíquico')
-UNION ALL
-SELECT 57, id FROM ataque WHERE nombre IN ('Pistola Agua','Tajo Umbrío',   'Puño Trueno')
-UNION ALL
-SELECT 58, id FROM ataque WHERE nombre IN ('Burbuja',     'Viento Helado', 'Bola Sombra')
-
-UNION ALL
-SELECT 59, id FROM ataque WHERE nombre IN ('Placaje',     'Chispazo',      'Psíquico')
-UNION ALL
-SELECT 60, id FROM ataque WHERE nombre IN ('Picotazo',    'Golpe Aéreo',   'Puño Trueno')
-UNION ALL
-SELECT 61, id FROM ataque WHERE nombre IN ('Latigazo',    'Viento Helado', 'Roca Afilada')
-UNION ALL
-SELECT 62, id FROM ataque WHERE nombre IN ('Arañazo',     'Chispazo',      'Bola Sombra')
-
-UNION ALL
-SELECT 63, id FROM ataque WHERE nombre IN ('Placaje',     'Mordisco',      'Terremoto')
-UNION ALL
-SELECT 64, id FROM ataque WHERE nombre IN ('Arañazo',     'Tajo Umbrío',   'Puya Nociva')
-UNION ALL
-SELECT 65, id FROM ataque WHERE nombre IN ('Latigazo',    'Mordisco',      'Bola Sombra')
-UNION ALL
-SELECT 66, id FROM ataque WHERE nombre IN ('Placaje',     'Golpe Aéreo',   'Roca Afilada');

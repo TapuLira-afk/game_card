@@ -3,9 +3,6 @@ package com.game.card.domain.model;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.game.card.domain.value_object.Tablero;
-
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -18,9 +15,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -50,11 +45,11 @@ public class Rondas {
 
     @ElementCollection
     @CollectionTable(name = "ronda_tablero_local", joinColumns = @JoinColumn(name = "ronda_id"))
-    private List<Tablero> tableroLocal = new ArrayList<>();
+    private List<Criatura> tableroLocal = new ArrayList<>();
 
     @ElementCollection
     @CollectionTable(name = "ronda_tablero_visitante", joinColumns = @JoinColumn(name = "ronda_id"))
-    private List<Tablero> tableroVisitante = new ArrayList<>();
+    private List<Criatura> tableroVisitante = new ArrayList<>();
 
     @ManyToMany
     @JoinTable(name = "ronda_baraja_local", joinColumns = @JoinColumn(name = "ronda_id"), inverseJoinColumns = @JoinColumn(name = "criatura_id"))

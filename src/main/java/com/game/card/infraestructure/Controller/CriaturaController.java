@@ -1,22 +1,17 @@
 package com.game.card.infraestructure.Controller;
 
 import com.fasterxml.jackson.databind.ser.std.StdKeySerializers.Default;
-import com.game.card.Application.UseCase.AtaqueUseCase;
 import com.game.card.Application.UseCase.CriaturaUseCase;
 import com.game.card.Application.UseCase.ImagenUseCase;
 import com.game.card.Application.UseCase.MazoUseCase;
 import com.game.card.Application.UseCase.TipoUseCase;
-import com.game.card.domain.model.Ataque;
 import com.game.card.domain.model.Criatura;
 import com.game.card.domain.model.Tipo;
 import com.game.card.infraestructure.validation.OnFormulario;
 
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -38,12 +33,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class CriaturaController {
 
     private static final String VISTA_FORM = "formulario-carta";
-    private static final String[] RANGOS_ATAQUE = { "bajo", "medio", "alto" };
 
     private final CriaturaUseCase criaturaService;
     private final TipoUseCase tipoService;
     private final ImagenUseCase imagenService;
-    private final AtaqueUseCase ataqueService;
     private final MazoUseCase mazoService;
 
     // ══════════════════════════════════════════════════════════════
@@ -109,7 +102,7 @@ public class CriaturaController {
             BindingResult result,
             RedirectAttributes ra) {
 
-        Tipo tipoReal = validarFormulario(criatura, result, ataqueId, ataqueMedioId, ataqueAltoId);
+        Tipo tipoReal = validarFormulario(criatura, result);
         if (result.hasErrors() || tipoReal == null) {
             return prepararFormularioConErrores(model, result);
         }
@@ -138,14 +131,11 @@ public class CriaturaController {
                     OnFormulario.class }) @ModelAttribute("criatura") Criatura criatura,
             BindingResult result,
             @RequestParam(value = "imagenArchivo", required = false) MultipartFile imagenArchivo,
-            @RequestParam(value = "ataque.id", required = false) Long ataqueId,
-            @RequestParam(value = "ataqueMedio.id", required = false) Long ataqueMedioId,
-            @RequestParam(value = "ataqueAlto.id", required = false) Long ataqueAltoId,
             Model model,
             RedirectAttributes ra) {
 
         criatura.setId(id);
-        Tipo tipoReal = validarFormulario(criatura, result, ataqueId, ataqueMedioId, ataqueAltoId);
+        Tipo tipoReal = validarFormulario(criatura, result);
         if (result.hasErrors() || tipoReal == null) {
             return prepararFormularioConErrores(model, result);
         }
@@ -206,9 +196,6 @@ public class CriaturaController {
     private void addFormAttributes(Model model) {
         model.addAttribute("tipos", tipoService.obtenerTodos());
         model.addAttribute("imgsDefault", imagenService.obtenerCriaturasDefault());
-        model.addAttribute("ataquesRangoBajo", ataqueService.obtenerRangoBajo());
-        model.addAttribute("ataquesRangoMedio", ataqueService.obtenerRangoMedio());
-        model.addAttribute("ataquesRangoAlto", ataqueService.obtenerRangoAlto());
     }
 
     private String prepararFormularioConErrores(Model model, BindingResult result) {
@@ -217,33 +204,8 @@ public class CriaturaController {
         return VISTA_FORM;
     }
 
-    private Tipo validarFormulario(Criatura criatura, BindingResult result,
-            Long ataqueId, Long ataqueMedioId, Long ataqueAltoId) {
-        procesarAtaques(criatura, result, ataqueId, ataqueMedioId, ataqueAltoId);
+    private Tipo validarFormulario(Criatura criatura, BindingResult result) {
         return procesarTipo(criatura, result);
-    }
-
-    private void procesarAtaques(Criatura criatura, BindingResult result,
-            Long ataqueId, Long ataqueMedioId, Long ataqueAltoId) {
-        Long[] ids = { ataqueId, ataqueMedioId, ataqueAltoId };
-        List<Ataque> seleccionados = new ArrayList<>(ids.length);
-
-        for (int i = 0; i < ids.length; i++) {
-            String rango = RANGOS_ATAQUE[i];
-            if (ids[i] == null) {
-                result.rejectValue("ataques", "NotNull",
-                        "Debes seleccionar un ataque de rango " + rango);
-                continue;
-            }
-            Ataque atk = ataqueService.obtenerPorId(ids[i]).orElse(null);
-            if (atk == null) {
-                result.rejectValue("ataques", "NotNull",
-                        "El ataque de rango " + rango + " no existe");
-            } else {
-                seleccionados.add(atk);
-            }
-        }
-        criatura.setAtaques(seleccionados);
     }
 
     private Tipo procesarTipo(Criatura criatura, BindingResult result) {

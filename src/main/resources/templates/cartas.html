@@ -96,53 +96,6 @@
               </div>
             </dl>
           </article>
-
-          <!-- Ataques de la criatura (desplegable) -->
-          <details class="ataques-criatura" th:if="${not #lists.isEmpty(criatura.ataques)}">
-            <summary class="ataques-resumen" th:text="${#lists.size(criatura.ataques) == 1
-                                ? 'Ver 1 ataque'
-                                : 'Ver ' + #lists.size(criatura.ataques) + ' ataques'}">
-              Ver ataques
-            </summary>
-
-            <ul class="lista-ataques">
-              <li class="ataque" th:each="ataque : ${criatura.ataques}">
-                <div class="ataque-cabecera">
-                  <strong class="ataque-nombre" th:text="${ataque.nombre}">Nombre</strong>
-                  <span class="ataque-modo"
-                    th:attr="data-modo=${ataque.modo.name() == 'SUBIDA_STAT' ? 'subida' : 'golpe'}"
-                    th:text="${ataque.modo.name() == 'SUBIDA_STAT' ? 'Subida' : 'Golpe'}">
-                    modo
-                  </span>
-                </div>
-                <dl class="ataque-stats">
-                  <div>
-                    <dt>ATQ</dt>
-                    <dd>
-                      <span th:text="${ataque.ataque?.valor != null
-                                       ? #numbers.formatDecimal(ataque.ataque.valor, 1, 0)
-                                       : '—'}">0</span>
-                      <small th:if="${ataque.ataque?.resquicio != null}"
-                        th:text="'(' + ${#numbers.formatDecimal(ataque.ataque.resquicio, 1, 0)} + ')'">(0)</small>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>DEF</dt>
-                    <dd>
-                      <span th:text="${ataque.defensa?.valor != null
-                                       ? #numbers.formatDecimal(ataque.defensa.valor, 1, 0)
-                                       : '—'}">0</span>
-                      <small th:if="${ataque.defensa?.resquicio != null}"
-                        th:text="'(' + ${#numbers.formatDecimal(ataque.defensa.resquicio, 1, 0)} + ')'">(0)</small>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>EST</dt>
-                    <dd th:text="${ataque.costeEstamina}">0</dd>
-                  </div>
-                </dl>
-              </li>
-            </ul>
           </details>
 
           <!-- En uso: bloqueada -->

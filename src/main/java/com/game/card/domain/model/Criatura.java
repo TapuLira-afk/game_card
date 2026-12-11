@@ -57,11 +57,6 @@ public class Criatura {
     @Size(max = 255, message = "La ruta de la imagen es demasiado larga")
     private String urlImg;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "criatura_ataque", joinColumns = @JoinColumn(name = "criatura_id"), inverseJoinColumns = @JoinColumn(name = "ataque_id"))
-    @NotNull(message = "La criatura debe tener 3 ataques", groups = OnFormulario.class)
-    @Size(min = 3, max = 3, message = "La criatura debe tener exactamente 3 ataques", groups = OnFormulario.class)
-    private List<Ataque> ataques;
     @Column(nullable = false, name = "valor")
     private Long valor;
 
