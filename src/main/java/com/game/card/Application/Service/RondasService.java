@@ -152,6 +152,8 @@ public class RondasService implements RondasUseCase {
                     defensaVisitante));
         }
 
+        rondas.getBarajaLocal().remove(local);
+        rondas.getBarajaVisitante().remove(visitante);
         boolean localVivo = vidaLocal > 0;
         boolean visitanteVivo = vidaVisitante > 0;
 

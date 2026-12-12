@@ -56,5 +56,5 @@ public class HistorialPartida {
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    private Resultado resultado; // victoria | derrota | empate
+    private Resultado resultado;
 }

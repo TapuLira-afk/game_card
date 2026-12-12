@@ -1,6 +1,7 @@
 package com.game.card.domain.model;
 
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 
 import jakarta.persistence.Column;
@@ -72,4 +73,25 @@ public class Rondas {
     @Column(name = "marc_visitante", nullable = false)
     @Min(value = 0, message = "El marcador visitante de la ronda no puede ser negativo")
     private int marcVisitante;
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+        if (!(o instanceof Criatura other))
+            return false;
+
+        Long myId = this.getId();
+        Long otherId = other.getId();
+        if (myId != null && otherId != null) {
+            return Objects.equals(myId, otherId);
+        }
+
+        return false;
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
+    }
 }

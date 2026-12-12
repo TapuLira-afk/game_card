@@ -64,7 +64,7 @@ public class PartidaController {
 
         @GetMapping("/historial")
         public String getHistorial(@RequestParam(required = false) Long tipo, Model model) {
-                Long filtro = (tipo != null && List.of(3L, 5L, 7L).contains(tipo)) ? tipo : null;
+                Long filtro = (tipo != null && List.of(3L, 5L, 10L).contains(tipo)) ? tipo : null;
                 model.addAttribute("partidas", historialService.obtenerTodas(filtro));
                 model.addAttribute("tipo", filtro);
                 return "historial";
@@ -251,7 +251,6 @@ public class PartidaController {
                 if (posicion == null || posicion.isBlank()) {
                         throw new IllegalArgumentException("La posición es obligatoria");
                 }
-                System.out.println("DEBUG posicion recibida: [" + posicion + "]");
                 criatura.setPosicion(Posicion.valueOf(posicion.trim().toUpperCase()));
                 ronda.setCriaturaSeleccionadaLocal(criatura);
                 rondasService.seleccionarCriaturaBot(ronda);
