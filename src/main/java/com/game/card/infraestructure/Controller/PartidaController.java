@@ -24,6 +24,8 @@ import com.game.card.domain.model.Mazo;
 import com.game.card.domain.model.Partida;
 import com.game.card.domain.model.Reglas;
 import com.game.card.domain.model.Rondas;
+import com.game.card.domain.value_object.Posicion;
+import com.game.card.infraestructure.dto.logBatallaDto;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -119,6 +121,7 @@ public class PartidaController {
                 model.addAttribute("numDescarta", jugadas.size());
                 model.addAttribute("numTablero", ronda.getTableroLocal().size());
                 model.addAttribute("numBaraja", ronda.getBarajaLocal().size());
+                model.addAttribute("posicion", Posicion.values());
 
                 return "combate";
         }
@@ -207,6 +210,8 @@ public class PartidaController {
         public String postCombate(@PathVariable("id") Long id,
                         @RequestParam(required = false) Long idRonda,
                         @RequestParam(required = false) Long idCriatura,
+                        @RequestParam() String posicion,
+                        Model model,
                         RedirectAttributes redirectAttrs) {
 
                 if (idRonda == null || idCriatura == null) {
@@ -243,10 +248,14 @@ public class PartidaController {
                         redirectAttrs.addFlashAttribute("error", "Criatura no encontrada.");
                         return "redirect:/combate/" + id;
                 }
-
+                if (posicion == null || posicion.isBlank()) {
+                        throw new IllegalArgumentException("La posición es obligatoria");
+                }
+                System.out.println("DEBUG posicion recibida: [" + posicion + "]");
+                criatura.setPosicion(Posicion.valueOf(posicion.trim().toUpperCase()));
                 ronda.setCriaturaSeleccionadaLocal(criatura);
                 rondasService.seleccionarCriaturaBot(ronda);
-                rondasService.simularRonda(ronda);
+                List<logBatallaDto> logBatalla = rondasService.simularRonda(ronda);
                 rondasService.actualizar(ronda);
 
                 if (ronda.getMarcLocal() > ronda.getMarcVisitante()) {
@@ -264,6 +273,7 @@ public class PartidaController {
                         return "redirect:/resultado/" + h.getId();
                 }
 
+                redirectAttrs.addFlashAttribute("log", logBatalla);
                 return "redirect:/combate/" + id;
         }
 

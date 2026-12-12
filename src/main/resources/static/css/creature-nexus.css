@@ -2513,7 +2513,57 @@ button {
   padding: 8px 5px;
   font-size: 13px;
 }
+.pantalla-combate .jugada .campo-posicion {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
 
+.pantalla-combate .jugada .campo-posicion>label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sobre-mesa-2);
+  line-height: 1.2;
+}
+
+.pantalla-combate .jugada .selector-posicion {
+  width: 100%;
+  min-height: 38px;
+  padding: 5px 32px 5px 10px;
+  border: var(--borde-fino);
+  border-radius: 10px;
+  background-color: var(--tablero);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231d1838' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 14px 14px;
+  color: var(--tinta);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  box-shadow: 0 2px 0 var(--tinta);
+  transition: transform .08s, box-shadow .08s, background-color .12s;
+}
+
+.pantalla-combate .jugada .selector-posicion:hover {
+  background-color: #ffffff;
+}
+
+.pantalla-combate .jugada .selector-posicion:focus {
+  outline: 3px solid var(--oro);
+  outline-offset: 1px;
+  background-color: var(--oro-claro);
+}
+
+.pantalla-combate .jugada .selector-posicion option {
+  background: var(--tablero);
+  color: var(--tinta);
+  font-weight: 500;
+}
 .pantalla-combate .zona-resumen-ronda {
   padding: 13px 15px 15px;
   border: 2px solid var(--mesa-clara);

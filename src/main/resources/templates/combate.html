@@ -123,7 +123,20 @@
                                                       </div>
                                                 </dl>
                                           </article>
-
+                                          <div class="campo-posicion">
+                                                <label>Posición</label>
+                                                <div class="campo-posicion">
+                                                      <label th:for="'posicion-' + ${criatura.id}"></label>
+                                                      <select th:id="'posicion-' + ${criatura.id}" name="posicion"
+                                                            class="selector-posicion" required>
+                                                            <option th:each="p : ${posicion}" th:value="${p.name()}"
+                                                                  th:text="${p.name() == 'ATAQUE' ? 'Ataque' : (p.name() == 'DEFENSA' ? 'Defensa' : p)}">
+                                                                  Ataque
+                                                            </option>
+                                                      </select>
+                                                </div>
+                                                </select>
+                                          </div>
                                           <button class="boton boton-principal boton-ancho" type="submit">
                                                 Jugar esta carta
                                           </button>
@@ -181,6 +194,12 @@
                                                                         th:text="${rondaAnterior.criaturaSeleccionadaLocal?.nivelAtaque}">
                                                                         9</dd>
                                                             </div>
+                                                            <div class="atributo-vida">
+                                                                  <dt>vida</dt>
+                                                                  <dd
+                                                                        th:text="${rondaAnterior.criaturaSeleccionadaLocal?.vida}">
+                                                                        9</dd>
+                                                            </div>
                                                             <div class="atributo-defensa">
                                                                   <dt>Defensa</dt>
                                                                   <dd
@@ -222,6 +241,12 @@
                                                                         th:text="${rondaAnterior.criaturaSeleccionadaVisitante?.nivelAtaque}">
                                                                         8</dd>
                                                             </div>
+                                                            <div class="atributo-vida">
+                                                                  <dt>vida</dt>
+                                                                  <dd
+                                                                        th:text="${rondaAnterior.criaturaSeleccionadaVisitante?.vida}">
+                                                                        9</dd>
+                                                            </div>
                                                             <div class="atributo-defensa">
                                                                   <dt>Defensa</dt>
                                                                   <dd
@@ -260,8 +285,24 @@
                                                       <span th:text="${rondaAnterior.marcVisitante}">0</span>
                                                 </p>
 
-                                                <p>En tu aplicación, explica aquí el resultado aplicando
-                                                      las reglas de combate que hayas definido.</p>
+                                                <div class="registro-batalla"
+                                                      th:if="${log != null and !#lists.isEmpty(log)}">
+                                                      <h4>Registro de combate</h4>
+                                                      <ul class="lista-log">
+                                                            <li th:each="entrada : ${log}" class="item-log">
+                                                                  <strong th:text="${entrada.turno}">Turno 1 -
+                                                                        Criatura</strong>:
+                                                                  daño causado <span
+                                                                        th:text="${entrada.dañoCausado}">0</span>,
+                                                                  vida restante <span
+                                                                        th:text="${entrada.vida}">0</span>,
+                                                                  defensa <span th:text="${entrada.defensa}">0</span>
+                                                            </li>
+                                                      </ul>
+                                                </div>
+                                                <p th:if="${log == null or #lists.isEmpty(log)}">
+                                                      No hay registros de combate disponibles para esta ronda.
+                                                </p>
                                           </div>
 
                                     </div>

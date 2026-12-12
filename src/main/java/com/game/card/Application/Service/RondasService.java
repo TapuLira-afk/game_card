@@ -18,6 +18,7 @@ import com.game.card.domain.model.Reglas;
 import com.game.card.domain.model.Rondas;
 import com.game.card.domain.value_object.Danos;
 import com.game.card.domain.value_object.Posicion;
+import com.game.card.infraestructure.dto.logBatallaDto;
 import com.game.card.infraestructure.repository.RondasRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -29,7 +30,7 @@ public class RondasService implements RondasUseCase {
     private static final double MULT_SUPEREFICAZ = 1.5;
     private static final double MULT_DEBIL = 0.5;
     private static final double MULT_NEUTRAL = 1.0;
-    private static final double MULT_DEFENSA_POSICION = 2.0;
+    private static final double MULT_DEFENSA_POSICION = 1.6;
     private static final double MULT_ATAQUE_DEFENSA = 0.5;
     private static final int MAX_TURNOS = 100;
 
@@ -115,25 +116,40 @@ public class RondasService implements RondasUseCase {
         ronda.setCriaturaSeleccionadaVisitante(elegida);
     }
 
-    public void simularRonda(Rondas rondas) {
+    public List<logBatallaDto> simularRonda(Rondas rondas) {
+        List<logBatallaDto> logs = new ArrayList<>();
         rondas.setMarcLocal(0);
         rondas.setMarcVisitante(0);
 
         Criatura local = rondas.getCriaturaSeleccionadaLocal();
         Criatura visitante = rondas.getCriaturaSeleccionadaVisitante();
         if (local == null || visitante == null) {
-            return;
+            return logs;
         }
 
         int vidaLocal = local.getVida().intValue();
         int vidaVisitante = visitante.getVida().intValue();
+        int defensaLocal = (int) defensaEfectiva(local);
+        int defensaVisitante = (int) defensaEfectiva(visitante);
         Danos danos = calcularDanosPorTurno(local, visitante);
 
         int turnos = 0;
         while (vidaLocal > 0 && vidaVisitante > 0 && turnos < MAX_TURNOS) {
-            vidaLocal = Math.max(0, vidaLocal - danos.aLocal());
-            vidaVisitante = Math.max(0, vidaVisitante - danos.aVisitante());
+            vidaLocal = vidaLocal - danos.aLocal();
+            vidaVisitante = vidaVisitante - danos.aVisitante();
             turnos++;
+
+            logs.add(new logBatallaDto(
+                    "Turno " + turnos + " - " + local.getNombre(),
+                    danos.aVisitante(),
+                    vidaLocal,
+                    defensaLocal));
+
+            logs.add(new logBatallaDto(
+                    "Turno " + turnos + " - " + visitante.getNombre(),
+                    danos.aLocal(),
+                    vidaVisitante,
+                    defensaVisitante));
         }
 
         boolean localVivo = vidaLocal > 0;
@@ -144,6 +160,8 @@ public class RondasService implements RondasUseCase {
         } else if (visitanteVivo && !localVivo) {
             rondas.setMarcVisitante(1);
         }
+
+        return logs;
     }
 
     private Danos calcularDanosPorTurno(Criatura local, Criatura visitante) {
@@ -157,10 +175,10 @@ public class RondasService implements RondasUseCase {
             danoLocalAVisitante = (int) (danoLocalAVisitante * MULT_ATAQUE_DEFENSA);
         }
 
-        int recibidoLocal = Math.max(0, danoVisitanteALocal - (int) defensaEfectiva(local));
-        int recibidoVisitante = Math.max(0, danoLocalAVisitante - (int) defensaEfectiva(visitante));
+        int recibidoLocal = (int) defensaEfectiva(local) - danoVisitanteALocal;
+        int recibidoVisitante = (int) defensaEfectiva(visitante) - danoLocalAVisitante;
 
-        return new Danos(recibidoLocal, recibidoVisitante);
+        return new Danos(Math.abs(recibidoLocal), Math.abs(recibidoVisitante));
     }
 
     private double calcularDaño(Criatura atacante, Criatura defensor) {
@@ -186,7 +204,7 @@ public class RondasService implements RondasUseCase {
     private double defensaEfectiva(Criatura c) {
         double defensa = c.getNivelDefensa();
         if (c.getPosicion() == Posicion.DEFENSA) {
-            defensa *= MULT_SUPEREFICAZ * MULT_DEFENSA_POSICION;
+            defensa *= MULT_DEFENSA_POSICION;
         }
         return defensa;
     }

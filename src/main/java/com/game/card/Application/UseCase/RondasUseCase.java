@@ -2,6 +2,7 @@ package com.game.card.Application.UseCase;
 
 import java.util.List;
 import java.util.Optional;
+import com.game.card.infraestructure.dto.logBatallaDto;
 
 import com.game.card.domain.model.Mazo;
 import com.game.card.domain.model.Reglas;
@@ -25,5 +26,5 @@ public interface RondasUseCase {
 
     void seleccionarCriaturaBot(Rondas ronda);
 
-    void simularRonda(Rondas rondas);
+    List<logBatallaDto> simularRonda(Rondas rondas);
 }
