@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="Documentación de Creature Nexus: cambios respecto al trabajo original, reglas, tipos, posiciones, combate e infraestructura de la base de datos.">
+    <title>Documentación · Creature Nexus</title>
+    <!-- Ruta relativa para abrir la maqueta desde la carpeta templates; en Spring, th:href la sustituye. -->
+    <link rel="stylesheet" href="../static/css/creature-nexus.css" th:href="@{/css/creature-nexus.css}">
+    <style>
+        /* Ajustes mínimos de esta página; el resto sale de creature-nexus.css */
+        .doc-bloque+.doc-bloque {
+            margin-top: 22px;
+        }
+
+        .doc-bloque h3 {
+            margin-top: 0;
+        }
+
+        .doc-bloque p,
+        .doc-bloque li {
+            color: var(--texto-2);
+        }
+
+        .doc-bloque ul {
+            padding-left: 20px;
+            margin-bottom: 0;
+        }
+
+        .doc-bloque li+li {
+            margin-top: 4px;
+        }
+
+        .doc-codigo {
+            display: block;
+            margin: 10px 0 0;
+            padding: 12px 14px;
+            border: var(--borde-fino);
+            border-radius: 10px;
+            background: var(--tablero-2);
+            color: var(--tinta);
+            font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .doc-rejilla {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+
+        .doc-rejilla>.calculo {
+            border: var(--borde-fino);
+            border-radius: 14px;
+            background: var(--tablero-2);
+        }
+
+        .doc-fichas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 16px;
+            margin: 12px 0 0;
+        }
+
+        .tabla.doc-tabla {
+            min-width: 560px;
+        }
+    </style>
+</head>
+
+<body>
+    <a class="salto-contenido" href="#contenido">Saltar al contenido</a>
+
+    <header class="cabecera">
+        <div class="contenedor cabecera-interior">
+            <a class="marca" th:href="@{/inicio}" href="inicio.html">
+                <span class="marca-simbolo" aria-hidden="true"><span></span><span></span><span></span></span>
+                Creature Nexus
+            </a>
+            <nav class="nav-principal" aria-label="Navegación principal">
+                <a class="nav-enlace" th:href="@{/cartas}" href="cartas.html">Cartas</a>
+                <a class="nav-enlace" th:href="@{/mazos}" href="mazos.html">Mazos</a>
+                <a class="nav-enlace" th:href="@{/nueva-partida}" href="nueva-partida.html">Jugar</a>
+                <a class="nav-enlace" th:href="@{/historial}" href="historial.html">Historial</a>
+                <a class="nav-enlace es-actual" th:href="@{/documentacion}" href="documentacion.html"
+                    aria-current="page">Documentación</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="contenido">
+        <div class="contenedor">
+
+            <div class="encabezado">
+                <div>
+                    <h1>Documentación</h1>
+                    <p>Cómo funciona Creature Nexus por dentro: qué se ha cambiado respecto al enunciado original, las
+                        reglas,
+                        los tipos, las posiciones, el combate y la base de datos.</p>
+                </div>
+                <div class="encabezado-acciones">
+                    <a class="boton boton-principal" th:href="@{/nueva-partida}" href="nueva-partida.html">Jugar una
+                        partida</a>
+                </div>
+            </div>
+
+            <!-- Índice -->
+            <nav class="filtro" aria-label="Apartados de la documentación">
+                <a href="#cambios">Cambios</a>
+                <a href="#reglas">Reglas</a>
+                <a href="#tipos">Tipos</a>
+                <a href="#posiciones">Posiciones</a>
+                <a href="#combate">Combate</a>
+                <a href="#base-de-datos">Base de datos</a>
+            </nav>
+
+            <!-- ======================= 1. CAMBIOS ======================= -->
+            <section class="seccion" id="cambios" aria-labelledby="titulo-cambios">
+                <div class="seccion-titulo">
+                    <h2 id="titulo-cambios">Cambios en relación con el contenido original</h2>
+                    <p>Lo que se ha modificado o añadido y por qué.</p>
+                </div>
+
+                <div class="tablero">
+                    <div class="doc-bloque">
+                        <h3>Combate</h3>
+                        <ul>
+                            <li><strong>Comienzo.</strong> Al iniciar cada partida se barajan de forma aleatoria las
+                                cartas de ambos participantes y se prepara el tablero inicial.</li>
+                            <li><strong>Bot.</strong> Las decisiones y elecciones del bot se realizan automáticamente de
+                                manera aleatoria.</li>
+                            <li><strong>Ciclo de cartas.</strong> Las cartas que pasan al tablero inicial o son
+                                derrotadas en combate se retiran de la baraja y no vuelven a aparecer.</li>
+                            <li><strong>Posición de la carta.</strong> Cada carta jugable puede colocarse en
+                                <em>ataque</em> o <em>defensa</em>:
+                                <ul>
+                                    <li><strong>Ataque (por defecto):</strong> mantiene sus estadísticas base sin
+                                        cambios.</li>
+                                    <li><strong>Defensa:</strong> aumenta su defensa a cambio de reducir su ataque.</li>
+                                </ul>
+                            </li>
+                            <li><strong>Efectividad por tipo.</strong> Se compara el tipo elemental de la carta atacante
+                                frente al del defensor para aplicar el multiplicador correspondiente.</li>
+                            <li><strong>Multiplicadores de combate:</strong>
+                                <ul>
+                                    <li>Supereficaz: <strong>1.5x</strong></li>
+                                    <li>Neutral: <strong>1.0x</strong></li>
+                                    <li>Débil: <strong>0.5x</strong></li>
+                                    <li>Defensa en posición defensiva: <strong>2.0x</strong></li>
+                                    <li>Ataque en posición defensiva: <strong>0.5x</strong></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="doc-bloque">
+                        <h3>Pantallas</h3>
+                        <ul>
+                            <li><strong>Historial.</strong> Incluye filtro por tipo de partida (3, 5 o 7 rondas) y vista
+                                de
+                                estado vacío cuando no hay registros.</li>
+                            <li><strong>Resultado.</strong> Muestra las variantes de victoria, derrota y empate al
+                                finalizar
+                                el combate.</li>
+                            <li><strong>Abandono de partida.</strong> Abandonar cuenta como derrota y otorga la victoria
+                                al
+                                mazo del ordenador (en el enunciado original la partida abandonada se descartaba).</li>
+                            <li><strong>Catálogo de cartas.</strong> Incorpora paginación de criaturas en la pantalla de
+                                cartas.</li>
+                            <li><strong>Creación de mazos.</strong> Añade botón de ordenación por coste y nueva
+                                selección de
+                                reglas para configurar el mazo.</li>
+                            <li><strong>Consulta de mazos.</strong> Permite visualizar y filtrar los mazos disponibles
+                                según
+                                las reglas de partida.</li>
+                        </ul>
+                    </div>
+
+                    <div class="doc-bloque">
+                        <h3>Contenido del juego</h3>
+                        <ul>
+                            <li><strong>Más criaturas.</strong> El catálogo inicial del enunciado tenía 18 criaturas.
+                                Ahora hay <strong>66</strong>, de las que 25 son criaturas básicas de ataque, defensa y
+                                vida 1 y coste 1.</li>
+                            <li><strong>Más elementos.</strong> El enunciado tenía 3 elementos (Fuego, Agua y Planta).
+                                Se han añadido <span class="elemento es-woke">Woke</span> y <span
+                                    class="elemento es-racista">Racista</span>, con sus propias efectividades y
+                                debilidades.
+                            </li>
+                        </ul>
+
+                        <div class="tabla-contenedor" style="margin-top: 14px; box-shadow: none; border: 0;">
+                            <table class="tabla doc-tabla">
+                                <caption class="solo-lectores">Criaturas por elemento</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Elemento</th>
+                                        <th scope="col" class="num">Criaturas</th>
+                                        <th scope="col" class="num">De ellas, básicas (coste 1)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span class="elemento es-fuego">Fuego</span></td>
+                                        <td class="num"><span class="cifra">11</span></td>
+                                        <td class="num"><span class="cifra">5</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="elemento es-planta">Planta</span></td>
+                                        <td class="num"><span class="cifra">12</span></td>
+                                        <td class="num"><span class="cifra">5</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="elemento es-agua">Agua</span></td>
+                                        <td class="num"><span class="cifra">13</span></td>
+                                        <td class="num"><span class="cifra">5</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="elemento es-woke">Woke</span></td>
+                                        <td class="num"><span class="cifra">15</span></td>
+                                        <td class="num"><span class="cifra">5</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="elemento es-racista">Racista</span></td>
+                                        <td class="num"><span class="cifra">15</span></td>
+                                        <td class="num"><span class="cifra">5</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Total</strong></td>
+                                        <td class="num"><span class="cifra">66</span></td>
+                                        <td class="num"><span class="cifra">25</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================= 2. REGLAS ======================= -->
+            <section class="seccion" id="reglas" aria-labelledby="titulo-reglas">
+                <div class="seccion-titulo">
+                    <h2 id="titulo-reglas">Reglas</h2>
+                    <p>Una partida se rige por un conjunto de reglas.</p>
+                </div>
+
+                <div class="tablero">
+                    <p>Las reglas definen cuántas rondas dura la partida y cuántas cartas se colocan en el tablero en
+                        cada ronda.
+                        Hay tres tipos de partida y cada mazo se construye para uno de ellos: al crear una partida, el
+                        mazo elegido
+                        debe corresponder a las reglas seleccionadas.</p>
+
+                    <div class="tabla-contenedor" style="margin-top: 16px; box-shadow: none; border: 0;">
+                        <table class="tabla doc-tabla">
+                            <caption class="solo-lectores">Tipos de partida</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Tipo</th>
+                                    <th scope="col" class="num">Rondas</th>
+                                    <th scope="col">Cartas por ronda</th>
+                                    <th scope="col">Mazo y coste</th>
+                                    <th scope="col">Se gana con</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Corta</strong></td>
+                                    <td class="num"><span class="cifra">3</span></td>
+                                    <td><span class="cifra">3</span></td>
+                                    <td>8 distintas · máx. 100</td>
+                                    <td>Más rondas ganadas</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Media</strong></td>
+                                    <td class="num"><span class="cifra">5</span></td>
+                                    <td><span class="cifra">4</span>)</td>
+                                    <td>10 distintas · máx. 150</td>
+                                    <td>Más rondas ganadas</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Larga</strong></td>
+                                    <td class="num"><span class="cifra">10</span></td>
+                                    <td><span class="cifra">5</span></td>
+                                    <td>14 distintas · máx. 200</td>
+                                    <td>Más rondas ganadas</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <ol class="pasos">
+                        <li><strong>Elegir mazo y reglas</strong>Se valida que el mazo exista y esté construido para
+                            esas reglas.
+                        </li>
+                        <li><strong>El ordenador recibe un mazo</strong>Se elige un mazo rival idóneo y ambos mazos se
+                            barajan.</li>
+                        <li><strong>Se juega ronda a ronda</strong>Cada ronda reparte las cartas del tablero; una carta
+                            solo debe
+                            jugarse una vez.</li>
+                        <li><strong>Resultado final</strong>Gana quien tenga más rondas ganadas; si hay igualdad,
+                            empate.</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- ======================= 3. TIPOS ======================= -->
+            <section class="seccion" id="tipos" aria-labelledby="titulo-tipos">
+                <div class="seccion-titulo">
+                    <h2 id="titulo-tipos">Tipos</h2>
+                    <p>Cada criatura pertenece a un elemento.</p>
+                </div>
+
+                <div class="tablero">
+                    <p>El tipo decide el color y el icono de la carta y modifica el daño. Cada tipo tiene una lista de
+                        <strong>efectividades</strong> (tipos a los que hace más daño) y otra de
+                        <strong>debilidades</strong>
+                        (tipos a los que hace menos). Las relaciones concretas se guardan en la base de datos, no en el
+                        código.
+                    </p>
+
+                    <div class="doc-fichas" aria-label="Tipos disponibles">
+                        <span class="elemento es-fuego">Fuego</span>
+                        <span class="elemento es-agua">Agua</span>
+                        <span class="elemento es-planta">Planta</span>
+                        <span class="elemento es-woke">Woke</span>
+                        <span class="elemento es-racista">Racista</span>
+                    </div>
+
+                    <div class="doc-rejilla" style="margin-top: 20px;">
+                        <div class="calculo">
+                            <h3><span class="etiqueta etiqueta-victoria">Efectivo</span></h3>
+                            <p>Si el tipo del defensor está en las efectividades del atacante, el daño se multiplica por
+                                <strong>1,5</strong>.
+                            </p>
+                        </div>
+                        <div class="calculo">
+                            <h3><span class="etiqueta etiqueta-empate">Neutral</span></h3>
+                            <p>Si no hay relación entre los dos tipos, el daño se multiplica por <strong>1</strong>.</p>
+                        </div>
+                        <div class="calculo">
+                            <h3><span class="etiqueta etiqueta-derrota">Débil</span></h3>
+                            <p>Si el tipo del defensor está en las debilidades del atacante, el daño se multiplica por
+                                <strong>0,5</strong>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="doc-bloque" style="margin-top: 24px;">
+                        <h3>Tabla de efectividades</h3>
+                        <p>Cada fila es el tipo del <strong>atacante</strong> y cada columna el tipo del
+                            <strong>defensor</strong>. La celda indica por cuánto se multiplica el daño.
+                        </p>
+
+                        <div class="tabla-contenedor" style="box-shadow: none; border: 0;">
+                            <table class="tabla doc-tabla" style="min-width: 640px;">
+                                <caption class="solo-lectores">Multiplicador de daño según el tipo del atacante y del
+                                    defensor</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Atacante ↓ · Defensor →</th>
+                                        <th scope="col" class="num"><span class="elemento es-fuego">Fuego</span></th>
+                                        <th scope="col" class="num"><span class="elemento es-planta">Planta</span></th>
+                                        <th scope="col" class="num"><span class="elemento es-agua">Agua</span></th>
+                                        <th scope="col" class="num"><span class="elemento es-woke">Woke</span></th>
+                                        <th scope="col" class="num"><span class="elemento es-racista">Racista</span>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <th scope="row"><span class="elemento es-fuego">Fuego</span></th>
+                                        <td class="num">×1</td>
+                                        <td class="num"><span class="etiqueta etiqueta-victoria">×1,5</span></td>
+                                        <td class="num"><span class="etiqueta etiqueta-derrota">×0,5</span></td>
+                                        <td class="num">×1</td>
+                                        <td class="num"><span class="etiqueta etiqueta-derrota">×0,5</span></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row"><span class="elemento es-planta">Planta</span></th>
+                                        <td class="num"><span class="etiqueta etiqueta-derrota">×0,5</span></td>
+                                        <td class="num">×1</td>
+                                        <td class="num"><span class="etiqueta etiqueta-victoria">×1,5</span></td>
+                                        <td class="num">×1</td>
+                                        <td class="num"><span class="etiqueta etiqueta-derrota">×0,5</span></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row"><span class="elemento es-agua">Agua</span></th>
+                                        <td class="num"><span class="etiqueta etiqueta-victoria">×1,5</span></td>
+                                        <td class="num"><span class="etiqueta etiqueta-derrota">×0,5</span></td>
+                                        <td class="num">×1</td>
+                                        <td class="num">×1</td>
+                                        <td class="num"><span class="etiqueta etiqueta-derrota">×0,5</span></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row"><span class="elemento es-woke">Woke</span></th>
+                                        <td class="num">×1</td>
+                                        <td class="num">×1</td>
+                                        <td class="num">×1</td>
+                                        <td class="num">×1</td>
+                                        <td class="num"><span class="etiqueta etiqueta-victoria">×1,5</span></td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row"><span class="elemento es-racista">Racista</span></th>
+                                        <td class="num"><span class="etiqueta etiqueta-victoria">×1,5</span></td>
+                                        <td class="num"><span class="etiqueta etiqueta-victoria">×1,5</span></td>
+                                        <td class="num"><span class="etiqueta etiqueta-victoria">×1,5</span></td>
+                                        <td class="num"><span class="etiqueta etiqueta-derrota">×0,5</span></td>
+                                        <td class="num">×1</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="doc-rejilla" style="margin-top: 20px;">
+                        <div class="calculo">
+                            <h3>El triángulo clásico</h3>
+                            <p>Fuego gana a Planta, Planta gana a Agua y Agua gana a Fuego.</p>
+                        </div>
+                        <div class="calculo">
+                            <h3>Woke contra Racista</h3>
+                            <p>Woke solo es efectivo contra Racista, y Racista le hace la mitad de daño a Woke. Contra
+                                el resto de
+                                tipos, Woke es neutral.</p>
+                        </div>
+                        <div class="calculo">
+                            <h3>Racista, el más fuerte</h3>
+                            <p>Racista gana a Fuego, Planta y Agua, y los tres le hacen la mitad de daño. Su único punto
+                                débil es
+                                Woke.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================= 4. POSICIONES ======================= -->
+            <section class="seccion" id="posiciones" aria-labelledby="titulo-posiciones">
+                <div class="seccion-titulo">
+                    <h2 id="titulo-posiciones">Posiciones de las criaturas</h2>
+                    <p>Una criatura puede atacar o defenderse.</p>
+                </div>
+
+                <div class="tablero">
+                    <p>La posición cambia cómo se reparte el daño. Una criatura en <strong>defensa</strong> ataca con
+                        menos fuerza
+                        pero resiste mucho más.</p>
+
+                    <div class="tabla-contenedor" style="margin-top: 16px; box-shadow: none; border: 0;">
+                        <table class="tabla doc-tabla">
+                            <caption class="solo-lectores">Efecto de cada posición</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Posición</th>
+                                    <th scope="col" class="num">Daño que inflige</th>
+                                    <th scope="col" class="num">Defensa efectiva</th>
+                                    <th scope="col">Cuándo conviene</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="etiqueta etiqueta-oro">Ataque</span></td>
+                                    <td class="num"><span class="cifra">×1</span></td>
+                                    <td class="num"><span class="cifra">×1</span></td>
+                                    <td>Para acabar rápido con el rival.</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="etiqueta">Defensa</span></td>
+                                    <td class="num"><span class="cifra">×0,5</span></td>
+                                    <td class="num"><span class="cifra">×3</span></td>
+                                    <td>Para resistir a un atacante fuerte.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="aviso aviso-error" role="note"
+                        style="margin: 18px 0 0; background: var(--tablero-2); color: var(--tinta); border-color: var(--tinta);">
+                        <strong>Cómo sale el ×3</strong>
+                        <p>En defensa, la defensa se multiplica por 1,5 y por 2 (factor de posición), es decir, por 3.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================= 5. COMBATE ======================= -->
+            <section class="seccion" id="combate" aria-labelledby="titulo-combate">
+                <div class="seccion-titulo">
+                    <h2 id="titulo-combate">Combate</h2>
+                    <p>Cómo se resuelve una ronda.</p>
+                </div>
+
+                <div class="tablero">
+                    <ol class="pasos">
+                        <li><strong>El jugador elige una carta</strong>Solo puede jugar una de las cartas que tiene en
+                            el tablero
+                            local en esa ronda.</li>
+                        <li><strong>El ordenador elige la suya</strong>Selecciona al azar una carta de su tablero.</li>
+                        <li><strong>Se calcula el daño por turno</strong>Ambas criaturas se atacan a la vez en cada
+                            turno.</li>
+                        <li><strong>Se repite hasta que una caiga</strong>El combate termina cuando una criatura llega a
+                            0 de vida,
+                            con un máximo de 100 turnos.</li>
+                        <li><strong>Se anota la ronda</strong>Gana la ronda quien se quede con vida; si ambas caen o
+                            ambas
+                            sobreviven, es empate.</li>
+                    </ol>
+
+                    <div class="doc-bloque" style="margin-top: 8px;">
+                        <h3>Fórmula del daño</h3>
+                        <code class="doc-codigo">daño bruto  = ataque × multiplicador de tipo   (1,5 · 1 · 0,5)
+si el atacante está en defensa → daño bruto × 0,5
+defensa efectiva = defensa   (en defensa: defensa × 3)
+daño recibido = máx(0, daño bruto − defensa efectiva)
+vida = máx(0, vida − daño recibido)</code>
+                    </div>
+
+                    <div class="doc-rejilla" style="margin-top: 20px;">
+                        <div class="calculo">
+                            <h3>Puntuación de una ronda</h3>
+                            <p>Victoria: 1 – 0. Derrota: 0 – 1. Empate: 0 – 0.</p>
+                        </div>
+                        <div class="calculo">
+                            <h3>Fin de la partida</h3>
+                            <p>Al jugarse la última ronda se calcula el resultado y se muestra la pantalla de resultado.
+                            </p>
+                        </div>
+                        <div class="calculo">
+                            <h3>Sin efectos permanentes</h3>
+                            <p>La vida se simula con copias: una criatura no pierde vida de forma definitiva por
+                                combatir.</p>
+                        </div>
+                        <div class="calculo">
+                            <h3>Abandonar la partida</h3>
+                            <p>Si abandonas antes de completar las rondas, la victoria se concede al mazo del ordenador.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================= 6. BASE DE DATOS ======================= -->
+            <section class="seccion" id="base-de-datos" aria-labelledby="titulo-bd">
+                <div class="seccion-titulo">
+                    <h2 id="titulo-bd">Infraestructura de la base de datos</h2>
+                    <p>Contenedores, esquema y claves.</p>
+                </div>
+
+                <div class="tablero">
+                    <div class="doc-bloque">
+                        <h3>Contenedores (Docker Compose)</h3>
+                        <dl class="datos">
+                            <dt>game_card_db</dt>
+                            <dd>Servidor de base de datos. Crea la base <code>card_game</code> y el usuario de la
+                                aplicación.</dd>
+                            <dt>app</dt>
+                            <dd>Aplicación Spring Boot. Espera a que la base esté lista antes de arrancar.</dd>
+                            <dt>phpmyadmin</dt>
+                            <dd>Administración web de la base de datos.</dd>
+                            <dt>Volumen</dt>
+                            <dd><code>mysql_data</code> guarda los datos entre reinicios.</dd>
+                        </dl>
+                    </div>
+
+                    <div class="doc-bloque">
+                        <h3>Cómo se crea el esquema</h3>
+                        <p>Hibernate genera las tablas a partir de las entidades al arrancar la aplicación
+                            (<code>spring.jpa.hibernate.ddl-auto=update</code>). El driver y el dialecto de Hibernate
+                            deben
+                            corresponder al motor del contenedor; si no coinciden, las claves foráneas fallan al
+                            crearse.</p>
+                    </div>
+
+                    <div class="doc-bloque">
+                        <h3>Tablas principales</h3>
+                        <div class="tabla-contenedor" style="box-shadow: none; border: 0;">
+                            <table class="tabla doc-tabla">
+                                <caption class="solo-lectores">Tablas del esquema</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Tabla</th>
+                                        <th scope="col">Contenido</th>
+                                        <th scope="col">Relaciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>tipo</strong></td>
+                                        <td>Elemento: nombre, estilo e imagen.</td>
+                                        <td><code>tipo_efectividades</code>, <code>tipo_debilidades</code> y
+                                            <code>reglas_elementos</code>.
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>tipo_efectividades</strong></td>
+                                        <td>Tipos frente a los que el elemento es eficaz.</td>
+                                        <td>Clave primaria compuesta <code>(tipo_id, efectividad_id)</code> hacia
+                                            <code>tipo</code>.
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>tipo_debilidades</strong></td>
+                                        <td>Tipos frente a los que el elemento es débil.</td>
+                                        <td>Clave primaria compuesta <code>(tipo_id, debilidad_id)</code> hacia
+                                            <code>tipo</code>.
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>criatura</strong></td>
+                                        <td>Ataque, defensa, vida, vida inicial, valor, posición e imagen.</td>
+                                        <td>Pertenece a un <code>tipo</code>; vinculada a mazos y rondas.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>reglas</strong></td>
+                                        <td>Nombre, rondas, cartas distintas, coste total y número de cartas.</td>
+                                        <td>Usadas por <code>mazo</code>, <code>partida</code> y
+                                            <code>reglas_elementos</code>.
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>reglas_elementos</strong></td>
+                                        <td>Cantidad mínima requerida de cartas por elemento según la regla.</td>
+                                        <td>Clave primaria compuesta <code>(reglas_id, tipo_id)</code> hacia
+                                            <code>reglas</code> y
+                                            <code>tipo</code>.
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>mazo</strong></td>
+                                        <td>Nombre y equipo de criaturas.</td>
+                                        <td>Construido para unas <code>reglas</code>; unido a criaturas vía
+                                            <code>mazo_criatura</code>.
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>mazo_criatura</strong></td>
+                                        <td>Cartas asignadas a cada mazo.</td>
+                                        <td>Clave primaria compuesta <code>(mazo_id, criatura_id)</code> hacia
+                                            <code>mazo</code> y
+                                            <code>criatura</code>.
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>partida</strong></td>
+                                        <td>Alias, marcador, empates, resultado y fecha.</td>
+                                        <td>Dos mazos (local y visitante) y unas <code>reglas</code>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>rondas</strong></td>
+                                        <td>Número, cartas elegidas y marcador de la ronda.</td>
+                                        <td>Pertenece a una <code>partida</code>; referencia criaturas seleccionadas.
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>ronda_*</strong></td>
+                                        <td>Tablero y baraja de cada lado: <code>ronda_tablero_local</code>,
+                                            <code>ronda_tablero_visitante</code>, <code>ronda_baraja_local</code>,
+                                            <code>ronda_baraja_visitante</code>.
+                                        </td>
+                                        <td>Clave primaria compuesta <code>(ronda_id, criatura_id)</code>.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>historial_partida</strong></td>
+                                        <td>Resumen histórico de partidas: fecha, alias, mazos, rondas, marcadores,
+                                            empates y resultado.
+                                        </td>
+                                        <td>Tabla independiente de consulta histórica.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="pie">
+        <div class="contenedor pie-interior">
+            <span>Creature Nexus, edición de aula</span>
+            <span>Lira Acedo Gijon</span>
+        </div>
+    </footer>
+</body>
+
+</html>

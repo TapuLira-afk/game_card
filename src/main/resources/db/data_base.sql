@@ -25,6 +25,7 @@ DROP TABLE IF EXISTS reglas;
 DROP TABLE IF EXISTS tipo_debilidades;
 DROP TABLE IF EXISTS tipo_efectividades;
 DROP TABLE IF EXISTS tipo;
+DROP TABLE IF EXISTS historial_partida;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -81,6 +82,21 @@ CREATE TABLE mazo (
     reglas_id BIGINT       NULL,
     PRIMARY KEY (id),
     CONSTRAINT fk_mazo_reglas FOREIGN KEY (reglas_id) REFERENCES reglas (id)
+) ENGINE=InnoDB;
+
+CREATE TABLE historial_partida (
+    id                     BIGINT       NOT NULL AUTO_INCREMENT,
+    fecha                  DATETIME(6)  NOT NULL,
+    alias                  VARCHAR(50)  NOT NULL,
+    alias_bot              VARCHAR(50)  NOT NULL,
+    nombre_mazo_local      VARCHAR(100) NOT NULL,
+    nombre_mazo_visitante  VARCHAR(100) NOT NULL,
+    rondas_totales         BIGINT       NOT NULL,
+    marc_local             BIGINT       NOT NULL,
+    marc_visitante         BIGINT       NOT NULL,
+    rondas_empatadas       BIGINT       NOT NULL,
+    resultado              VARCHAR(30)  NOT NULL,
+    PRIMARY KEY (id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE criatura (

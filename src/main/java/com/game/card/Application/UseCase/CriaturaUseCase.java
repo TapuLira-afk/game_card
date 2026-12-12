@@ -34,4 +34,6 @@ public interface CriaturaUseCase {
 
     Optional<Criatura> obtenerMejorValor(Long valorMax, List<Long> idsExcluidos, Tipo tipo);
 
+    List<Criatura> obtenerTodosOrdenadorPorValor(String ordenacion);
+
 }

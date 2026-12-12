@@ -23,43 +23,43 @@
         <a class="nav-enlace" th:href="@{/mazos}">Mazos</a>
         <a class="nav-enlace es-actual" th:href="@{/nueva-partida}" aria-current="page">Jugar</a>
         <a class="nav-enlace" th:href="@{/historial}">Historial</a>
+        <a class="nav-enlace" th:href="@{/documentacion}">Documentación</a>
       </nav>
     </div>
   </header>
 
   <main id="contenido">
     <div class="contenedor">
-      <section class="tablero resultado" th:classappend="|resultado-${resultado}|" aria-labelledby="titulo-resultado"
-        th:switch="${resultado}">
-
+      <section class="tablero resultado" th:classappend="|resultado-${h.resultado}|" aria-labelledby="titulo-resultado"
+        th:switch="${h.resultado}">
         <h1 id="titulo-resultado" class="resultado-banda" th:case="'victoria'">¡Victoria!</h1>
         <h1 id="titulo-resultado" class="resultado-banda" th:case="'derrota'">Derrota</h1>
         <h1 id="titulo-resultado" class="resultado-banda" th:case="*">Empate</h1>
 
         <p>
-          La partida de <strong th:text="${reglas.rondas}">5</strong> rondas ha terminado:
-          <span th:text="${partida.aliasLocal}">Alex</span>
-          <span th:text="${partida.marcLocal}">3</span> -
-          <span th:text="${partida.marcVisitante}">1</span>
-          <span th:text="${partida.aliasVisitante}">Ordenador</span>.
+          La partida de <strong th:text="${h.rondasTotales}">5</strong> rondas ha terminado:
+          <span th:text="${h.alias}">Alex</span>
+          <span th:text="${h.marcLocal}">3</span> -
+          <span th:text="${h.marcVisitante}">1</span>
+          <span th:text="${h.aliasBot}">Ordenador</span>.
         </p>
 
         <div class="marcador-final">
-          <div><span th:text="${partida.aliasLocal}">Alex</span><strong th:text="${partida.marcLocal}">3</strong></div>
+          <div><span th:text="${h.alias}">Alex</span><strong th:text="${h.marcLocal}">3</strong></div>
           <strong class="marcador-separador" aria-hidden="true">–</strong>
-          <div><span th:text="${partida.aliasVisitante}">Ordenador</span><strong
-              th:text="${partida.marcVisitante}">1</strong></div>
+          <div><span th:text="${h.nombreMazoVisitante}">Ordenador</span><strong th:text="${h.marcVisitante}">1</strong>
+          </div>
         </div>
 
         <dl class="datos">
           <dt>Tipo de partida</dt>
-          <dd th:text="|${reglas.rondas} rondas|">5 rondas</dd>
+          <dd th:text="|${h.rondasTotales} rondas|">5 rondas</dd>
           <dt>Rondas empatadas</dt>
-          <dd th:text="${partida.rondasEmpatadas}">1</dd>
+          <dd th:text="${h.rondasEmpatadas}">1</dd>
           <dt>Tu mazo</dt>
-          <dd th:text="${partida.local.nombre}">Viajeros del Alba</dd>
+          <dd th:text="${h.nombreMazoLocal}">Viajeros del Alba</dd>
           <dt>Mazo rival</dt>
-          <dd th:text="${partida.visitante.nombre}">Guardianes del Nexus</dd>
+          <dd th:text="${h.nombreMazoVisitante}">Guardianes del Nexus</dd>
         </dl>
 
         <div class="resultado-acciones">
@@ -73,7 +73,7 @@
   <footer class="pie">
     <div class="contenedor pie-interior">
       <span>Creature Nexus, edición de aula</span>
-      <span>Resultado calculado a partir de las rondas jugadas.</span>
+      <span>Lira Acedo Gijon</span>
     </div>
   </footer>
 </body>

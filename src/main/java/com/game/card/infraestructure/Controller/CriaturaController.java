@@ -46,6 +46,7 @@ public class CriaturaController {
     @GetMapping({ "/", "/inicio" })
     public String getIndex(Model model) {
         model.addAttribute("criaturasTipos", criaturaService.obtenerTopCriaturasTipos());
+        model.addAttribute("numCriaturas", criaturaService.obtenerTodos().size());
         return "inicio";
     }
 

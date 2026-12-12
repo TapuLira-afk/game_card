@@ -79,16 +79,17 @@ public class MazoController {
     }
 
     @GetMapping("/mazo/nueva")
-    public String getFormularioMazo(Model model) {
+    public String getFormularioMazo(@RequestParam(defaultValue = "desc") String orden, Model model) {
         Mazo mazo = new Mazo();
         mazo.setReglas(new Reglas());
         model.addAttribute("mazo", mazo);
-        cargarFormulario(model);
+        cargarFormulario(model, orden);
         return "formulario-mazo";
     }
 
     @GetMapping("/mazo/{id}/editar")
-    public String getEditarMazo(@PathVariable long id, Model model, RedirectAttributes ra) {
+    public String getEditarMazo(@RequestParam(defaultValue = "desc") String orden, @PathVariable long id, Model model,
+            RedirectAttributes ra) {
         Optional<Mazo> mazo = mazoService.obtenerPorId(id);
 
         if (mazo.isEmpty()) {
@@ -97,7 +98,7 @@ public class MazoController {
         }
 
         model.addAttribute("mazo", mazo.get());
-        cargarFormulario(model);
+        cargarFormulario(model, orden);
         return "formulario-mazo";
     }
 
@@ -106,7 +107,7 @@ public class MazoController {
     // ══════════════════════════════════════════════════════════════
 
     @PostMapping("/mazo/nueva")
-    public String postFormularioMazo(
+    public String postFormularioMazo(@RequestParam(defaultValue = "desc") String orden,
             @Valid @ModelAttribute("mazo") Mazo mazo,
             BindingResult result,
             Model model) {
@@ -114,7 +115,7 @@ public class MazoController {
         validarFormulario(mazo, result);
 
         if (result.hasErrors()) {
-            cargarFormulario(model);
+            cargarFormulario(model, orden);
             return "formulario-mazo";
         }
 
@@ -142,6 +143,7 @@ public class MazoController {
     @PostMapping("/mazo/{id}/editar")
     public String postEditarMazo(
             @PathVariable long id,
+            @RequestParam(defaultValue = "desc") String orden,
             @Valid @ModelAttribute("mazo") Mazo mazo,
             BindingResult result,
             Model model,
@@ -159,7 +161,7 @@ public class MazoController {
         validarFormulario(mazo, result);
 
         if (result.hasErrors()) {
-            cargarFormulario(model);
+            cargarFormulario(model, orden);
             return "formulario-mazo";
         }
 
@@ -173,12 +175,13 @@ public class MazoController {
     // Helpers
     // ══════════════════════════════════════════════════════════════
 
-    private void cargarFormulario(Model model) {
+    private void cargarFormulario(Model model, String orden) {
         model.addAttribute("reglas", List.of(
                 reglasService.crearReglasPartidaCorta(),
                 reglasService.crearReglasPartidaMedia(),
                 reglasService.crearReglasPartidaLarga()));
-        model.addAttribute("criaturas", criaturaService.obtenerTodos());
+        model.addAttribute("orden", orden);
+        model.addAttribute("criaturas", criaturaService.obtenerTodosOrdenadorPorValor(orden));
     }
 
     private void validarFormulario(Mazo mazo, BindingResult result) {

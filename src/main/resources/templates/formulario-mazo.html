@@ -58,6 +58,7 @@
         <a class="nav-enlace es-actual" th:href="@{/mazos}" aria-current="page">Mazos</a>
         <a class="nav-enlace" th:href="@{/nueva-partida}">Jugar</a>
         <a class="nav-enlace" th:href="@{/historial}">Historial</a>
+        <a class="nav-enlace" th:href="@{/documentacion}">Documentación</a>
       </nav>
     </div>
   </header>
@@ -117,6 +118,20 @@
               Elige tus cartas según la regla seleccionada: el número de cartas distintas,
               el coste máximo y el mínimo por elemento aparecen en el panel de reglas.
             </p>
+
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px;">
+              <span class="ayuda" style="margin: 0;"
+                th:text="${orden == 'asc'} ? 'Ordenado por coste: ascendente (menor a mayor)' : 'Ordenado por coste: descendente (mayor a menor)'">
+                Ordenado por coste: descendente
+              </span>
+
+              <a class="boton" th:with="siguienteOrden=${orden == 'asc'} ? 'desc' : 'asc'"
+                th:href="${mazo.id == 0} ? @{/mazo/nueva(orden=${siguienteOrden})} : @{/mazo/{id}/editar(id=${mazo.id}, orden=${siguienteOrden})}"
+                th:text="${orden == 'asc'} ? 'Ordenar: mayor a menor' : 'Ordenar: menor a mayor'">
+                Ordenar: menor a mayor
+              </a>
+            </div>
 
             <div class="lista-opciones">
               <label class="opcion" th:each="criatura : ${criaturas}"
@@ -186,6 +201,7 @@
   <footer class="pie">
     <div class="contenedor pie-interior">
       <span>Creature Nexus, edición de aula</span>
+      <span>Lira Acedo Gijon</span>
     </div>
   </footer>
 </body>

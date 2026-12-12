@@ -16,7 +16,7 @@
   <!-- Cabecera común (candidata a fragmento). Solo cambia el enlace con es-actual. -->
   <header class="cabecera">
     <div class="contenedor cabecera-interior">
-      <a class="marca" th:href="@{inicio}">
+      <a class="marca" th:href="@{/inicio}">
         <span class="marca-simbolo" aria-hidden="true"><span></span><span></span><span></span></span>
         Creature Nexus
       </a>
@@ -25,6 +25,8 @@
         <a class="nav-enlace" th:href="@{mazos}">Mazos</a>
         <a class="nav-enlace" th:href="@{nueva-partida}">Jugar</a>
         <a class="nav-enlace" th:href="@{historial}">Historial</a>
+        <a class="nav-enlace" th:href="@{documentacion}">Documentación</a>
+
       </nav>
     </div>
   </header>
@@ -34,7 +36,8 @@
       <section class="portada-inicio" aria-labelledby="titulo-pagina">
         <div>
           <h1 id="titulo-pagina">Ocho criaturas. Tú eliges la partida.</h1>
-          <p>Construye un mazo de Fuego, Agua y Planta y enfréntate al ordenador en partidas de 3, 5 o 7 rondas. Gana
+          <p>Construye un mazo de Fuego, Agua, Planta, Lodo y Chuche, y enfréntate al ordenador en partidas de 3, 5 o 7
+            rondas. Gana
             quien consiga más victorias por ronda.</p>
           <div class="portada-acciones">
             <a class="boton boton-principal" th:href="@{nueva-partida}">Jugar una partida</a>
@@ -84,7 +87,8 @@
           </div>
           <div class="tablero">
             <h3>Un combate con personalidad</h3>
-            <p>El ataque, la defensa y los elementos de las criaturas intervienen en las reglas de los enfrentamientos.
+            <p>El ataque, la defensa, la vida, la posicion y los elementos de las criaturas intervienen en las reglas de
+              los enfrentamientos.
             </p>
           </div>
         </div>
@@ -92,37 +96,122 @@
 
       <nav class="seccion" aria-label="Secciones">
         <ul class="menu-juego">
-          <li><a th:href="@{cartas}"><strong>Cartas</strong><span>Las 18 criaturas del juego. Crea nuevas y edita las que
+          <li><a th:href="@{cartas}"><strong>Cartas</strong><span>Las <strong th:text="numCriaturas">0</strong>
+                criaturas
+                del juego. Crea nuevas y edita las
+                que
                 no estén en ningún mazo.</span></a></li>
           <li><a th:href="@{mazos}"><strong>Mazos</strong><span>Los mazos del ordenador y los tuyos.</span></a></li>
           <li><a th:href="@{nueva-partida}"><strong>Jugar</strong><span>Elige tu mazo y disputa 3, 5 o 7
                 rondas.</span></a></li>
-          <li><a th:href="@{historial}"><strong>Historial</strong><span>Resultados de las partidas terminadas.</span></a>
+          <li><a th:href="@{historial}"><strong>Historial</strong><span>Resultados de las partidas
+                terminadas.</span></a>
           </li>
         </ul>
       </nav>
 
-      <section class="seccion" aria-labelledby="titulo-reglas">
+      <section class="seccion" id="reglas" aria-labelledby="titulo-reglas">
         <div class="seccion-titulo">
-          <h2 id="titulo-reglas">Reglas</h2>
+          <h2 id="titulo-reglas">Diferentes reglas</h2>
+          <p>Hay tres tipos de partida. El mazo se construye para uno de ellos.</p>
         </div>
+
+        <!-- Comparativa -->
+        <div class="tablero tabla-contenedor" style="margin-bottom: 24px;">
+          <table class="tabla doc-tabla">
+            <caption class="solo-lectores">Comparativa de las reglas</caption>
+            <thead>
+              <tr>
+                <th scope="col">Regla</th>
+                <th scope="col" class="num">Corta</th>
+                <th scope="col" class="num">Media</th>
+                <th scope="col" class="num">Larga</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Rondas</td>
+                <td class="num"><span class="cifra">3</span></td>
+                <td class="num"><span class="cifra">5</span></td>
+                <td class="num"><span class="cifra">10</span></td>
+              </tr>
+              <tr>
+                <td>Cartas en el tablero por ronda</td>
+                <td class="num"><span class="cifra">3</span></td>
+                <td class="num"><span class="cifra">4</span></td>
+                <td class="num"><span class="cifra">5</span></td>
+              </tr>
+              <tr>
+                <td>Cartas distintas en el mazo</td>
+                <td class="num"><span class="cifra">8</span></td>
+                <td class="num"><span class="cifra">10</span></td>
+                <td class="num"><span class="cifra">14</span></td>
+              </tr>
+              <tr>
+                <td>Coste total máximo</td>
+                <td class="num"><span class="cifra">100</span></td>
+                <td class="num"><span class="cifra">150</span></td>
+                <td class="num"><span class="cifra">200</span></td>
+              </tr>
+              <tr>
+                <td>Mínimo de cartas por elemento</td>
+                <td class="num"><span class="cifra">2</span></td>
+                <td class="num"><span class="cifra">2</span></td>
+                <td class="num"><span class="cifra">3</span></td>
+              </tr>
+              <tr>
+                <td>Mínimo para <span class="elemento es-woke">Woke</span> y <span
+                    class="elemento es-racista">Racista</span>
+                </td>
+                <td class="num"><span class="cifra">1</span></td>
+                <td class="num"><span class="cifra">1</span></td>
+                <td class="num"><span class="cifra">2</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <div class="resumen-reglas">
           <div class="tablero">
-            <h3>Un mazo válido</h3>
+            <h3>Partida corta</h3>
+            <p><span class="etiqueta etiqueta-oro">3 rondas</span></p>
             <ul>
-              <li>Ocho cartas distintas.</li>
-              <li>Coste total de 100 puntos como máximo.</li>
-              <li>Al menos dos cartas de cada elemento.</li>
+              <li>Mazo de 8 cartas distintas y 100 puntos de coste como máximo.</li>
+              <li>En cada ronda hay 3 cartas en tu tablero.</li>
+              <li>Mínimo 2 cartas de cada elemento y 1 de los dos elementos especiales. Con 5 elementos,
+                los mínimos suman 8: el mazo queda casi cerrado.</li>
             </ul>
           </div>
+
           <div class="tablero">
-            <h3>Una partida</h3>
+            <h3>Partida media</h3>
+            <p><span class="etiqueta etiqueta-oro">5 rondas</span></p>
             <ul>
-              <li>Elige una partida de 3, 5 o 7 rondas.</li>
-              <li>En cada ronda se enfrentan una carta tuya y otra del ordenador.</li>
-              <li>Gana la partida quien vence en más rondas. También puede haber empates.</li>
+              <li>Mazo de 10 cartas distintas y 150 puntos de coste como máximo.</li>
+              <li>En cada ronda hay 4 cartas en tu tablero.</li>
+              <li>Mismos mínimos que la corta (suman 8), así que quedan 2 cartas libres para elegir.</li>
             </ul>
           </div>
+
+          <div class="tablero">
+            <h3>Partida larga</h3>
+            <p><span class="etiqueta etiqueta-oro">10 rondas</span></p>
+            <ul>
+              <li>Mazo de 14 cartas distintas y 200 puntos de coste como máximo.</li>
+              <li>En cada ronda hay 5 cartas en tu tablero.</li>
+              <li>Mínimo 3 cartas de cada elemento y 2 de los especiales (suman 13): solo queda 1 carta libre.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tablero" style="margin-top: 24px;">
+          <h3>Reglas comunes</h3>
+          <ul>
+            <li>Todas las cartas del mazo son distintas.</li>
+            <li>En cada ronda se enfrentan una carta tuya y otra del ordenador.</li>
+            <li>Gana la partida quien vence en más rondas. También puede haber empates.</li>
+            <li>El ordenador usa un mazo propio, elegido según las reglas de tu partida.</li>
+          </ul>
         </div>
       </section>
     </div>
@@ -132,7 +221,7 @@
   <footer class="pie">
     <div class="contenedor pie-interior">
       <span>Creature Nexus, edición de aula</span>
-      <span>Maqueta HTML: la lógica de servidor está pendiente de implementar.</span>
+      <span>Lira Acedo Gijon</span>
     </div>
   </footer>
 </body>

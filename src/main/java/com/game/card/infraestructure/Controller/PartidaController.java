@@ -13,11 +13,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import com.game.card.Application.UseCase.HistorialUseCase;
 import com.game.card.Application.UseCase.MazoUseCase;
 import com.game.card.Application.UseCase.PartidaUseCase;
 import com.game.card.Application.UseCase.ReglasUseCase;
 import com.game.card.Application.UseCase.RondasUseCase;
 import com.game.card.domain.model.Criatura;
+import com.game.card.domain.model.HistorialPartida;
 import com.game.card.domain.model.Mazo;
 import com.game.card.domain.model.Partida;
 import com.game.card.domain.model.Reglas;
@@ -36,6 +38,7 @@ public class PartidaController {
         private final PartidaUseCase partidaService;
         private final ReglasUseCase reglasService;
         private final MazoUseCase mazoService;
+        private final HistorialUseCase historialService;
         private final Validator validator;
 
         // ==================== GET ====================
@@ -60,8 +63,7 @@ public class PartidaController {
         @GetMapping("/historial")
         public String getHistorial(@RequestParam(required = false) Long tipo, Model model) {
                 Long filtro = (tipo != null && List.of(3L, 5L, 7L).contains(tipo)) ? tipo : null;
-
-                model.addAttribute("partidas", partidaService.obtenerTerminadas(filtro));
+                model.addAttribute("partidas", historialService.obtenerTodas(filtro));
                 model.addAttribute("tipo", filtro);
                 return "historial";
         }
@@ -90,12 +92,12 @@ public class PartidaController {
                                 .toList();
 
                 if (jugadas.size() >= reglas.getRondas()) {
-                        return "redirect:/combate/" + id + "/resultado";
+                        HistorialPartida h = historialService.finalizar(id);
+                        return "redirect:/resultado/" + h.getId();
                 }
 
                 Rondas rondaAnterior = jugadas.isEmpty() ? null : jugadas.get(jugadas.size() - 1);
 
-                // Ronda pendiente: se reutiliza si existe (evita cambiar la mano al recargar)
                 Rondas ronda = todas.stream()
                                 .filter(r -> r.getCriaturaSeleccionadaLocal() == null)
                                 .findFirst()
@@ -105,7 +107,7 @@ public class PartidaController {
                         ronda = rondasService.montarRonda(
                                         partida.getVisitante(), partida.getLocal(), reglas, jugadas.size() + 1);
                         ronda.setPartida(partida);
-                        ronda = rondasService.crear(ronda); // devuelve la ronda con id
+                        ronda = rondasService.crear(ronda);
                 }
 
                 model.addAttribute("partida", partida);
@@ -121,21 +123,20 @@ public class PartidaController {
                 return "combate";
         }
 
-        @GetMapping("/combate/{id}/resultado")
-        public String getResultado(@PathVariable("id") Long id,
-                        Model model,
-                        RedirectAttributes redirectAttrs) {
-
-                Partida partida = partidaService.obtenerPorId(id).orElse(null);
-                if (partida == null) {
-                        redirectAttrs.addFlashAttribute("error", "Partida no encontrada.");
-                        return "redirect:/nueva-partida";
+        @GetMapping("/resultado/{id}")
+        public String getResultado(@PathVariable("id") Long id, Model model, RedirectAttributes redirectAttrs) {
+                HistorialPartida h = historialService.obtenerPorId(id).orElse(null);
+                if (h == null) {
+                        redirectAttrs.addFlashAttribute("error", "Resultado no encontrado.");
+                        return "redirect:/historial";
                 }
-
-                model.addAttribute("partida", partida);
-                model.addAttribute("reglas", partida.getReglas());
-                model.addAttribute("resultado", partida.getResultado());
+                model.addAttribute("h", h);
                 return "resultado";
+        }
+
+        @GetMapping("/documentacion")
+        public String getDocumentacion() {
+                return "documentacion";
         }
 
         // ==================== POST ====================
@@ -256,14 +257,13 @@ public class PartidaController {
                         partida.setRondasEmpatadas(partida.getRondasEmpatadas() + 1);
                 }
 
-                Long totalRondas = partida.getReglas() != null ? partida.getReglas().getRondas() : null;
-                if (totalRondas != null && ronda.getNumeroRonda() >= totalRondas.intValue()) {
-                        partidaService.calcularResultado(partida);
-                        partidaService.actualizar(partida);
-                        return "redirect:/combate/" + id + "/resultado";
+                partidaService.actualizar(partida);
+
+                if (ronda.getNumeroRonda() >= partida.getReglas().getRondas().intValue()) {
+                        HistorialPartida h = historialService.finalizar(id);
+                        return "redirect:/resultado/" + h.getId();
                 }
 
-                partidaService.actualizar(partida);
                 return "redirect:/combate/" + id;
         }
 
