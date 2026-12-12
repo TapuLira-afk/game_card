@@ -215,14 +215,14 @@ VALUES
 (5,  'M.Rajoy',     2,  5,  5,  2,  2, 'rajoy.webp',          4, 'ATAQUE'),
 (6,  'P.Sánchez',   4,  7,  9,  5,  5, 'sanchez.webp',        7, 'ATAQUE'),
 (7,  'Zapatero',    4,  3, 10,  4,  4, 'zapatero.webp',       6, 'ATAQUE'),
-(9,  'P.Iglesias',  4,  9,  5,  3,  3, 'iglesias.webp',       6, 'ATAQUE'),
+(9,  'El Coletas',  4,  9,  5,  3,  3, 'iglesias.webp',       6, 'ATAQUE'),
 (15, 'Rufián',      4,  9,  4,  3,  3, 'rufian.webp',         5, 'ATAQUE'),
 (8,  'Aznar',       5, 10,  5,  3,  3, 'aznar.webp',          6, 'ATAQUE'),
 (10, 'Abascal',     5, 10,  3,  3,  3, 'abascal.webp',        5, 'ATAQUE'),
 (12, 'Ayuso',       5,  9,  5,  3,  3, 'ayuso.webp',          6, 'ATAQUE'),
 (16, 'Aguirre',     5,  5,  9,  6,  6, 'aguirre.webp',        7, 'ATAQUE'),
 (13, 'Yolanda',     2,  3,  9,  5,  5, 'yolanda.webp',        6, 'ATAQUE'),
-(11, 'Feijóo',      3,  8,  8,  5,  5, 'feijoo.webp',         7, 'ATAQUE'),
+(11, 'Anotop At',   3,  8,  8,  5,  5, 'feijoo.webp',         7, 'ATAQUE'),
 (14, 'Puigdemont',  3,  6,  8,  4,  4, 'puigdemont.webp',     6, 'ATAQUE');
 
 -- Bloque 2: criaturas 17-31
@@ -236,14 +236,14 @@ VALUES
 (21, 'I.Montero',   1, 7, 3, 4, 4, 'montero.webp',     5, 'ATAQUE'),
 (22, 'Í.Errejón',   2, 6, 5, 4, 4, 'errejon.webp',     5, 'ATAQUE'),
 (23, 'A.Colau',     2, 5, 6, 6, 6, 'colau.webp',       6, 'ATAQUE'),
-(24, 'M.García',    2, 4, 7, 5, 5, 'mgarcia.webp',     5, 'ATAQUE'),
-(25, 'C.Calvo',     2, 3, 8, 6, 6, 'calvo.webp',       6, 'ATAQUE'),
+(24, 'Demencia21',  2, 4, 7, 5, 5, 'democracia21.webp',5, 'ATAQUE'),
+(25, 'Abalos',      2, 3, 8, 6, 6, 'abalos.webp',      6, 'ATAQUE'),
 (26, 'A.Suárez',    2, 5, 9, 8, 8, 'suarez.webp',      7, 'ATAQUE'),
 (27, 'F.González',  3, 6, 9, 7, 7, 'gonzalez.webp',    7, 'ATAQUE'),
 (28, 'Revilla',     3, 4, 7, 8, 8, 'revilla.webp',     6, 'ATAQUE'),
-(29, 'J.Borrell',   3, 8, 6, 5, 5, 'borrell.webp',     6, 'ATAQUE'),
-(30, 'García-Page', 3, 6, 7, 5, 5, 'garcia-page.webp', 6, 'ATAQUE'),
-(31, 'J.Moreno',    3, 4, 8, 6, 6, 'moreno.webp',      6, 'ATAQUE');
+(29, 'Big Daddy',   3, 8, 6, 5, 5, 'big-daddy.webp',   6, 'ATAQUE'),
+(30, 'Maricarmen',  3, 6, 7, 5, 5, 'garcia-page.webp', 6, 'ATAQUE'),
+(31, 'Fatima',      3, 4, 8, 6, 6, 'fanta.webp',       6, 'ATAQUE');
 
 -- Bloque 3: criaturas 32-41
 INSERT IGNORE INTO criatura
