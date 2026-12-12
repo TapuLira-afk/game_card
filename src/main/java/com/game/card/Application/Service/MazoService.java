@@ -2,14 +2,9 @@ package com.game.card.Application.Service;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
@@ -17,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.game.card.Application.UseCase.CriaturaUseCase;
 import com.game.card.Application.UseCase.MazoUseCase;
-import com.game.card.Application.UseCase.TipoUseCase;
 import com.game.card.domain.exception.ResourceNotFoundException;
 import com.game.card.domain.model.Criatura;
 import com.game.card.domain.model.Mazo;
@@ -35,7 +29,6 @@ public class MazoService implements MazoUseCase {
 
     private final MazoRepository mazoRepository;
     private final CriaturaUseCase criaturaService;
-    private final TipoUseCase tipoService;
 
     @Override
     public void eliminar(long id) {
@@ -226,9 +219,9 @@ public class MazoService implements MazoUseCase {
         }
         final List<Mazo> mazosBot = existentes.isEmpty() ? obtenerMazosBot(reglas) : existentes;
 
-        long vida = mazo.getEquipo().stream().mapToLong(Criatura::getVida).sum();
-        long def = mazo.getEquipo().stream().mapToLong(Criatura::getNivelDefensa).sum();
-        long atk = mazo.getEquipo().stream().mapToLong(Criatura::getNivelAtaque).sum();
+        long vida = mazo.getEquipo().stream().mapToLong(c -> c.getVida() == null ? 0L : c.getVida()).sum();
+        long def = mazo.getEquipo().stream().mapToLong(c -> c.getNivelDefensa()).sum();
+        long atk = mazo.getEquipo().stream().mapToLong(c -> c.getNivelAtaque()).sum();
 
         String prefijoElegido;
         if (vida >= def && vida >= atk) {

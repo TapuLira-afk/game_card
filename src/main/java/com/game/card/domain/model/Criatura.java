@@ -1,7 +1,5 @@
 package com.game.card.domain.model;
 
-import java.util.List;
-
 import com.game.card.domain.value_object.Posicion;
 import com.game.card.infraestructure.validation.OnFormulario;
 

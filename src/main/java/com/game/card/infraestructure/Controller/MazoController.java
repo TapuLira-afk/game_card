@@ -18,9 +18,9 @@ import lombok.RequiredArgsConstructor;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -193,12 +193,15 @@ public class MazoController {
         }
         Reglas reglas = reglasOpt.get();
 
-        List<Criatura> cartas = mazo.getEquipo().stream()
-                .filter(Objects::nonNull)
-                .map(c -> criaturaService.obtenerPorId(c.getId()))
-                .flatMap(Optional::stream)
-                .collect(Collectors.toMap(Criatura::getId, c -> c, (a, b) -> a, LinkedHashMap::new))
-                .values().stream().toList();
+        Map<Long, Criatura> deduplicadas = new LinkedHashMap<>();
+        for (Criatura c : mazo.getEquipo()) {
+            if (c == null) {
+                continue;
+            }
+            criaturaService.obtenerPorId(c.getId())
+                    .ifPresent(encontrada -> deduplicadas.putIfAbsent(encontrada.getId(), encontrada));
+        }
+        List<Criatura> cartas = new ArrayList<>(deduplicadas.values());
 
         mazo.setReglas(reglas);
         mazo.setEquipo(new ArrayList<>(cartas));
@@ -209,7 +212,7 @@ public class MazoController {
                             + " cartas distintas (has marcado " + cartas.size() + ").");
         }
 
-        long coste = cartas.stream().mapToLong(Criatura::getValor).sum();
+        long coste = cartas.stream().mapToLong(c -> c.getValor()).sum();
         if (coste > reglas.getCosteTotal()) {
             result.rejectValue("equipo", "mazo.equipo.coste",
                     "Coste total superado: el máximo es " + reglas.getCosteTotal()
