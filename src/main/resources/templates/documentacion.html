@@ -140,7 +140,9 @@
                                 <ul>
                                     <li><strong>Ataque (por defecto):</strong> mantiene sus estadísticas base sin
                                         cambios.</li>
-                                    <li><strong>Defensa:</strong> aumenta su defensa a cambio de reducir su ataque.</li>
+                                    <li><strong>Defensa:</strong> multiplica su defensa por <strong>1.6</strong> y
+                                        reduce el daño de ataque que
+                                        inflige a la mitad (<strong>0.5x</strong>).</li>
                                 </ul>
                             </li>
                             <li><strong>Efectividad por tipo.</strong> Se compara el tipo elemental de la carta atacante
@@ -150,7 +152,7 @@
                                     <li>Supereficaz: <strong>1.5x</strong></li>
                                     <li>Neutral: <strong>1.0x</strong></li>
                                     <li>Débil: <strong>0.5x</strong></li>
-                                    <li>Defensa en posición defensiva: <strong>2.0x</strong></li>
+                                    <li>Defensa en posición defensiva: <strong>1.6x</strong></li>
                                     <li>Ataque en posición defensiva: <strong>0.5x</strong></li>
                                 </ul>
                             </li>
@@ -471,8 +473,8 @@
                                 <tr>
                                     <td><span class="etiqueta">Defensa</span></td>
                                     <td class="num"><span class="cifra">×0,5</span></td>
-                                    <td class="num"><span class="cifra">×3</span></td>
-                                    <td>Para resistir a un atacante fuerte.</td>
+                                    <td class="num"><span class="cifra">×1,6</span></td>
+                                    <td>Para resistir a un atacante fuerte y reducir el golpe rival.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -480,8 +482,10 @@
 
                     <div class="aviso aviso-error" role="note"
                         style="margin: 18px 0 0; background: var(--tablero-2); color: var(--tinta); border-color: var(--tinta);">
-                        <strong>Cómo sale el ×3</strong>
-                        <p>En defensa, la defensa se multiplica por 1,5 y por 2 (factor de posición), es decir, por 3.
+                        <strong>Cómo actúa la posición de Defensa</strong>
+                        <p>Al colocar una criatura en <code>DEFENSA</code>, su defensa efectiva se multiplica por
+                            <strong>1,6</strong> y el
+                            daño bruto de su ataque se multiplica por <strong>0,5</strong>.
                         </p>
                     </div>
                 </div>
@@ -491,32 +495,71 @@
             <section class="seccion" id="combate" aria-labelledby="titulo-combate">
                 <div class="seccion-titulo">
                     <h2 id="titulo-combate">Combate</h2>
-                    <p>Cómo se resuelve una ronda.</p>
+                    <p>Cómo se resuelve una ronda y cómo se registra el desarrollo del combate.</p>
                 </div>
 
                 <div class="tablero">
                     <ol class="pasos">
-                        <li><strong>El jugador elige una carta</strong>Solo puede jugar una de las cartas que tiene en
-                            el tablero
-                            local en esa ronda.</li>
-                        <li><strong>El ordenador elige la suya</strong>Selecciona al azar una carta de su tablero.</li>
-                        <li><strong>Se calcula el daño por turno</strong>Ambas criaturas se atacan a la vez en cada
-                            turno.</li>
-                        <li><strong>Se repite hasta que una caiga</strong>El combate termina cuando una criatura llega a
-                            0 de vida,
-                            con un máximo de 100 turnos.</li>
-                        <li><strong>Se anota la ronda</strong>Gana la ronda quien se quede con vida; si ambas caen o
-                            ambas
-                            sobreviven, es empate.</li>
+                        <li><strong>El jugador elige una carta y su posición</strong>Selecciona una criatura de su
+                            tablero local y decide si jugarla en <em>Ataque</em> o <em>Defensa</em>.</li>
+                        <li><strong>El ordenador elige la suya</strong>Selecciona al azar una carta de su tablero
+                            visitante.</li>
+                        <li><strong>Se calcula el daño por turno</strong>En cada turno se aplican los multiplicadores de
+                            tipo y posición de ambas criaturas.</li>
+                        <li><strong>Se repite hasta que una caiga o se agote el límite</strong>El bucle avanza turno a
+                            turno hasta que alguna criatura quede sin vida o se alcancen los 100 turnos máximos.</li>
+                        <li><strong>Se registra el log y se anota la ronda</strong>Cada turno añade su entrada a
+                            <code>logBatallaDto</code> y se actualiza el marcador de la ronda según quién quede con
+                            vida.
+                        </li>
                     </ol>
 
                     <div class="doc-bloque" style="margin-top: 8px;">
-                        <h3>Fórmula del daño</h3>
-                        <code class="doc-codigo">daño bruto  = ataque × multiplicador de tipo   (1,5 · 1 · 0,5)
-si el atacante está en defensa → daño bruto × 0,5
-defensa efectiva = defensa   (en defensa: defensa × 3)
-daño recibido = máx(0, daño bruto − defensa efectiva)
-vida = máx(0, vida − daño recibido)</code>
+                        <h3>Fórmula del daño y defensa efectiva</h3>
+                        <code class="doc-codigo">daño bruto       = ataque × multiplicador de tipo   (1,5 · 1 · 0,5)
+si está en DEFENSA → daño bruto × 0,5
+defensa efectiva = defensa   (en DEFENSA: defensa × 1,6)
+daño por turno   = daño calculado según enfrentamiento y posición
+vida             = vida − daño del turno</code>
+                    </div>
+
+                    <div class="doc-bloque" style="margin-top: 22px;">
+                        <h3>Combate por turnos en cada ronda</h3>
+                        <p>En <code>RondasService.simularRonda</code>, el combate no se resuelve de golpe: simula los
+                            intercambios de forma iterativa hasta que una criatura cae o se llega a 100 turnos.</p>
+                        <ul>
+                            <li><strong>Efectividad elemental:</strong> compara el tipo del atacante con las
+                                efectividades (<code>×1,5</code>) y debilidades (<code>×0,5</code>) del defensor; si no
+                                coincide ninguna, aplica <code>×1,0</code>.</li>
+                            <li><strong>Efecto de la posición:</strong> colocar una criatura en <code>DEFENSA</code>
+                                reduce su daño bruto a la mitad (<code>×0,5</code>) y multiplica su defensa efectiva
+                                por <code>1,6</code>.</li>
+                            <li><strong>Condición de victoria de ronda:</strong> si solo sobrevive la criatura local, el
+                                marcador de la ronda es <code>1 - 0</code>; si solo sobrevive la visitante,
+                                <code>0 - 1</code>; si ambas caen o ambas siguen con vida al llegar a 100 turnos, es
+                                empate (<code>0 - 0</code>).
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="doc-bloque" style="margin-top: 22px;">
+                        <h3>Log de batalla (<code>logBatallaDto</code>)</h3>
+                        <p>A medida que avanza la simulación en <code>simularRonda</code>, cada turno registra el estado
+                            resultante para mostrar el detalle en la resolución de la ronda anterior.</p>
+                        <ul>
+                            <li><strong><code>turno</code>:</strong> etiqueta del turno y de la criatura (por ejemplo,
+                                <code>Turno 1 - Criatura</code>).
+                            </li>
+                            <li><strong><code>dañoCausado</code>:</strong> daño aplicado en ese turno para el
+                                enfrentamiento.</li>
+                            <li><strong><code>vida</code>:</strong> vida restante de la criatura tras actualizar el
+                                turno.</li>
+                            <li><strong><code>defensa</code>:</strong> valor entero de defensa efectiva calculado para
+                                la
+                                criatura.</li>
+                        </ul>
+                        <code
+                            class="doc-codigo">public record logBatallaDto(String turno, int dañoCausado, int vida, int defensa)</code>
                     </div>
 
                     <div class="doc-rejilla" style="margin-top: 20px;">
@@ -531,8 +574,8 @@ vida = máx(0, vida − daño recibido)</code>
                         </div>
                         <div class="calculo">
                             <h3>Sin efectos permanentes</h3>
-                            <p>La vida se simula con copias: una criatura no pierde vida de forma definitiva por
-                                combatir.</p>
+                            <p>La simulación trabaja sobre variables locales de vida para cada ronda, sin alterar de
+                                forma permanente los datos base de la criatura.</p>
                         </div>
                         <div class="calculo">
                             <h3>Abandonar la partida</h3>
