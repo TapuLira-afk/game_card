@@ -78,20 +78,13 @@ public class Rondas {
     public boolean equals(Object o) {
         if (this == o)
             return true;
-        if (!(o instanceof Criatura other))
+        if (!(o instanceof Rondas other))
             return false;
-
-        Long myId = this.getId();
-        Long otherId = other.getId();
-        if (myId != null && otherId != null) {
-            return Objects.equals(myId, otherId);
-        }
-
-        return false;
+        return id != null && id.equals(other.getId());
     }
 
     @Override
     public int hashCode() {
-        return getClass().hashCode();
+        return Rondas.class.hashCode();
     }
 }

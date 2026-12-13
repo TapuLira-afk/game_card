@@ -21,6 +21,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,7 +35,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequiredArgsConstructor
 public class MazoController {
-
+    private static final List<String> PREFIJOS_BOTS = List.of("mazo-atk", "mazo-def", "mazo-equ");
     private final MazoUseCase mazoService;
     private final ReglasUseCase reglasService;
     private final CriaturaUseCase criaturaService;
@@ -49,31 +51,24 @@ public class MazoController {
             default -> reglasService.crearReglasPartidaCorta();
         };
 
-        List<Mazo> todosLosMazosDeLaRegla = mazoService.obtenerMazosPorRegla(reglas);
+        Predicate<Mazo> esMazoBot = mazo -> PREFIJOS_BOTS.stream()
+                .anyMatch(prefijo -> mazo.getNombre().toLowerCase().startsWith(prefijo));
 
-        if (todosLosMazosDeLaRegla.isEmpty()) {
+        Map<Boolean, List<Mazo>> mazos = mazoService.obtenerMazosPorRegla(reglas).stream()
+                .collect(Collectors.partitioningBy(esMazoBot));
+
+        if (mazos.get(true).isEmpty()) {
             mazoService.construirMazoAtk(reglas);
             mazoService.construirMazoDef(reglas);
             mazoService.construirMazoEqu(reglas);
 
-            todosLosMazosDeLaRegla = mazoService.obtenerMazosPorRegla(reglas);
+            mazos = mazoService.obtenerMazosPorRegla(reglas).stream()
+                    .collect(Collectors.partitioningBy(esMazoBot));
         }
 
-        List<String> prefijosBots = List.of("mazo-atk", "mazo-def", "mazo-equ");
-
-        List<Mazo> mazosBot = todosLosMazosDeLaRegla.stream()
-                .filter(mb -> prefijosBots.stream()
-                        .anyMatch(prefijo -> mb.getNombre().toLowerCase().startsWith(prefijo)))
-                .toList();
-
-        List<Mazo> mazosUsuario = todosLosMazosDeLaRegla.stream()
-                .filter(mb -> prefijosBots.stream()
-                        .noneMatch(prefijo -> mb.getNombre().toLowerCase().startsWith(prefijo)))
-                .toList();
-
         model.addAttribute("reglas", reglas);
-        model.addAttribute("mazosBot", mazosBot);
-        model.addAttribute("mazos", mazosUsuario);
+        model.addAttribute("mazosBot", mazos.get(true));
+        model.addAttribute("mazos", mazos.get(false));
 
         return "mazos";
     }

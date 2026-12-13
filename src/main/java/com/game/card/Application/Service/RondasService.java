@@ -5,7 +5,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -82,15 +84,17 @@ public class RondasService implements RondasUseCase {
                 .orElseThrow(() -> new ResourceNotFoundException("Rondas", id));
     }
 
-    public Rondas montarRonda(Mazo mazoBot, Mazo mazoJugador, Reglas reglas, int numRonda) {
+    public Rondas montarRonda(Mazo mazoBot, Mazo mazoJugador, Reglas reglas, int numRonda,
+            Set<Long> usadasLocal, Set<Long> usadasVisitante) {
         Rondas ronda = new Rondas();
         ronda.setNumeroRonda(numRonda);
 
-        List<Criatura> barajaLocal = new ArrayList<>(mazoJugador.getEquipo());
-        List<Criatura> barajaVisitante = new ArrayList<>(mazoBot.getEquipo());
-
-        Collections.shuffle(barajaLocal);
-        Collections.shuffle(barajaVisitante);
+        List<Criatura> barajaLocal = mazoJugador.getEquipo().stream()
+                .filter(c -> !usadasLocal.contains(c.getId()))
+                .collect(Collectors.toCollection(ArrayList::new));
+        List<Criatura> barajaVisitante = mazoBot.getEquipo().stream()
+                .filter(c -> !usadasVisitante.contains(c.getId()))
+                .collect(Collectors.toCollection(ArrayList::new));
 
         int maxCartas = reglas.getNumCartas().intValue();
 
@@ -103,7 +107,6 @@ public class RondasService implements RondasUseCase {
 
         ronda.getBarajaLocal().addAll(barajaLocal);
         ronda.getBarajaVisitante().addAll(barajaVisitante);
-
         return ronda;
     }
 

@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import org.springframework.validation.Validator;
 
 import org.springframework.stereotype.Controller;
@@ -54,6 +57,19 @@ public class PartidaController {
                                 .filter(mb -> prefijosBots.stream()
                                                 .noneMatch(prefijo -> mb.getNombre().toLowerCase().startsWith(prefijo)))
                                 .toList();
+
+                List<Mazo> mazosBot = mazoService.obtenerTodos().stream()
+                                .filter(mb -> prefijosBots.stream()
+                                                .anyMatch(prefijo -> mb.getNombre().toLowerCase().startsWith(prefijo)))
+                                .toList();
+
+                if (mazosBot.isEmpty()) {
+                        obtenerReglas().forEach(r -> {
+                                mazoService.construirMazoAtk(r);
+                                mazoService.construirMazoDef(r);
+                                mazoService.construirMazoEqu(r);
+                        });
+                }
 
                 model.addAttribute("partida", partida);
                 model.addAttribute("reglas", obtenerReglas());
@@ -106,8 +122,16 @@ public class PartidaController {
                                 .orElse(null);
 
                 if (ronda == null) {
+                        Set<Long> usadasLocal = jugadas.stream()
+                                        .map(r -> r.getCriaturaSeleccionadaLocal().getId())
+                                        .collect(Collectors.toSet());
+                        Set<Long> usadasVisitante = jugadas.stream()
+                                        .map(r -> r.getCriaturaSeleccionadaVisitante().getId())
+                                        .collect(Collectors.toSet());
+
                         ronda = rondasService.montarRonda(
-                                        partida.getVisitante(), partida.getLocal(), reglas, jugadas.size() + 1);
+                                        partida.getVisitante(), partida.getLocal(), reglas, jugadas.size() + 1,
+                                        usadasLocal, usadasVisitante);
                         ronda.setPartida(partida);
                         ronda = rondasService.crear(ronda);
                 }
