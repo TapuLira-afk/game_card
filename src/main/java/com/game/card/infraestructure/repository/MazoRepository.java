@@ -5,12 +5,13 @@ import org.springframework.data.jpa.repository.Query;
 
 import com.game.card.domain.model.Mazo;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 public interface MazoRepository extends JpaRepository<Mazo, Long> {
     boolean existsByNombreAllIgnoringCase(String nombre);
 
-    Mazo findByNombre(String nombre);
+    Optional<Mazo> findByNombre(String nombre);
 
     List<Mazo> findByReglasId(Long reglasId);
 

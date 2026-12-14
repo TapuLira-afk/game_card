@@ -1,5 +1,6 @@
 package com.game.card.Application.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -55,6 +56,28 @@ public class MazoService implements MazoUseCase {
         return mazoRepository.findAll();
     }
 
+    public void duplicarMazo(Mazo mazo) {
+        Mazo newMazo = new Mazo();
+        String nombre = mazo.getNombre();
+        List<Criatura> equipo = new ArrayList<>(mazo.getEquipo());
+        newMazo.setEquipo(equipo);
+        newMazo.setNombre(construirNombre(nombre));
+        newMazo.setReglas(mazo.getReglas());
+
+        mazoRepository.save(newMazo);
+    }
+
+    private String construirNombre(String nombre) {
+        Optional<Mazo> mazo = mazoRepository.findByNombre(nombre);
+
+        while (!mazo.isEmpty()) {
+            nombre = "Copia de " + nombre;
+            mazo = mazoRepository.findByNombre(nombre);
+        }
+        
+        return "Copia de " + nombre;
+    }
+
     private void validarExiste(long id) {
         mazoRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Mazo", id));
@@ -71,6 +94,7 @@ public class MazoService implements MazoUseCase {
         mazo.setNombre(nombreMazo);
         mazo.setReglas(reglas);
         mazo.setEquipo(generarEquipo(reglas, "atk"));
+        mazo.setFecha(LocalDateTime.now());
 
         mazoRepository.save(mazo);
     }
@@ -85,6 +109,7 @@ public class MazoService implements MazoUseCase {
         Mazo mazo = new Mazo();
         mazo.setNombre(nombreMazo);
         mazo.setReglas(reglas);
+        mazo.setFecha(LocalDateTime.now());
 
         mazo.setEquipo(generarEquipo(reglas, "def"));
 
@@ -101,6 +126,7 @@ public class MazoService implements MazoUseCase {
         Mazo mazo = new Mazo();
         mazo.setNombre(nombreMazo);
         mazo.setReglas(reglas);
+        mazo.setFecha(LocalDateTime.now());
 
         mazo.setEquipo(generarEquipo(reglas, "equ"));
 

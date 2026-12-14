@@ -89,6 +89,8 @@
           <article class="tablero mazo" th:each="mazo : ${mazos}">
             <div class="mazo-cabecera">
               <div>
+                <p th:text="${mazo.fecha != null ? #temporals.format(mazo.fecha, 'dd/MM/yyyy HH:mm') : 'Sin fecha'}">
+                </p>
                 <h3 th:text="${mazo.nombre}">Nombre del mazo</h3>
                 <p th:text="'Mazo de ' + ${mazo.equipo.size()} + ' cartas'">Mazo personal</p>
               </div>
@@ -125,6 +127,9 @@
               <form th:action="@{/mazos/{id}/eliminar(id=${mazo.id})}" method="post">
                 <button class="boton boton-peq boton-peligro" type="submit">Eliminar</button>
               </form>
+              <form th:action="@{/mazos/{id}/duplicar(id=${mazo.id})}" method="post">
+                <button class="boton boton-peq boton-peligro" type="submit">Duplicar</button>
+              </form>
             </div>
           </article>
         </div>
@@ -151,11 +156,17 @@
           <article class="tablero mazo" th:each="mazo : ${mazosBot}">
             <div class="mazo-cabecera">
               <div>
+                <p th:text="${mazo.fecha != null ? #temporals.format(mazo.fecha, 'dd/MM/yyyy HH:mm') : 'Sin fecha'}">
+                </p>
                 <h3 th:text="${mazo.nombre}">Nombre del mazo</h3>
+                <form th:action="@{/mazos/{id}/duplicar(id=${mazo.id})}" method="post">
+                  <button class="boton boton-peq boton-peligro" type="submit">Duplicar</button>
+                </form>
                 <p
                   th:text="${#strings.startsWith(mazo.nombre, 'mazo-atk') ? 'Ofensivo: prioriza el ataque' : (#strings.startsWith(mazo.nombre, 'mazo-def') ? 'Defensivo: prioriza la resistencia' : 'Equilibrado: ataque y defensa')}">
                   Descripción</p>
               </div>
+
               <span class="etiqueta">Ordenador</span>
             </div>
 

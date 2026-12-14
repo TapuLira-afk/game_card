@@ -15,6 +15,7 @@ import org.springframework.validation.BindingResult;
 
 import lombok.RequiredArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -132,6 +133,23 @@ public class MazoController {
         } catch (Exception e) {
             ra.addFlashAttribute("mensajeError", "No se pudo eliminar el mazo.");
         }
+        return "redirect:/mazos";
+    }
+
+    @PostMapping("/mazos/{id}/duplicar")
+    public String duplicarMazo(@PathVariable Long id, RedirectAttributes ra) {
+        try {
+            Mazo duplicado = mazoService.obtenerPorId(id)
+                    .orElseThrow(() -> new IllegalStateException(
+                            "No existe el mazo con id " + id));
+
+            mazoService.duplicarMazo(duplicado);
+
+            ra.addFlashAttribute("mensajeExito", "Mazo duplicado: " + duplicado.getNombre());
+        } catch (IllegalStateException e) {
+            ra.addFlashAttribute("mensajeError", e.getMessage());
+        }
+        
         return "redirect:/mazos";
     }
 
